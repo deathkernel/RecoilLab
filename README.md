@@ -18,7 +18,7 @@ apps/web/       Next.js public encyclopedia
 apps/api/       FastAPI modular-monolith backend
 packages/       Shared/generated client packages
 data/           Sourced seed and import staging
-docs/           Architecture, database and editorial policy
+docs/           Architecture, database, editorial policy and roadmap
 scripts/        Database seeding and validation utilities
 ```
 
@@ -106,6 +106,6 @@ New firearm records default to `draft`; only reviewed `published` records are re
 5. Publish only after editorial review.
 6. Keep entries descriptive and high-level; do not publish build, conversion, modification or operational instructions.
 
-See [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DATABASE.md](docs/DATABASE.md) and [EDITORIAL_POLICY.md](docs/EDITORIAL_POLICY.md).
+See [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DATABASE.md](docs/DATABASE.md), [EDITORIAL_POLICY.md](docs/EDITORIAL_POLICY.md) and the [development roadmap](docs/ROADMAP.md).
 
-**Status:** Database foundation and read-only public catalogue API. Editorial write workflows and researched entries are still to come.
+**Current status:** The database foundation, public read API, admin authentication, firearm editorial workflow, source/claim and media-rights review, and manufacturer/designer catalog management are implemented on the development branch. The next target is **M04 — Firearm relationship management**. See the roadmap for acceptance criteria and subsequent milestones.
