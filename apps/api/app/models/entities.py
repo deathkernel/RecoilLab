@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import date, datetime
+from typing import Any
 
 from sqlalchemy import (
     JSON, Column, Date, DateTime, ForeignKey, Integer, String, Table, Text,
@@ -128,6 +129,11 @@ class Firearm(TimestampMixin, Base):
     development_history: Mapped[str | None] = mapped_column(Text)
     service_history: Mapped[str | None] = mapped_column(Text)
     production_history: Mapped[str | None] = mapped_column(Text)
+    technical_data: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    technical_features: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    dimensions: Mapped[list[dict[str, Any]]] = mapped_column(JSON, nullable=False, default=list)
+    dimension_diagram_url: Mapped[str | None] = mapped_column(String(1000))
+    dimension_diagram_alt: Mapped[str | None] = mapped_column(String(500))
     publication_status: Mapped[str] = mapped_column(
         String(24), nullable=False, default="draft", server_default="draft", index=True
     )
