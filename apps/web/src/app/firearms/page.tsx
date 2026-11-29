@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Search, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Database, Search } from "lucide-react";
 
+import { FirearmCard } from "@/components/firearms/firearm-card";
 import { getFirearms } from "@/lib/api/firearms";
 
 type SearchParams = {
@@ -10,7 +11,7 @@ type SearchParams = {
   manufacturer?: string;
 };
 
-export const metadata = { title: "The Archive" };
+export const metadata = { title: "Armament Database" };
 
 export default async function FirearmsPage({
   searchParams,
@@ -28,76 +29,66 @@ export default async function FirearmsPage({
   const hasFilters = query.size > 0;
 
   return (
-    <main className="mx-auto min-h-screen max-w-7xl px-6 py-12 lg:px-10">
-      <Link href="/" className="text-xs tracking-widest text-[var(--accent)]">← RECOILLAB</Link>
-      <header className="mt-16 grid gap-8 border-b border-[var(--line)] pb-10 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <p className="eyebrow">Documentary index</p>
-          <h1 className="editorial-serif mt-4 text-6xl sm:text-7xl">The archive.</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--muted)]">An alphabetical and historical index of documented firearm models, manufacturers and design eras. Each entry is a research record, not a product listing.</p>
-        </div>
-        <div className="md:text-right">
-          <p className="editorial-serif text-4xl">{firearms === null ? "—" : firearms.length}</p>
-          <p className="mt-1 text-[.62rem] uppercase tracking-[.16em] text-[var(--muted)]">Published records</p>
+    <main className="game-shell min-h-screen">
+      <div className="pointer-events-none absolute inset-0 game-grid opacity-30"/>
+      <header className="hud-topbar relative z-10">
+        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-4 lg:px-10">
+          <Link href="/" className="text-sm font-black tracking-[.2em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
+          <Link href="/" className="inline-flex items-center gap-2 text-[.62rem] font-extrabold tracking-[.15em] text-[var(--muted)] hover:text-[var(--accent)]"><ArrowLeft size={13}/> MAIN TERMINAL</Link>
         </div>
       </header>
 
-      <form action="/firearms" className="my-8 flex max-w-3xl items-center border-b border-[var(--line)] py-4 focus-within:border-[var(--accent)]">
-        <Search size={17} className="mr-3 shrink-0 text-[var(--muted)]" />
-        <input name="q" defaultValue={filters.q} placeholder="Search by model, manufacturer or historical context…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[#696d66]" />
-        {filters.category ? <input type="hidden" name="category" value={filters.category} /> : null}
-        {filters.country ? <input type="hidden" name="country" value={filters.country} /> : null}
-        {filters.manufacturer ? <input type="hidden" name="manufacturer" value={filters.manufacturer} /> : null}
-        <button type="submit" className="ml-4 text-xs tracking-widest text-[var(--accent)] hover:text-white">SEARCH <ArrowUpRight size={13} className="inline" /></button>
-      </form>
-
-      {firearms === null ? (
-        <div className="border-y border-[var(--line)] py-10">
-          <h2 className="editorial-serif text-2xl">The archive is temporarily unavailable.</h2>
-          <p className="mt-3 text-sm leading-7 text-[var(--muted)]">Check that the FastAPI service is running at 127.0.0.1:8000, then refresh this page.</p>
-        </div>
-      ) : firearms.length === 0 ? (
-        <div className="border-y border-[var(--line)] py-10">
-          <p className="eyebrow">{hasFilters ? "No matching records" : "Research in progress"}</p>
-          <h2 className="editorial-serif mt-4 text-3xl">{hasFilters ? "No entry matched this search." : "The collection is being assembled."}</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">Only reviewed records are made public. Historical claims and source references are checked before an entry is added to the archive.</p>
-          {hasFilters ? <Link href="/firearms" className="mt-6 inline-block text-xs tracking-widest text-[var(--accent)]">CLEAR SEARCH →</Link> : null}
-        </div>
-      ) : (
-        <section aria-label="Published archive records">
-          <div className="hidden grid-cols-[100px_minmax(0,1fr)_220px] gap-6 border-b border-[var(--line)] pb-3 text-[.62rem] uppercase tracking-[.16em] text-[var(--muted)] md:grid">
-            <span>Date</span><span>Reference entry</span><span>Record details</span>
+      <div className="relative z-10 mx-auto max-w-[1500px] px-5 py-12 lg:px-10 lg:py-16">
+        <div className="flex flex-wrap items-start justify-between gap-6 border-b border-[var(--line)] pb-9">
+          <div>
+            <p className="eyebrow flex items-center gap-2"><Database size={13}/> RECOILLAB / DATABASE / INDEX</p>
+            <h1 className="mt-5 text-5xl font-black uppercase tracking-[-.06em] sm:text-7xl">Armament<br/><span className="text-[var(--accent)]">Codex.</span></h1>
+            <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--muted)]">Browse historical and modern firearm records. Each entry opens a research dossier with model-specific documentation, dimensions, variants and cited sources.</p>
           </div>
-          <div className="divide-y divide-[var(--line)]">
-            {firearms.map((firearm, index) => (
-              <Link
-                key={firearm.id}
-                href={`/firearms/${firearm.slug}`}
-                className="group grid gap-4 py-7 transition md:grid-cols-[100px_minmax(0,1fr)_220px] md:items-center md:gap-6"
-              >
-                <div className="flex items-center gap-3 md:block">
-                  <span className="text-xs text-[var(--accent)]">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="text-sm text-[var(--muted)]">{firearm.introduction_year ?? "—"}</span>
-                </div>
-                <div>
-                  <p className="text-[.62rem] uppercase tracking-[.16em] text-[var(--muted)]">{firearm.category?.name ?? "Historical record"}</p>
-                  <h2 className="editorial-serif mt-2 text-2xl transition group-hover:text-[var(--accent)] sm:text-3xl">{firearm.name}</h2>
-                  <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--muted)]">{firearm.summary || "Open this record for its documented history and research references."}</p>
-                </div>
-                <div className="flex items-center justify-between gap-4 border-t border-[var(--line)] pt-3 text-xs text-[var(--muted)] md:border-0 md:pt-0">
-                  <div>
-                    {firearm.manufacturer ? <p>{firearm.manufacturer.name}</p> : null}
-                    {firearm.country ? <p className="mt-1">{firearm.country.name}</p> : null}
-                  </div>
-                  <span className="inline-flex items-center gap-1 text-[var(--accent)]">READ ENTRY <ArrowUpRight size={14} /></span>
-                </div>
-              </Link>
-            ))}
+          <div className="hud-panel min-w-40 p-5">
+            <p className="hud-label">DATABASE RECORDS</p>
+            <p className="mt-3 font-mono text-4xl font-black text-[var(--accent)]">{firearms === null ? "—" : String(firearms.length).padStart(2,"0")}</p>
+            <p className="mt-2 text-[.58rem] font-bold tracking-[.15em] text-[var(--muted)]">PUBLISHED ENTRIES</p>
           </div>
-        </section>
-      )}
+        </div>
 
-      <footer className="mt-12 border-t border-[var(--line)] pt-6 text-xs text-[var(--muted)]">RecoilLab · Independent firearm history and research archive</footer>
+        <form action="/firearms" className="my-8 flex max-w-3xl items-center border border-[var(--line)] bg-[#0c1510] p-2 focus-within:border-[var(--accent)]">
+          <Search size={17} className="mx-3 shrink-0 text-[var(--accent)]"/>
+          <input name="q" defaultValue={filters.q} placeholder="SEARCH MODEL / MAKER / HISTORICAL CONTEXT…" className="min-w-0 flex-1 bg-transparent py-3 text-xs font-bold tracking-wide text-[var(--foreground)] outline-none placeholder:text-[#647368]"/>
+          {filters.category ? <input type="hidden" name="category" value={filters.category}/> : null}
+          {filters.country ? <input type="hidden" name="country" value={filters.country}/> : null}
+          {filters.manufacturer ? <input type="hidden" name="manufacturer" value={filters.manufacturer}/> : null}
+          <button type="submit" className="bg-[var(--accent)] px-5 py-3 text-[.62rem] font-black tracking-[.15em] text-[#0a100c] transition hover:brightness-110">SEARCH <ArrowUpRight size={13} className="ml-1 inline"/></button>
+        </form>
+
+        <div className="mb-5 flex items-center justify-between gap-3">
+          <p className="hud-label">AVAILABLE DOSSIERS</p>
+          <p className="font-mono text-[.6rem] tracking-widest text-[var(--muted)]">{hasFilters ? "FILTER ACTIVE" : "ALL PUBLIC RECORDS"}</p>
+        </div>
+
+        {firearms === null ? (
+          <div className="hud-empty">
+            <h2 className="text-lg font-black uppercase">Database offline</h2>
+            <p className="mt-3 text-sm leading-7">The archive API could not be reached. Check that the FastAPI service is running at 127.0.0.1:8000, then refresh.</p>
+          </div>
+        ) : firearms.length === 0 ? (
+          <div className="hud-empty">
+            <p className="hud-label">{hasFilters ? "NO MATCHING DOSSIERS" : "ARCHIVE INITIALIZING"}</p>
+            <h2 className="mt-3 text-2xl font-black uppercase">{hasFilters ? "No record matched this search." : "The collection is being assembled."}</h2>
+            <p className="mt-3 max-w-2xl text-sm leading-7">Only reviewed records are public. Historical claims and research references are checked before an entry is added to the database.</p>
+            {hasFilters ? <Link href="/firearms" className="mt-5 inline-flex items-center gap-2 text-xs font-bold tracking-wider text-[var(--accent)]">RESET FILTERS <ArrowUpRight size={13}/></Link> : null}
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {firearms.map((firearm) => <FirearmCard key={firearm.id} firearm={firearm}/>)}
+          </div>
+        )}
+
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-6 text-[.6rem] font-bold tracking-[.14em] text-[var(--muted)]">
+          <span>RECOILLAB / RESEARCH DATABASE</span>
+          <span>NO SALES · NO UNSOURCED DATA</span>
+        </footer>
+      </div>
     </main>
   );
 }
