@@ -1,0 +1,12 @@
+{
+  "name": "recoillab",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "dev": "pnpm --filter @recoillab/web dev",
+    "build": "pnpm --filter @recoillab/web build",
+    "lint": "pnpm --filter @recoillab/web lint",
+    "typecheck": "pnpm --filter @recoillab/web typecheck"
+  }
+}
