@@ -18,20 +18,12 @@ This roadmap tracks the next product milestones for the research-first encyclope
 - **M02 — Encyclopedia data foundation:** firearm, manufacturer, designer, country, category, cartridge, variant, event, source and evidence entities; public read API.
 - **M03 — Editorial administration foundation:** administrator authentication, firearm drafts, sources, claims, media-rights review and revision history.
 - **M03a — Admin workspace and catalogs:** web admin dashboard plus manufacturer and designer create/list/edit screens.
+- **M04 — Firearm relationship management:** admin selectors for category, manufacturer and country; multi-designer assignment; reference validation; relationship audit history; public firearm profile relationships; API and UI validation.
 
 ## Upcoming milestones
 
-### M04 — Firearm relationship management
+### M05 — Cartridge and variant management
 **Priority: Next**
-
-- Add admin selectors for country, category and manufacturer on firearm records.
-- Add multi-select designer associations and safe relationship update APIs.
-- Validate referenced IDs and reject missing or invalid entities with clear errors.
-- Record relationship changes in the editorial audit trail.
-- Display linked manufacturers, designers and countries on firearm profiles.
-- Add API and UI tests for add, change, remove and invalid-reference cases.
-
-**Acceptance:** An editor can create or edit a firearm, associate one manufacturer and multiple designers, save it, reopen it and see the same relationships. Public pages show links only for published firearm records and published related entities.
 
 ### M05 — Cartridge and variant management
 
