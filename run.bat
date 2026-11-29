@@ -183,8 +183,8 @@ echo Admin dashboard: http://localhost:3000/admin
 echo Catalog manager: http://localhost:3000/admin/catalog
 echo Roadmap: https://github.com/deathkernel/RecoilLab/blob/chore/initial-recoillab-scaffold/docs/ROADMAP.md
 echo Admin workspace includes firearms, cartridge records, variants, manufacturers, designers and research sources.
-echo M05 migration and schema parity checks run automatically.
-echo Database seeding includes a source-backed GLOCK 19 draft for admin review.
+echo Database migrations and schema parity checks run automatically.
+echo Database seeding includes source-backed GLOCK 19 reference data.
 start "RecoilLab API - 8000" cmd /k "cd /d ""%ROOT%apps\api"" && call .venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
 start "RecoilLab Web - 3000" cmd /k "cd /d ""%ROOT%"" && pnpm --filter @recoillab/web dev"
 
