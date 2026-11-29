@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ReferenceRead(BaseModel):
@@ -85,6 +85,6 @@ class FirearmDetail(FirearmSummary):
     development_history: str | None = None
     service_history: str | None = None
     production_history: str | None = None
-    variants: list[VariantRead] = []
-    historical_events: list[EventRead] = []
-    assertions: list[AssertionRead] = []
+    variants: list[VariantRead] = Field(default_factory=list)
+    historical_events: list[EventRead] = Field(default_factory=list)
+    assertions: list[AssertionRead] = Field(default_factory=list)
