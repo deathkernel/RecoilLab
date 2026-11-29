@@ -1,4 +1,4 @@
 from app.models.entities import (  # noqa: F401
-    Category, Cartridge, Country, Designer, Firearm, FirearmVariant,
+    AdminUser, Category, Cartridge, Country, Designer, EditorialRevision, Firearm, FirearmVariant,
     HistoricalEvent, Manufacturer, MediaAsset, Source, SourceAssertion,
 )
