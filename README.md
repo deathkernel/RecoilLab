@@ -28,30 +28,36 @@ Prerequisites: Node.js 22+, pnpm 9+, Python 3.11+, Docker Desktop (recommended f
 
 ### 1. Configure the environment
 
-From the repository root:
+From the repository root, in Windows Command Prompt:
 
-```powershell
-Copy-Item .env.example .env
+```cmd
+copy .env.example .env
 ```
 
 The example credentials are local-development defaults only. Change the database password before exposing PostgreSQL outside localhost.
 
 ### 2. Start PostgreSQL
 
-```powershell
+From the repository root:
+
+```cmd
 docker compose up -d db
 docker compose ps
 ```
 
-### 3. Install and migrate the backend
+Wait until the `db` service reports healthy.
 
-```powershell
-cd apps/api
+### 3. Install, migrate and start the backend
+
+In Command Prompt:
+
+```cmd
+cd apps\api
 py -m venv .venv
 .venv\Scripts\activate
 python -m pip install -e ".[dev]"
 alembic upgrade head
-python ../../scripts/seed_database.py
+python ..\..\scripts\seed_database.py
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -59,11 +65,13 @@ API health: http://127.0.0.1:8000/health
 Database health: http://127.0.0.1:8000/health/database  
 OpenAPI docs: http://127.0.0.1:8000/docs
 
+For PowerShell, activate the environment with `\.venv\Scripts\Activate.ps1` after entering `apps/api`.
+
 ### 4. Run the frontend
 
-In a second terminal, from the repository root:
+Open a second terminal at the repository root:
 
-```powershell
+```cmd
 pnpm install
 pnpm --filter @recoillab/web dev
 ```
@@ -74,8 +82,8 @@ Frontend: http://localhost:3000
 
 From `apps/api` with the virtual environment activated:
 
-```powershell
-pytest
+```cmd
+pytest -q
 ```
 
 Tests use an isolated in-memory SQLite database and do not require the local PostgreSQL service.
@@ -83,12 +91,12 @@ Tests use an isolated in-memory SQLite database and do not require the local Pos
 ## Public API
 
 - `GET /api/v1/firearms/` — published firearm records; supports `q`, `category`, `country`, `manufacturer`, `offset` and `limit`.
-- `GET /api/v1/firearms/{slug}` — one published firearm profile with variants, events and claim-level sources.
+- `GET /api/v1/firearms/{slug}` — one published firearm profile with variants, designers, cartridges, events and reviewed claim-level sources.
 - `GET /api/v1/catalog/categories` — category taxonomy.
 - `GET /api/v1/catalog/countries` — country catalogue.
 - `GET /api/v1/catalog/manufacturers` — manufacturer directory.
 
-New firearm records default to `draft`; only reviewed `published` records are returned publicly.
+New firearm records default to `draft`; only reviewed `published` records are returned publicly. Public profiles show verified or explicitly disputed claim records; unreviewed assertions remain out of the public article.
 
 ## Editorial principles
 1. Cite material historical and technical claims.
