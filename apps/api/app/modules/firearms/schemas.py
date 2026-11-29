@@ -96,6 +96,7 @@ class FirearmSummary(BaseModel):
 
 
 class FirearmDetail(FirearmSummary):
+    technical_overview: str | None = None
     historical_background: str | None = None
     development_history: str | None = None
     service_history: str | None = None
