@@ -10,8 +10,11 @@ from app.core.database import get_db
 from app.core.security import create_access_token, verify_password
 from app.models.entities import (
     AdminUser,
+    Designer,
     EditorialRevision,
     Firearm,
+    Manufacturer,
+    Country,
     MediaAsset,
     Source,
     SourceAssertion,
@@ -19,6 +22,12 @@ from app.models.entities import (
 from app.modules.admin.dependencies import get_current_admin, require_contributor, require_editor
 from app.modules.admin.schemas import (
     AdminUserRead,
+    DesignerAdminCreate,
+    DesignerAdminRead,
+    DesignerAdminUpdate,
+    ManufacturerAdminCreate,
+    ManufacturerAdminRead,
+    ManufacturerAdminUpdate,
     FirearmAdminCreate,
     FirearmAdminDetail,
     FirearmAdminListItem,
@@ -442,3 +451,102 @@ def list_revisions(
         .order_by(EditorialRevision.created_at.desc())
     )
     return [RevisionRead.model_validate(item) for item in db.scalars(statement).all()]
+
+
+def validate_country(db: Session, country_id: int | None) -> None:
+    if country_id is not None and db.get(Country, country_id) is None:
+        raise HTTPException(status_code=404, detail="Country record not found")
+
+
+@router.get("/manufacturers", response_model=list[ManufacturerAdminRead])
+def admin_list_manufacturers(
+    q: str | None = Query(default=None, min_length=1, max_length=160),
+    limit: int = Query(default=250, ge=1, le=500),
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[ManufacturerAdminRead]:
+    statement = select(Manufacturer).order_by(Manufacturer.name.asc()).limit(limit)
+    if q:
+        statement = statement.where(Manufacturer.name.ilike(f"%{q.strip()}%"))
+    return [ManufacturerAdminRead.model_validate(item) for item in db.scalars(statement).all()]
+
+
+@router.post("/manufacturers", response_model=ManufacturerAdminRead, status_code=201)
+def admin_create_manufacturer(
+    payload: ManufacturerAdminCreate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> ManufacturerAdminRead:
+    validate_country(db, payload.country_id)
+    manufacturer = Manufacturer(**payload.model_dump())
+    db.add(manufacturer)
+    commit_or_conflict(db, "A manufacturer with that name or slug already exists")
+    db.refresh(manufacturer)
+    return ManufacturerAdminRead.model_validate(manufacturer)
+
+
+@router.patch("/manufacturers/{manufacturer_id}", response_model=ManufacturerAdminRead)
+def admin_update_manufacturer(
+    manufacturer_id: int,
+    payload: ManufacturerAdminUpdate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> ManufacturerAdminRead:
+    manufacturer = db.get(Manufacturer, manufacturer_id)
+    if manufacturer is None:
+        raise HTTPException(status_code=404, detail="Manufacturer record not found")
+    changes = payload.model_dump(exclude_unset=True)
+    if "country_id" in changes:
+        validate_country(db, changes["country_id"])
+    for key, value in changes.items():
+        setattr(manufacturer, key, value)
+    commit_or_conflict(db, "A manufacturer with that name or slug already exists")
+    db.refresh(manufacturer)
+    return ManufacturerAdminRead.model_validate(manufacturer)
+
+
+@router.get("/designers", response_model=list[DesignerAdminRead])
+def admin_list_designers(
+    q: str | None = Query(default=None, min_length=1, max_length=160),
+    limit: int = Query(default=250, ge=1, le=500),
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[DesignerAdminRead]:
+    statement = select(Designer).order_by(Designer.name.asc()).limit(limit)
+    if q:
+        statement = statement.where(Designer.name.ilike(f"%{q.strip()}%"))
+    return [DesignerAdminRead.model_validate(item) for item in db.scalars(statement).all()]
+
+
+@router.post("/designers", response_model=DesignerAdminRead, status_code=201)
+def admin_create_designer(
+    payload: DesignerAdminCreate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> DesignerAdminRead:
+    validate_country(db, payload.country_id)
+    designer = Designer(**payload.model_dump())
+    db.add(designer)
+    commit_or_conflict(db, "A designer with that slug already exists")
+    db.refresh(designer)
+    return DesignerAdminRead.model_validate(designer)
+
+
+@router.patch("/designers/{designer_id}", response_model=DesignerAdminRead)
+def admin_update_designer(
+    designer_id: int,
+    payload: DesignerAdminUpdate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> DesignerAdminRead:
+    designer = db.get(Designer, designer_id)
+    if designer is None:
+        raise HTTPException(status_code=404, detail="Designer record not found")
+    changes = payload.model_dump(exclude_unset=True)
+    if "country_id" in changes:
+        validate_country(db, changes["country_id"])
+    for key, value in changes.items():
+        setattr(designer, key, value)
+    commit_or_conflict(db, "A designer with that slug already exists")
+    db.refresh(designer)
+    return DesignerAdminRead.model_validate(designer)
