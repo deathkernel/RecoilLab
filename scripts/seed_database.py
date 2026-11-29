@@ -41,8 +41,11 @@ def main() -> None:
                     item.parent = parent
 
         firearm = seed_glock19(session)
+        # Capture scalar values while the ORM object is still attached.
+        # SessionLocal.begin() commits and closes the session on context exit.
+        firearm_status = firearm.publication_status
     print(f"Category seed complete: {len(CATEGORIES)} categories checked.")
-    print(f"Educational GLOCK 19 draft ready: /admin · status={firearm.publication_status}")
+    print(f"Educational GLOCK 19 draft ready: /admin · status={firearm_status}")
 
 
 if __name__ == "__main__":
