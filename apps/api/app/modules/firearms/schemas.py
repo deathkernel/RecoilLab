@@ -1,17 +1,90 @@
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict
 
-class FirearmSummary(BaseModel):
-    """Public, high-level identity fields for an encyclopedia entry."""
+
+class ReferenceRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
     name: str
     slug: str
-    category: str | None = None
-    introduction_year: int | None = None
 
-class FirearmCreate(BaseModel):
-    """Editorial intake schema; submitted records are not automatically published."""
-    name: str = Field(min_length=1, max_length=200)
-    slug: str = Field(min_length=1, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-    category: str | None = Field(default=None, max_length=100)
-    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+
+class CountryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    code: str | None = None
+
+
+class CategoryRead(ReferenceRead):
+    description: str | None = None
+
+
+class ManufacturerRead(ReferenceRead):
+    country: CountryRead | None = None
+    founded_year: int | None = None
+    dissolved_year: int | None = None
+
+
+class VariantRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    slug: str
+    introduction_year: int | None = None
+    description: str | None = None
+
+
+class EventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    year: int | None = None
+    description: str | None = None
+
+
+class SourceRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    source_type: str
+    title: str
+    author: str | None = None
+    publisher: str | None = None
+    published_year: int | None = None
+    url: str | None = None
+    isbn_or_identifier: str | None = None
+
+
+class AssertionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    claim_text: str
+    claim_type: str
+    confidence: str
+    verification_status: str
+    page_reference: str | None = None
+    section_reference: str | None = None
+    source: SourceRead
+
+
+class FirearmSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    slug: str
+    introduction_year: int | None = None
+    operating_mechanism: str | None = None
+    action_type: str | None = None
+    summary: str | None = None
+    category: CategoryRead | None = None
+    manufacturer: ManufacturerRead | None = None
+    country: CountryRead | None = None
+
+
+class FirearmDetail(FirearmSummary):
+    historical_background: str | None = None
+    development_history: str | None = None
+    service_history: str | None = None
+    production_history: str | None = None
+    variants: list[VariantRead] = []
+    historical_events: list[EventRead] = []
+    assertions: list[AssertionRead] = []
