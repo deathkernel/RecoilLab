@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, FileText, Ruler } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { getFirearm } from "@/lib/api/firearms";
@@ -221,7 +221,6 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
           {technicalGroups.size ? (
             <ContentSection id="technical-data" title="Technical specifications">
-            {technicalGroups.size ? (
               <div className="space-y-10">
                 {[...technicalGroups.entries()].map(([group,items])=>(
                   <div key={group}>
@@ -231,7 +230,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                         <div key={`${displayValue(item.label)}-${index}`} className="grid gap-2 py-4 sm:grid-cols-[1fr_1fr]">
                           <dt className="text-sm text-[var(--muted)]">{displayValue(item.label) || "Specification"}</dt>
                           <dd className="text-sm sm:text-right">
-                            {[displayValue(item.value),displayValue(item.unit)].filter(Boolean).join(" ") || "Not recorded"}
+                            {[displayValue(item.value),displayValue(item.unit)].filter(Boolean).join(" ")}
                             {item.note ? <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{displayValue(item.note)}</p> : null}
                             {item.source_url ? <div className="mt-1 sm:flex sm:justify-end"><SourceLink title={item.source_title} url={item.source_url}/></div> : null}
                           </dd>
@@ -241,17 +240,13 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                   </div>
                 ))}
               </div>
-            ) : (
-              <p className="text-sm leading-7 text-[var(--muted)]">Technical specifications have not yet been documented for this model.</p>
-            )}
             </ContentSection>
           ) : null}
 
           {dimensions.length || dimensionDiagramUrl ? (
             <ContentSection id="dimensions" title="Dimensions">
-            {dimensions.length ? (
               <div className="grid gap-8 lg:grid-cols-[1fr_.9fr]">
-                <div>
+                {dimensions.length ? (
                   <dl className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
                     {dimensions.map((dimension,index)=>(
                       <div key={`${displayValue(dimension.reference)}-${displayValue(dimension.label)}-${index}`} className="grid gap-2 py-4 sm:grid-cols-[1fr_1fr]">
@@ -264,7 +259,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                       </div>
                     ))}
                   </dl>
-                </div>
+                ) : null}
                 {dimensionDiagramUrl ? (
                   <figure className="self-start bg-[var(--surface)] p-4">
                     <img src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || `${firearm.name} dimension drawing`} className="max-h-[440px] w-full object-contain"/>
@@ -272,9 +267,6 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                   </figure>
                 ) : null}
               </div>
-            ) : (
-              <p className="text-sm leading-7 text-[var(--muted)]">Measurements have not yet been documented for this model.</p>
-            )}
             </ContentSection>
           ) : null}
 
@@ -345,7 +337,6 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
           {firearm.assertions.length ? (
             <ContentSection id="references" title="Sources and references">
-            {firearm.assertions.length ? (
               <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
                 {firearm.assertions.map(assertion=>(
                   <div key={assertion.id} className="py-6">
@@ -361,12 +352,8 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                   </div>
                 ))}
               </div>
-            ) : (
-              <p className="text-sm leading-7 text-[var(--muted)]">No claim-level references have been attached to this entry yet.</p>
-            )}
             </ContentSection>
           ) : null}
-        </div>
 
         {firearm.media_assets.length ? (
           <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
@@ -390,6 +377,26 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           ) : (
             <p className="mt-6 text-sm text-[var(--muted)]">No approved photographs are available.</p>
           )}
+          </section>
+        ) : null}
+
+        {firearm.media_assets.length ? (
+          <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
+            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Photographs</h2>
+            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {firearm.media_assets.map(media=>(
+                <figure key={media.id}>
+                  <div className="flex aspect-[4/3] items-center justify-center bg-[var(--surface)] p-4">
+                    <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
+                  </div>
+                  <figcaption className="mt-3">
+                    <p className="text-sm">{media.title}</p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{media.attribution || media.creator || media.rights_holder || "Creator not recorded"}{media.license_name ? ` · ${media.license_name}` : ""}</p>
+                    {media.source_url ? <div className="mt-2"><SourceLink title="Original source" url={media.source_url}/></div> : null}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
           </section>
         ) : null}
 
