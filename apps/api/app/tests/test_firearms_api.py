@@ -1,4 +1,4 @@
-from app.models.entities import Category, Country, Firearm, Manufacturer
+from app.models.entities import Category, Country, Firearm, Manufacturer, Source, SourceAssertion
 
 
 def add_test_records(session):
@@ -81,3 +81,30 @@ def test_catalog_categories_endpoint(client, db_session):
 
     assert response.status_code == 200
     assert response.json()[0]["slug"] == "test-pistols"
+
+
+
+def test_profile_only_exposes_reviewed_or_disputed_claims(client, db_session):
+    firearm = add_test_records(db_session)
+    source = Source(source_type="book", title="Test archival bibliography")
+    firearm.assertions.extend([
+        SourceAssertion(
+            source=source,
+            claim_text="A verified test claim.",
+            verification_status="verified",
+            confidence="high",
+        ),
+        SourceAssertion(
+            source=source,
+            claim_text="An unreviewed test claim.",
+            verification_status="unverified",
+            confidence="unassessed",
+        ),
+    ])
+    db_session.commit()
+
+    response = client.get("/api/v1/firearms/example-test-model")
+
+    assert response.status_code == 200
+    claims = response.json()["assertions"]
+    assert [claim["claim_text"] for claim in claims] == ["A verified test claim."]
