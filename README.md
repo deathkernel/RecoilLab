@@ -2,7 +2,7 @@
 
 **The Encyclopedia of Firearms** — a research-first digital archive covering historical and modern firearms.
 
-RecoilLab separates model identity, historical narrative, high-level published specifications, variants, media attribution and citations. It is an informational archive, not a firearm construction, modification or operational guide.
+RecoilLab separates model identity, historical narrative, high-level published specifications, variants, media attribution and citations. Its mission is comprehensive, evidence-based education—not selling. It is not a marketplace, sales channel, affiliate site or promotional platform. It does not provide purchase calls to action or dealer referrals. External links exist to support research and learning. RecoilLab is also not a firearm construction, modification or operational guide.
 
 ## Technology
 - Frontend: Next.js App Router, TypeScript, Tailwind CSS
