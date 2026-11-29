@@ -44,13 +44,14 @@ export default async function FirearmsPage({
         </p>
       </div>
 
-      <form action="/firearms" className="my-8 grid gap-3 border border-[var(--line)] p-4 md:grid-cols-[1fr_180px_160px_auto]">
+      <form action="/firearms" className="my-8 grid gap-3 border border-[var(--line)] p-4 md:grid-cols-[1fr_150px_130px_160px_auto]">
         <label className="flex items-center gap-3 border-b border-[var(--line)] px-2 py-2 md:border-b-0">
           <Search size={17} className="shrink-0 text-[var(--muted)]" />
           <input name="q" defaultValue={filters.q} placeholder="Search firearm, history or model..." className="w-full bg-transparent text-sm outline-none placeholder:text-[#696d66]" />
         </label>
         <input name="category" defaultValue={filters.category} placeholder="Category slug" className="border-b border-[var(--line)] bg-transparent px-2 py-2 text-sm outline-none placeholder:text-[#696d66] md:border-b-0 md:border-l" />
         <input name="country" defaultValue={filters.country} placeholder="Country code" className="border-b border-[var(--line)] bg-transparent px-2 py-2 text-sm outline-none placeholder:text-[#696d66] md:border-b-0 md:border-l" />
+        <input name="manufacturer" defaultValue={filters.manufacturer} placeholder="Manufacturer slug" className="border-b border-[var(--line)] bg-transparent px-2 py-2 text-sm outline-none placeholder:text-[#696d66] md:border-b-0 md:border-l" />
         <button type="submit" className="bg-[var(--accent)] px-5 py-3 text-xs font-semibold tracking-widest text-[#111] transition hover:brightness-110">SEARCH ARCHIVE</button>
       </form>
 
