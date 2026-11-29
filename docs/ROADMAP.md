@@ -8,6 +8,8 @@ This roadmap tracks the next product milestones for the research-first encyclope
 - Preserve historical provenance. Prefer archiving or marking records inactive over deleting entities that may be referenced.
 - Keep public pages limited to published records and reviewed evidence.
 - Keep the archive descriptive and historical. Do not add construction, conversion, modification or operational guidance.
+- Education only: no sales, marketplace features, affiliate/dealer referrals, sponsored rankings, purchase calls to action or commercial promotion. External links must support research and learning.
+- Judge success by educational completeness, accuracy, accessibility and evidence quality—not commercial conversion.
 - Every code update must review `run.bat`. Update it whenever setup, migrations, dependencies, validation commands, local services or startup URLs change. For documentation-only work, no script change is required unless the user asks otherwise.
 
 ## Completed foundation
