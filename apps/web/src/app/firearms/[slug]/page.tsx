@@ -98,11 +98,29 @@ export default async function FirearmProfilePage({ params }: PageParams) {
               <section className="border-t border-[var(--line)] py-9">
                 <p className="eyebrow">Associated records</p>
                 <h2 className="editorial-serif mt-3 text-3xl">Cartridges</h2>
-                <div className="mt-6 flex flex-wrap gap-2">
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   {firearm.cartridges.map((cartridge) => (
-                    <span key={cartridge.id} className="border border-[var(--line)] px-3 py-2 text-xs text-[var(--muted)]">
-                      {cartridge.name}{cartridge.introduction_year ? ` · ${cartridge.introduction_year}` : ""}
-                    </span>
+                    <article key={cartridge.id} className="border border-[var(--line)] p-5">
+                      <h3 className="text-sm">{cartridge.name}</h3>
+                      <p className="mt-2 text-xs text-[var(--muted)]">
+                        {cartridge.designation ? `${cartridge.designation} · ` : ""}
+                        {cartridge.introduction_year ? `Introduced ${cartridge.introduction_year}` : "Introduction year not recorded"}
+                      </p>
+                      {cartridge.historical_notes ? <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{cartridge.historical_notes}</p> : null}
+                      {cartridge.sources?.length ? (
+                        <div className="mt-4 border-t border-[var(--line)] pt-3">
+                          <p className="eyebrow">Research references</p>
+                          <ul className="mt-2 space-y-2">
+                            {cartridge.sources.map((source) => (
+                              <li key={source.id} className="text-xs leading-5 text-[var(--muted)]">
+                                {source.url ? <a href={source.url} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">{source.title} <ArrowUpRight size={11} className="inline" /></a> : source.title}
+                                {source.published_year ? ` · ${source.published_year}` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
+                    </article>
                   ))}
                 </div>
               </section>
@@ -114,9 +132,30 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                 <h2 className="editorial-serif mt-3 text-3xl">Documented variants</h2>
                 <div className="mt-6 divide-y divide-[var(--line)] border-y border-[var(--line)]">
                   {firearm.variants.map((variant) => (
-                    <div key={variant.id} className="flex items-start justify-between gap-6 py-5">
-                      <div><h3 className="text-sm">{variant.name}</h3>{variant.description ? <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{variant.description}</p> : null}</div>
-                      {variant.introduction_year ? <span className="shrink-0 text-xs text-[var(--muted)]">{variant.introduction_year}</span> : null}
+                    <div key={variant.id} className="py-5">
+                      <div className="flex items-start justify-between gap-6">
+                        <div>
+                          <h3 className="text-sm">{variant.name}</h3>
+                          <p className="mt-2 text-xs text-[var(--muted)]">
+                            {variant.introduction_year ? `Introduced ${variant.introduction_year}` : "Introduction year unknown"}
+                            {variant.production_start_year || variant.production_end_year ? ` · Production ${variant.production_start_year ?? "?"}–${variant.production_end_year ?? "?"}` : ""}
+                          </p>
+                          {variant.description ? <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{variant.description}</p> : null}
+                        </div>
+                      </div>
+                      {variant.sources?.length ? (
+                        <div className="mt-4 border-t border-[var(--line)] pt-3">
+                          <p className="eyebrow">Variant references</p>
+                          <ul className="mt-2 space-y-2">
+                            {variant.sources.map((source) => (
+                              <li key={source.id} className="text-xs leading-5 text-[var(--muted)]">
+                                {source.url ? <a href={source.url} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">{source.title} <ArrowUpRight size={11} className="inline" /></a> : source.title}
+                                {source.published_year ? ` · ${source.published_year}` : ""}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ) : null}
                     </div>
                   ))}
                 </div>

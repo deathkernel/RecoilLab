@@ -1,7 +1,7 @@
 const BASE=(process.env.NEXT_PUBLIC_API_BASE_URL||"http://127.0.0.1:8000/api/v1").replace(/\/$/,"");
 export type AdminUser={id:number;email:string;full_name:string;role:string};
 export type AdminSource={id:number;source_type:string;title:string;author?:string|null;publisher?:string|null;published_year?:number|null;url?:string|null;isbn_or_identifier?:string|null};
-export type AdminFirearm={id:number;name:string;slug:string;publication_status:string;updated_at:string;category_id?:number|null;manufacturer_id?:number|null;country_id?:number|null;designer_ids?:number[];designers?:Array<{id:number;name:string;slug:string}>;summary?:string|null;historical_background?:string|null;technical_overview?:string|null;development_history?:string|null;service_history?:string|null;production_history?:string|null;introduction_year?:number|null;operating_mechanism?:string|null;action_type?:string|null;assertions?:Array<{id:number;claim_text:string;verification_status:string;confidence:string;source:{title:string}}> ;media_assets?:Array<{id:number;title:string;review_status:string;license_name?:string|null}>;revisions?:Array<{id:number;action:string;created_at:string}>};
+export type AdminFirearm={id:number;name:string;slug:string;publication_status:string;updated_at:string;category_id?:number|null;manufacturer_id?:number|null;country_id?:number|null;designer_ids?:number[];cartridge_ids?:number[];designers?:Array<{id:number;name:string;slug:string}>;cartridges?:AdminCartridge[];variants?:AdminVariant[];summary?:string|null;historical_background?:string|null;technical_overview?:string|null;development_history?:string|null;service_history?:string|null;production_history?:string|null;introduction_year?:number|null;operating_mechanism?:string|null;action_type?:string|null;assertions?:Array<{id:number;claim_text:string;verification_status:string;confidence:string;source:{title:string}}> ;media_assets?:Array<{id:number;title:string;review_status:string;license_name?:string|null}>;revisions?:Array<{id:number;action:string;created_at:string}>};
 export type LoginResult={access_token:string;token_type:string;expires_in:number;user:AdminUser};
 async function call<T>(path:string,token:string,init:RequestInit={}):Promise<T>{const r=await fetch(BASE+"/admin"+path,{...init,headers:{...(init.body?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+token,...init.headers},cache:"no-store"});const data=await r.json().catch(()=>({detail:"Request failed"}));if(!r.ok)throw new Error(data.detail||"Request failed ("+r.status+")");return data as T}
 export async function login(email:string,password:string):Promise<LoginResult>{const r=await fetch(BASE+"/admin/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store"});const d=await r.json().catch(()=>({detail:"Login failed"}));if(!r.ok)throw new Error(d.detail||"Login failed");return d as LoginResult}
@@ -32,3 +32,20 @@ export const updateManufacturer=(t:string,id:number,d:Record<string,unknown>)=>c
 export const designers=(t:string)=>call<AdminDesigner[]>("/designers?limit=500",t);
 export const createDesigner=(t:string,d:Record<string,unknown>)=>call<AdminDesigner>("/designers",t,{method:"POST",body:JSON.stringify(d)});
 export const updateDesigner=(t:string,id:number,d:Record<string,unknown>)=>call<AdminDesigner>("/designers/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
+
+
+
+export type AdminCartridge = {
+ id:number; name:string; designation?:string|null; introduction_year?:number|null;
+ historical_notes?:string|null; source_ids:number[]; sources:AdminSource[];
+};
+export type AdminVariant = {
+ id:number; firearm_id:number; name:string; slug:string; introduction_year?:number|null;
+ production_start_year?:number|null; production_end_year?:number|null; description?:string|null;
+ source_ids:number[]; sources:AdminSource[];
+};
+export const cartridges=(t:string)=>call<AdminCartridge[]>("/cartridges?limit=500",t);
+export const createCartridge=(t:string,d:Record<string,unknown>)=>call<AdminCartridge>("/cartridges",t,{method:"POST",body:JSON.stringify(d)});
+export const updateCartridge=(t:string,id:number,d:Record<string,unknown>)=>call<AdminCartridge>("/cartridges/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
+export const createVariant=(t:string,firearmId:number,d:Record<string,unknown>)=>call<AdminVariant>("/firearms/"+firearmId+"/variants",t,{method:"POST",body:JSON.stringify(d)});
+export const updateVariant=(t:string,firearmId:number,variantId:number,d:Record<string,unknown>)=>call<AdminVariant>("/firearms/"+firearmId+"/variants/"+variantId,t,{method:"PATCH",body:JSON.stringify(d)});

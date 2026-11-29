@@ -20,6 +20,17 @@ export interface ManufacturerReference {
   country?: CountryReference | null;
 }
 
+export interface ResearchSource {
+  id: number;
+  source_type: string;
+  title: string;
+  author?: string | null;
+  publisher?: string | null;
+  published_year?: number | null;
+  url?: string | null;
+  isbn_or_identifier?: string | null;
+}
+
 export interface FirearmSummary {
   id: number;
   name: string;
@@ -53,13 +64,17 @@ export interface FirearmDetail extends FirearmSummary {
     designation?: string | null;
     introduction_year?: number | null;
     historical_notes?: string | null;
+    sources: ResearchSource[];
   }>;
   variants: Array<{
     id: number;
     name: string;
     slug: string;
     introduction_year?: number | null;
+    production_start_year?: number | null;
+    production_end_year?: number | null;
     description?: string | null;
+    sources: ResearchSource[];
   }>;
   historical_events: Array<{
     id: number;
@@ -75,16 +90,7 @@ export interface FirearmDetail extends FirearmSummary {
     verification_status: string;
     page_reference?: string | null;
     section_reference?: string | null;
-    source: {
-      id: number;
-      source_type: string;
-      title: string;
-      author?: string | null;
-      publisher?: string | null;
-      published_year?: number | null;
-      url?: string | null;
-      isbn_or_identifier?: string | null;
-    };
+    source: ResearchSource;
   }>;
 }
 
