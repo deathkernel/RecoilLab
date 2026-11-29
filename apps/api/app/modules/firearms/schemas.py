@@ -1,3 +1,5 @@
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -118,6 +120,11 @@ class FirearmDetail(FirearmSummary):
     development_history: str | None = None
     service_history: str | None = None
     production_history: str | None = None
+    technical_data: list[dict[str, Any]] = Field(default_factory=list)
+    technical_features: list[dict[str, Any]] = Field(default_factory=list)
+    dimensions: list[dict[str, Any]] = Field(default_factory=list)
+    dimension_diagram_url: str | None = None
+    dimension_diagram_alt: str | None = None
     designers: list[DesignerRead] = Field(default_factory=list)
     cartridges: list[CartridgeRead] = Field(default_factory=list)
     variants: list[VariantRead] = Field(default_factory=list)
