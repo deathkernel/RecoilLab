@@ -64,6 +64,42 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           ) : null}
         </header>
 
+        {firearm.media_assets.length > 0 ? (
+          <section className="border-b border-[var(--line)] py-10">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Photographic archive</p>
+                <h2 className="editorial-serif mt-2 text-3xl">Images</h2>
+                <p className="mt-2 text-xs text-[var(--muted)]">Community photographs with recorded reuse terms. Each image is labelled by the generation shown.</p>
+              </div>
+              <span className="text-[.65rem] uppercase tracking-widest text-[var(--muted)]">{firearm.media_assets.length} approved images</span>
+            </div>
+            <div className="grid gap-5 md:grid-cols-2">
+              {firearm.media_assets.map((media) => (
+                <figure key={media.id} className="overflow-hidden border border-[var(--line)] bg-[#171918]">
+                  <div className="aspect-[4/3] overflow-hidden bg-[#101111]">
+                    <img
+                      src={media.asset_url}
+                      alt={media.alt_text || media.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                  <figcaption className="p-4">
+                    <p className="text-sm">{media.title}</p>
+                    <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{media.attribution || ("Credit: " + (media.creator || media.rights_holder || "Unspecified creator"))}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-3">
+                      <span className="text-[.65rem] uppercase tracking-wider text-[var(--accent)]">{media.license_name || "License not recorded"}</span>
+                      {media.source_url ? <a href={media.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--accent)]">Source & license <ArrowUpRight size={12} /></a> : null}
+                    </div>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
         <div className="grid gap-14 py-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <article>
             <HistorySection title="Technical overview" content={firearm.technical_overview} />
