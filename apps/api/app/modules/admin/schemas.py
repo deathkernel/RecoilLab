@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
@@ -45,6 +45,11 @@ class FirearmAdminCreate(BaseModel):
     development_history: str | None = Field(default=None, max_length=20000)
     service_history: str | None = Field(default=None, max_length=20000)
     production_history: str | None = Field(default=None, max_length=20000)
+    technical_data: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    technical_features: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    dimensions: list[dict[str, Any]] = Field(default_factory=list, max_length=100)
+    dimension_diagram_url: str | None = Field(default=None, max_length=1000)
+    dimension_diagram_alt: str | None = Field(default=None, max_length=500)
 
 
 class FirearmAdminUpdate(BaseModel):
@@ -66,6 +71,11 @@ class FirearmAdminUpdate(BaseModel):
     development_history: str | None = Field(default=None, max_length=20000)
     service_history: str | None = Field(default=None, max_length=20000)
     production_history: str | None = Field(default=None, max_length=20000)
+    technical_data: list[dict[str, Any]] | None = Field(default=None, max_length=100)
+    technical_features: list[dict[str, Any]] | None = Field(default=None, max_length=100)
+    dimensions: list[dict[str, Any]] | None = Field(default=None, max_length=100)
+    dimension_diagram_url: str | None = Field(default=None, max_length=1000)
+    dimension_diagram_alt: str | None = Field(default=None, max_length=500)
 
 
 class MediaAssetRead(BaseModel):
