@@ -107,7 +107,7 @@ export async function getFirearms(
     : `${API_BASE}/firearms/`;
 
   try {
-    const response = await fetch(url, { next: { revalidate: 30 } });
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return null;
     return (await response.json()) as FirearmSummary[];
   } catch {
@@ -119,7 +119,7 @@ export async function getFirearm(slug: string): Promise<FirearmDetail | null> {
   try {
     const response = await fetch(
       `${API_BASE}/firearms/${encodeURIComponent(slug)}`,
-      { next: { revalidate: 30 } },
+      { cache: "no-store" },
     );
     if (!response.ok) return null;
     return (await response.json()) as FirearmDetail;
