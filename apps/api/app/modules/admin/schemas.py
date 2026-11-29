@@ -3,7 +3,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
-from app.modules.firearms.schemas import FirearmDetail
+from app.modules.firearms.schemas import FirearmDetail, SourceRead
 
 
 class LoginRequest(BaseModel):
@@ -33,6 +33,7 @@ class FirearmAdminCreate(BaseModel):
     manufacturer_id: int | None = Field(default=None, ge=1)
     country_id: int | None = Field(default=None, ge=1)
     designer_ids: list[int] = Field(default_factory=list, max_length=100)
+    cartridge_ids: list[int] = Field(default_factory=list, max_length=100)
     introduction_year: int | None = Field(default=None, ge=1000, le=2200)
     production_start_year: int | None = Field(default=None, ge=1000, le=2200)
     production_end_year: int | None = Field(default=None, ge=1000, le=2200)
@@ -53,6 +54,7 @@ class FirearmAdminUpdate(BaseModel):
     manufacturer_id: int | None = Field(default=None, ge=1)
     country_id: int | None = Field(default=None, ge=1)
     designer_ids: list[int] | None = Field(default=None, max_length=100)
+    cartridge_ids: list[int] | None = Field(default=None, max_length=100)
     introduction_year: int | None = Field(default=None, ge=1000, le=2200)
     production_start_year: int | None = Field(default=None, ge=1000, le=2200)
     production_end_year: int | None = Field(default=None, ge=1000, le=2200)
@@ -104,6 +106,7 @@ class FirearmAdminDetail(FirearmDetail):
     manufacturer_id: int | None = None
     country_id: int | None = None
     designer_ids: list[int] = Field(default_factory=list)
+    cartridge_ids: list[int] = Field(default_factory=list)
     publication_status: str
     media_assets: list[MediaAssetRead] = Field(default_factory=list)
     revisions: list[RevisionRead] = Field(default_factory=list)
@@ -229,3 +232,71 @@ class DesignerAdminRead(BaseModel):
     birth_year: int | None = None
     death_year: int | None = None
     biography: str | None = None
+
+
+
+class CartridgeAdminCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=180)
+    designation: str | None = Field(default=None, max_length=120)
+    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+    historical_notes: str | None = Field(default=None, max_length=12000)
+    source_ids: list[int] = Field(default_factory=list, max_length=100)
+
+
+class CartridgeAdminUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=180)
+    designation: str | None = Field(default=None, max_length=120)
+    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+    historical_notes: str | None = Field(default=None, max_length=12000)
+    source_ids: list[int] | None = Field(default=None, max_length=100)
+
+
+class CartridgeAdminRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    designation: str | None = None
+    introduction_year: int | None = None
+    historical_notes: str | None = None
+    source_ids: list[int] = Field(default_factory=list)
+    sources: list[SourceRead] = Field(default_factory=list)
+
+
+class VariantAdminCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    slug: str = Field(min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_start_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_end_year: int | None = Field(default=None, ge=1000, le=2200)
+    description: str | None = Field(default=None, max_length=12000)
+    source_ids: list[int] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_production_years(self):
+        if self.production_start_year and self.production_end_year and self.production_start_year > self.production_end_year:
+            raise ValueError("Production start year cannot be after production end year")
+        return self
+
+
+class VariantAdminUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    slug: str | None = Field(default=None, min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_start_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_end_year: int | None = Field(default=None, ge=1000, le=2200)
+    description: str | None = Field(default=None, max_length=12000)
+    source_ids: list[int] | None = Field(default=None, max_length=100)
+
+
+class VariantAdminRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    firearm_id: int
+    name: str
+    slug: str
+    introduction_year: int | None = None
+    production_start_year: int | None = None
+    production_end_year: int | None = None
+    description: str | None = None
+    source_ids: list[int] = Field(default_factory=list)
+    sources: list[SourceRead] = Field(default_factory=list)

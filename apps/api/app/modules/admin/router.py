@@ -11,9 +11,11 @@ from app.core.security import create_access_token, verify_password
 from app.models.entities import (
     AdminUser,
     Category,
+    Cartridge,
     Designer,
     EditorialRevision,
     Firearm,
+    FirearmVariant,
     Manufacturer,
     Country,
     MediaAsset,
@@ -23,6 +25,9 @@ from app.models.entities import (
 from app.modules.admin.dependencies import get_current_admin, require_contributor, require_editor
 from app.modules.admin.schemas import (
     AdminUserRead,
+    CartridgeAdminCreate,
+    CartridgeAdminRead,
+    CartridgeAdminUpdate,
     DesignerAdminCreate,
     DesignerAdminRead,
     DesignerAdminUpdate,
@@ -43,6 +48,9 @@ from app.modules.admin.schemas import (
     SourceAssertionCreate,
     SourceAssertionReview,
     SourceCreate,
+    VariantAdminCreate,
+    VariantAdminRead,
+    VariantAdminUpdate,
 )
 from app.modules.firearms.schemas import AssertionRead, SourceRead
 
@@ -122,6 +130,34 @@ def resolve_firearm_references(
     return [by_id[designer_id] for designer_id in designer_ids]
 
 
+def resolve_source_records(db: Session, source_ids: list[int] | None) -> list[Source]:
+    if source_ids is None:
+        return []
+    if len(source_ids) != len(set(source_ids)):
+        raise HTTPException(status_code=422, detail="Source IDs must not contain duplicates")
+    if not source_ids:
+        return []
+    records = db.scalars(select(Source).where(Source.id.in_(source_ids))).all()
+    by_id = {record.id: record for record in records}
+    if len(by_id) != len(source_ids):
+        raise HTTPException(status_code=404, detail="One or more source records were not found")
+    return [by_id[source_id] for source_id in source_ids]
+
+
+def resolve_cartridge_records(db: Session, cartridge_ids: list[int] | None) -> list[Cartridge]:
+    if cartridge_ids is None:
+        return []
+    if len(cartridge_ids) != len(set(cartridge_ids)):
+        raise HTTPException(status_code=422, detail="Cartridge IDs must not contain duplicates")
+    if not cartridge_ids:
+        return []
+    records = db.scalars(select(Cartridge).where(Cartridge.id.in_(cartridge_ids))).all()
+    by_id = {record.id: record for record in records}
+    if len(by_id) != len(cartridge_ids):
+        raise HTTPException(status_code=404, detail="One or more cartridge records were not found")
+    return [by_id[cartridge_id] for cartridge_id in cartridge_ids]
+
+
 @router.post("/auth/login", response_model=LoginResponse, tags=["admin-auth"])
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
     user = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == payload.email.lower()))
@@ -179,11 +215,13 @@ def create_firearm(
         country_id=payload.country_id,
         designer_ids=payload.designer_ids,
     )
+    cartridge_records = resolve_cartridge_records(db, payload.cartridge_ids)
     firearm = Firearm(
-        **payload.model_dump(exclude={"designer_ids"}),
+        **payload.model_dump(exclude={"designer_ids", "cartridge_ids"}),
         publication_status="draft",
     )
     firearm.designers = designer_records
+    firearm.cartridges = cartridge_records
     db.add(firearm)
     flush_or_conflict(db)
     record_revision(
@@ -197,6 +235,7 @@ def create_firearm(
             "manufacturer_id": firearm.manufacturer_id,
             "country_id": firearm.country_id,
             "designer_ids": [designer.id for designer in designer_records],
+            "cartridge_ids": [cartridge.id for cartridge in cartridge_records],
         },
     )
     commit_or_conflict(db)
@@ -218,8 +257,8 @@ def admin_get_firearm(
             joinedload(Firearm.country),
             joinedload(Firearm.manufacturer),
             selectinload(Firearm.designers),
-            selectinload(Firearm.cartridges),
-            selectinload(Firearm.variants),
+            selectinload(Firearm.cartridges).selectinload(Cartridge.sources),
+            selectinload(Firearm.variants).selectinload(FirearmVariant.sources),
             selectinload(Firearm.historical_events),
             selectinload(Firearm.assertions).joinedload(SourceAssertion.source),
             selectinload(Firearm.media_assets),
@@ -252,6 +291,8 @@ def update_firearm(
     previous_status = firearm.publication_status
     designer_was_supplied = "designer_ids" in changes
     requested_designer_ids = changes.pop("designer_ids", None)
+    cartridge_was_supplied = "cartridge_ids" in changes
+    requested_cartridge_ids = changes.pop("cartridge_ids", None)
     resolve_firearm_references(
         db,
         category_id=changes.get("category_id", firearm.category_id),
@@ -268,6 +309,7 @@ def update_firearm(
             designer_ids=requested_designer_ids or [],
         )
 
+    cartridge_records = resolve_cartridge_records(db, requested_cartridge_ids or []) if cartridge_was_supplied else None
     before = {key: getattr(firearm, key) for key in changes}
     audit_changes = {key: {"from": before[key], "to": value} for key, value in changes.items()}
     for key, value in changes.items():
@@ -278,6 +320,13 @@ def update_firearm(
         audit_changes["designer_ids"] = {
             "from": before_designer_ids,
             "to": [designer.id for designer in designer_records],
+        }
+    if cartridge_records is not None:
+        before_cartridge_ids = [cartridge.id for cartridge in firearm.cartridges]
+        firearm.cartridges = cartridge_records
+        audit_changes["cartridge_ids"] = {
+            "from": before_cartridge_ids,
+            "to": [cartridge.id for cartridge in cartridge_records],
         }
 
     # Any content or relationship change invalidates an earlier review decision.
@@ -629,3 +678,143 @@ def admin_update_designer(
     commit_or_conflict(db, "A designer with that slug already exists")
     db.refresh(designer)
     return DesignerAdminRead.model_validate(designer)
+
+
+@router.get("/cartridges", response_model=list[CartridgeAdminRead])
+def admin_list_cartridges(
+    q: str | None = Query(default=None, max_length=160),
+    limit: int = Query(default=250, ge=1, le=500),
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[CartridgeAdminRead]:
+    statement = (
+        select(Cartridge)
+        .options(selectinload(Cartridge.sources))
+        .order_by(Cartridge.name.asc())
+        .limit(limit)
+    )
+    if q:
+        needle = f"%{q.strip()}%"
+        statement = statement.where(Cartridge.name.ilike(needle) | Cartridge.designation.ilike(needle))
+    return [CartridgeAdminRead.model_validate(item) for item in db.scalars(statement).unique().all()]
+
+
+@router.post("/cartridges", response_model=CartridgeAdminRead, status_code=201)
+def admin_create_cartridge(
+    payload: CartridgeAdminCreate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> CartridgeAdminRead:
+    sources = resolve_source_records(db, payload.source_ids)
+    cartridge = Cartridge(**payload.model_dump(exclude={"source_ids"}))
+    cartridge.sources = sources
+    db.add(cartridge)
+    commit_or_conflict(db, "A cartridge with that name already exists")
+    statement = select(Cartridge).where(Cartridge.id == cartridge.id).options(selectinload(Cartridge.sources))
+    cartridge = db.scalars(statement).unique().one()
+    return CartridgeAdminRead.model_validate(cartridge)
+
+
+@router.patch("/cartridges/{cartridge_id}", response_model=CartridgeAdminRead)
+def admin_update_cartridge(
+    cartridge_id: int,
+    payload: CartridgeAdminUpdate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> CartridgeAdminRead:
+    statement = select(Cartridge).where(Cartridge.id == cartridge_id).options(selectinload(Cartridge.sources))
+    cartridge = db.scalars(statement).unique().one_or_none()
+    if cartridge is None:
+        raise HTTPException(status_code=404, detail="Cartridge record not found")
+    changes = payload.model_dump(exclude_unset=True)
+    source_was_supplied = "source_ids" in changes
+    source_ids = changes.pop("source_ids", None)
+    sources = resolve_source_records(db, source_ids) if source_was_supplied else None
+    for key, value in changes.items():
+        setattr(cartridge, key, value)
+    if sources is not None:
+        cartridge.sources = sources
+    commit_or_conflict(db, "A cartridge with that name already exists")
+    db.refresh(cartridge)
+    return CartridgeAdminRead.model_validate(cartridge)
+
+
+@router.get("/firearms/{firearm_id}/variants", response_model=list[VariantAdminRead])
+def admin_list_variants(
+    firearm_id: int,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[VariantAdminRead]:
+    get_firearm_or_404(db, firearm_id)
+    statement = (
+        select(FirearmVariant)
+        .where(FirearmVariant.firearm_id == firearm_id)
+        .options(selectinload(FirearmVariant.sources))
+        .order_by(FirearmVariant.introduction_year.asc().nullslast(), FirearmVariant.name.asc())
+    )
+    return [VariantAdminRead.model_validate(item) for item in db.scalars(statement).unique().all()]
+
+
+@router.post("/firearms/{firearm_id}/variants", response_model=VariantAdminRead, status_code=201)
+def admin_create_variant(
+    firearm_id: int,
+    payload: VariantAdminCreate,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> VariantAdminRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    sources = resolve_source_records(db, payload.source_ids)
+    variant = FirearmVariant(firearm=firearm, **payload.model_dump(exclude={"source_ids"}))
+    variant.sources = sources
+    db.add(variant)
+    flush_or_conflict(db, "A variant with that slug already exists for this firearm")
+    record_revision(
+        db,
+        firearm=firearm,
+        actor=actor,
+        action="variant_added",
+        changes={"variant_name": variant.name, "variant_slug": variant.slug, "source_ids": [source.id for source in sources]},
+    )
+    commit_or_conflict(db, "A variant with that slug already exists for this firearm")
+    statement = select(FirearmVariant).where(FirearmVariant.id == variant.id).options(selectinload(FirearmVariant.sources))
+    variant = db.scalars(statement).unique().one()
+    return VariantAdminRead.model_validate(variant)
+
+
+@router.patch("/firearms/{firearm_id}/variants/{variant_id}", response_model=VariantAdminRead)
+def admin_update_variant(
+    firearm_id: int,
+    variant_id: int,
+    payload: VariantAdminUpdate,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> VariantAdminRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    statement = (
+        select(FirearmVariant)
+        .where(FirearmVariant.id == variant_id, FirearmVariant.firearm_id == firearm_id)
+        .options(selectinload(FirearmVariant.sources))
+    )
+    variant = db.scalars(statement).unique().one_or_none()
+    if variant is None:
+        raise HTTPException(status_code=404, detail="Variant record not found for this firearm")
+    changes = payload.model_dump(exclude_unset=True)
+    source_was_supplied = "source_ids" in changes
+    source_ids = changes.pop("source_ids", None)
+    sources = resolve_source_records(db, source_ids) if source_was_supplied else None
+    new_start = changes.get("production_start_year", variant.production_start_year)
+    new_end = changes.get("production_end_year", variant.production_end_year)
+    if new_start is not None and new_end is not None and new_start > new_end:
+        raise HTTPException(status_code=422, detail="Production start year cannot be after production end year")
+    before = {key: getattr(variant, key) for key in changes}
+    audit = {key: {"from": before[key], "to": value} for key, value in changes.items()}
+    for key, value in changes.items():
+        setattr(variant, key, value)
+    if sources is not None:
+        before_sources = [source.id for source in variant.sources]
+        variant.sources = sources
+        audit["source_ids"] = {"from": before_sources, "to": [source.id for source in sources]}
+    record_revision(db, firearm=firearm, actor=actor, action="variant_updated", changes={"variant_id": variant.id, **audit})
+    commit_or_conflict(db, "A variant with that slug already exists for this firearm")
+    db.refresh(variant)
+    return VariantAdminRead.model_validate(variant)
