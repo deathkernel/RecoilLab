@@ -105,7 +105,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
     { label: "Category", value: firearm.category?.name, icon: BookOpen },
   ].filter((fact) => fact.value);
 
-  const index = [
+  const index: Array<{ id: string; label: string; visible?: boolean }> = [
     { id: "overview", label: "Overview" },
     { id: "history", label: "History", visible: !!firearm.historical_background },
     { id: "features", label: "Design features", visible: !!technical },
