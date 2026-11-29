@@ -159,3 +159,67 @@ class MediaAssetCreate(BaseModel):
 class MediaAssetReview(BaseModel):
     review_status: Literal["approved", "rejected", "pending"]
     usage_notes: str | None = Field(default=None, max_length=2000)
+
+
+class ManufacturerAdminCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    slug: str = Field(min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    country_id: int | None = Field(default=None, ge=1)
+    founded_year: int | None = Field(default=None, ge=1000, le=2200)
+    dissolved_year: int | None = Field(default=None, ge=1000, le=2200)
+    description: str | None = Field(default=None, max_length=12000)
+    historical_background: str | None = Field(default=None, max_length=20000)
+    website_url: str | None = Field(default=None, max_length=500)
+
+
+class ManufacturerAdminUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    slug: str | None = Field(default=None, min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    country_id: int | None = Field(default=None, ge=1)
+    founded_year: int | None = Field(default=None, ge=1000, le=2200)
+    dissolved_year: int | None = Field(default=None, ge=1000, le=2200)
+    description: str | None = Field(default=None, max_length=12000)
+    historical_background: str | None = Field(default=None, max_length=20000)
+    website_url: str | None = Field(default=None, max_length=500)
+
+
+class ManufacturerAdminRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    slug: str
+    country_id: int | None = None
+    founded_year: int | None = None
+    dissolved_year: int | None = None
+    description: str | None = None
+    historical_background: str | None = None
+    website_url: str | None = None
+
+
+class DesignerAdminCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    slug: str = Field(min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    country_id: int | None = Field(default=None, ge=1)
+    birth_year: int | None = Field(default=None, ge=1000, le=2200)
+    death_year: int | None = Field(default=None, ge=1000, le=2200)
+    biography: str | None = Field(default=None, max_length=20000)
+
+
+class DesignerAdminUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    slug: str | None = Field(default=None, min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    country_id: int | None = Field(default=None, ge=1)
+    birth_year: int | None = Field(default=None, ge=1000, le=2200)
+    death_year: int | None = Field(default=None, ge=1000, le=2200)
+    biography: str | None = Field(default=None, max_length=20000)
+
+
+class DesignerAdminRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    slug: str
+    country_id: int | None = None
+    birth_year: int | None = None
+    death_year: int | None = None
+    biography: str | None = None
