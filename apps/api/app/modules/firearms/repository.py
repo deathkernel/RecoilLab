@@ -1,7 +1,7 @@
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.models.entities import Firearm
+from app.models.entities import Firearm, Manufacturer
 
 
 class FirearmRepository:
@@ -24,7 +24,7 @@ class FirearmRepository:
             .options(
                 joinedload(Firearm.category),
                 joinedload(Firearm.country),
-                joinedload(Firearm.manufacturer).joinedload("country"),
+                joinedload(Firearm.manufacturer).joinedload(Manufacturer.country),
             )
             .order_by(Firearm.name.asc())
             .offset(offset)
@@ -40,7 +40,6 @@ class FirearmRepository:
                 )
             )
         if category_slug:
-            statement = statement.join(Firearm.category).where_by if False else statement
             statement = statement.where(Firearm.category.has(slug=category_slug))
         if country_code:
             statement = statement.where(Firearm.country.has(code=country_code.upper()))
@@ -55,7 +54,7 @@ class FirearmRepository:
             .options(
                 joinedload(Firearm.category),
                 joinedload(Firearm.country),
-                joinedload(Firearm.manufacturer).joinedload("country"),
+                joinedload(Firearm.manufacturer).joinedload(Manufacturer.country),
                 selectinload(Firearm.variants),
                 selectinload(Firearm.historical_events),
                 selectinload(Firearm.assertions).joinedload("source"),
