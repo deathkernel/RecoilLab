@@ -62,6 +62,11 @@ export interface FirearmDetail extends FirearmSummary {
   development_history?: string | null;
   service_history?: string | null;
   production_history?: string | null;
+  technical_data: Array<Record<string, unknown>>;
+  technical_features: Array<Record<string, unknown>>;
+  dimensions: Array<Record<string, unknown>>;
+  dimension_diagram_url?: string | null;
+  dimension_diagram_alt?: string | null;
   designers: Array<{
     id: number;
     name: string;
