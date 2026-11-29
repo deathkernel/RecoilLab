@@ -34,6 +34,7 @@ export interface FirearmSummary {
 }
 
 export interface FirearmDetail extends FirearmSummary {
+  technical_overview?: string | null;
   historical_background?: string | null;
   development_history?: string | null;
   service_history?: string | null;
