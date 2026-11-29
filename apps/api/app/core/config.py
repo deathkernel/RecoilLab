@@ -1,6 +1,9 @@
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
@@ -10,7 +13,9 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg://recoillab:recoillab@localhost:5432/recoillab"
     cors_origins: str = "http://localhost:3000"
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    # Resolve the root .env regardless of whether commands run from the repo root
+    # or from apps/api (the documented backend working directory).
+    model_config = SettingsConfigDict(env_file=REPOSITORY_ROOT / ".env", extra="ignore")
 
     @property
     def allowed_origins(self) -> list[str]:
