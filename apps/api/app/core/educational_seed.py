@@ -15,6 +15,7 @@ from app.models.entities import (
     Firearm,
     FirearmVariant,
     Manufacturer,
+    MediaAsset,
     Source,
     SourceAssertion,
 )
@@ -312,6 +313,48 @@ def seed_glock19(session: Session) -> Firearm:
                 },
             )
         )
+
+    # Openly licensed, generation-labelled photographs from Wikimedia Commons.
+    # Added as pending so an editor can complete the existing media-rights review.
+    media_specs = [
+        {
+            "title": "GLOCK 19 Gen4 — flat dark earth",
+            "asset_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Glock_19_Generation_4_9mm_Pistol.jpg/1280px-Glock_19_Generation_4_9mm_Pistol.jpg",
+            "alt_text": "GLOCK 19 Gen4 in a flat-dark-earth frame, photographed by Arielnyc2006.",
+            "creator": "Arielnyc2006",
+            "rights_holder": "Arielnyc2006",
+            "license_name": "CC0 1.0 Universal",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Glock_19_Generation_4_9mm_Pistol.jpg",
+            "attribution": "Arielnyc2006, Wikimedia Commons; CC0 1.0 Universal. No changes made. https://creativecommons.org/publicdomain/zero/1.0/",
+            "usage_notes": "The Commons file page identifies this as a GLOCK 19 Gen4. Community photograph, not an official GLOCK product render.",
+        },
+        {
+            "title": "GLOCK 19 Gen4 — side profile",
+            "asset_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/1/11/Glock_19.JPG/1280px-Glock_19.JPG",
+            "alt_text": "Side profile of a GLOCK 19 Gen4, photographed by Martin1998cz.",
+            "creator": "Martin1998cz",
+            "rights_holder": "Martin1998cz",
+            "license_name": "CC BY-SA 3.0",
+            "source_url": "https://commons.wikimedia.org/wiki/File:Glock_19.JPG",
+            "attribution": "Martin1998cz, Wikimedia Commons; CC BY-SA 3.0. No changes made. https://creativecommons.org/licenses/by-sa/3.0/",
+            "usage_notes": "The Commons file page identifies this as a GLOCK 19 Gen4. Community photograph, not an official GLOCK product render.",
+        },
+    ]
+    existing_media_urls = {
+        item.asset_url
+        for item in session.scalars(
+            select(MediaAsset).where(MediaAsset.firearm_id == firearm.id)
+        ).all()
+    }
+    for media_spec in media_specs:
+        if media_spec["asset_url"] not in existing_media_urls:
+            session.add(
+                MediaAsset(
+                    firearm=firearm,
+                    **media_spec,
+                    review_status="pending",
+                )
+            )
 
     session.flush()
     return firearm
