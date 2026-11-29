@@ -107,8 +107,8 @@ class FirearmAdminRead(FirearmAdminCreate):
     model_config = ConfigDict(from_attributes=True)
     id: int
     publication_status: str
-    created_at: str | None = None
-    updated_at: str | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class SourceCreate(BaseModel):
