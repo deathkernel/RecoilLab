@@ -4,26 +4,91 @@
 
 RecoilLab separates model identity, historical narrative, high-level published specifications, variants, media attribution and citations. It is an informational archive, not a firearm construction, modification or operational guide.
 
-## Stack
+## Technology
 - Frontend: Next.js App Router, TypeScript, Tailwind CSS
 - Backend: Python, FastAPI, Pydantic, SQLAlchemy 2
-- Database: PostgreSQL
-- Migrations: Alembic (foundation planned)
+- Database: PostgreSQL 16
+- Migrations: Alembic
 - Tests: Pytest
 - Workspace: pnpm
 
-## Quick start
-Prerequisites: Node.js 22+, pnpm 9+, Python 3.11+, PostgreSQL 16+.
+## Repository layout
+```text
+apps/web/       Next.js public encyclopedia
+apps/api/       FastAPI modular-monolith backend
+packages/       Shared/generated client packages
+data/           Sourced seed and import staging
+docs/           Architecture, database and editorial policy
+scripts/        Database seeding and validation utilities
+```
 
-1. Copy `.env.example` to `.env` and configure PostgreSQL.
-2. Backend: from `apps/api`, create a virtual environment, run `pip install -e ".[dev]"`, then `uvicorn app.main:app --reload --port 8000`.
-3. Frontend: from repository root, run `pnpm install`, then `pnpm --filter @recoillab/web dev`.
+## Local setup
 
-Backend health: http://localhost:8000/health  
-OpenAPI: http://localhost:8000/docs  
+Prerequisites: Node.js 22+, pnpm 9+, Python 3.11+, Docker Desktop (recommended for PostgreSQL).
+
+### 1. Configure the environment
+
+From the repository root:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+The example credentials are local-development defaults only. Change the database password before exposing PostgreSQL outside localhost.
+
+### 2. Start PostgreSQL
+
+```powershell
+docker compose up -d db
+docker compose ps
+```
+
+### 3. Install and migrate the backend
+
+```powershell
+cd apps/api
+py -m venv .venv
+.venv\Scripts\activate
+python -m pip install -e ".[dev]"
+alembic upgrade head
+python ../../scripts/seed_database.py
+uvicorn app.main:app --reload --port 8000
+```
+
+API health: http://127.0.0.1:8000/health  
+Database health: http://127.0.0.1:8000/health/database  
+OpenAPI docs: http://127.0.0.1:8000/docs
+
+### 4. Run the frontend
+
+In a second terminal, from the repository root:
+
+```powershell
+pnpm install
+pnpm --filter @recoillab/web dev
+```
+
 Frontend: http://localhost:3000
 
-Run backend tests from `apps/api` with `pytest`.
+### 5. Run backend tests
+
+From `apps/api` with the virtual environment activated:
+
+```powershell
+pytest
+```
+
+Tests use an isolated in-memory SQLite database and do not require the local PostgreSQL service.
+
+## Public API
+
+- `GET /api/v1/firearms/` — published firearm records; supports `q`, `category`, `country`, `manufacturer`, `offset` and `limit`.
+- `GET /api/v1/firearms/{slug}` — one published firearm profile with variants, events and claim-level sources.
+- `GET /api/v1/catalog/categories` — category taxonomy.
+- `GET /api/v1/catalog/countries` — country catalogue.
+- `GET /api/v1/catalog/manufacturers` — manufacturer directory.
+
+New firearm records default to `draft`; only reviewed `published` records are returned publicly.
 
 ## Editorial principles
 1. Cite material historical and technical claims.
@@ -33,6 +98,6 @@ Run backend tests from `apps/api` with `pytest`.
 5. Publish only after editorial review.
 6. Keep entries descriptive and high-level; do not publish build, conversion, modification or operational instructions.
 
-See [ARCHITECTURE.md](docs/ARCHITECTURE.md) and [EDITORIAL_POLICY.md](docs/EDITORIAL_POLICY.md).
+See [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DATABASE.md](docs/DATABASE.md) and [EDITORIAL_POLICY.md](docs/EDITORIAL_POLICY.md).
 
-**Status:** Initial repository scaffold. Domain models, migrations, search, editorial workflows and researched entries will be added incrementally.
+**Status:** Database foundation and read-only public catalogue API. Editorial write workflows and researched entries are still to come.
