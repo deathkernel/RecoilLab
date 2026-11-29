@@ -100,6 +100,12 @@ if not "%PNPM_VERSION%"=="9.15.0" (
 )
 call pnpm install
 if errorlevel 1 goto :fail
+echo Checking the Admin Dashboard TypeScript...
+call pnpm --filter @recoillab/web typecheck
+if errorlevel 1 (
+  echo ERROR: Frontend typecheck failed.
+  goto :fail
+)
 
 echo [6/8] Creating/updating the Python backend environment...
 if not exist "apps\api\.venv\Scripts\python.exe" (
@@ -181,6 +187,7 @@ popd
 
 :skip_admin
 echo [8/8] Starting the RecoilLab development servers in separate CMD windows...
+echo Admin dashboard: http://localhost:3000/admin
 start "RecoilLab API - 8000" cmd /k "cd /d ""%ROOT%apps\api"" && call .venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
 start "RecoilLab Web - 3000" cmd /k "cd /d ""%ROOT%"" && pnpm --filter @recoillab/web dev"
 
@@ -190,6 +197,7 @@ echo RecoilLab setup completed successfully.
 echo Frontend: http://localhost:3000
 echo Backend:  http://127.0.0.1:8000/docs
 echo DB check: http://127.0.0.1:8000/health/database
+echo Admin UI: http://localhost:3000/admin
 echo ===============================================
 echo.
 echo NOTE: This script updates the feature branch. It does NOT merge into main.
