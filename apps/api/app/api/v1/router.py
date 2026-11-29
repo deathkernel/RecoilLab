@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+
 from app.modules.firearms.router import router as firearms_router
 
 api_router = APIRouter()
