@@ -44,6 +44,18 @@ export interface FirearmSummary {
   country?: CountryReference | null;
 }
 
+export interface FirearmMedia {
+  id: number;
+  title: string;
+  asset_url: string;
+  alt_text?: string | null;
+  creator?: string | null;
+  rights_holder?: string | null;
+  license_name?: string | null;
+  source_url?: string | null;
+  attribution?: string | null;
+}
+
 export interface FirearmDetail extends FirearmSummary {
   technical_overview?: string | null;
   historical_background?: string | null;
@@ -82,6 +94,7 @@ export interface FirearmDetail extends FirearmSummary {
     year?: number | null;
     description?: string | null;
   }>;
+  media_assets: FirearmMedia[];
   assertions: Array<{
     id: number;
     claim_text: string;
