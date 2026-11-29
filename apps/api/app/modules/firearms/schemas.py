@@ -85,6 +85,19 @@ class AssertionRead(BaseModel):
     source: SourceRead
 
 
+class MediaAssetRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    asset_url: str
+    alt_text: str | None = None
+    creator: str | None = None
+    rights_holder: str | None = None
+    license_name: str | None = None
+    source_url: str | None = None
+    attribution: str | None = None
+
+
 class FirearmSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -110,3 +123,4 @@ class FirearmDetail(FirearmSummary):
     variants: list[VariantRead] = Field(default_factory=list)
     historical_events: list[EventRead] = Field(default_factory=list)
     assertions: list[AssertionRead] = Field(default_factory=list)
+    media_assets: list[MediaAssetRead] = Field(default_factory=list)
