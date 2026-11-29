@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -33,9 +33,7 @@ def database_health_check() -> dict[str, str]:
             connection.execute(text("SELECT 1"))
     except SQLAlchemyError as exc:
         # Do not leak database credentials or connection details to callers.
-        raise __import__("fastapi").HTTPException(
-            status_code=503, detail="Database connection unavailable"
-        ) from exc
+        raise HTTPException(status_code=503, detail="Database connection unavailable") from exc
     return {"status": "ok", "service": "postgresql"}
 
 
