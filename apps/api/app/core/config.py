@@ -3,7 +3,7 @@ from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
+REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
 
 
 class Settings(BaseSettings):
@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     api_v1_prefix: str = "/api/v1"
     database_url: str = "postgresql+psycopg://recoillab:recoillab@localhost:5432/recoillab"
     cors_origins: str = "http://localhost:3000"
+    secret_key: str = "development-only-change-this-secret-key"
+    access_token_expire_minutes: int = 480
 
     # Resolve the root .env regardless of whether commands run from the repo root
     # or from apps/api (the documented backend working directory).
