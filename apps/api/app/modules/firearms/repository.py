@@ -1,7 +1,7 @@
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.models.entities import Firearm, Manufacturer
+from app.models.entities import Firearm, Manufacturer, SourceAssertion
 
 
 class FirearmRepository:
@@ -57,7 +57,7 @@ class FirearmRepository:
                 joinedload(Firearm.manufacturer).joinedload(Manufacturer.country),
                 selectinload(Firearm.variants),
                 selectinload(Firearm.historical_events),
-                selectinload(Firearm.assertions).joinedload("source"),
+                selectinload(Firearm.assertions).joinedload(SourceAssertion.source),
             )
         )
         return self.db.scalars(statement).unique().one_or_none()
