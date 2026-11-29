@@ -25,6 +25,21 @@ class ManufacturerRead(ReferenceRead):
     dissolved_year: int | None = None
 
 
+class DesignerRead(ReferenceRead):
+    birth_year: int | None = None
+    death_year: int | None = None
+    biography: str | None = None
+
+
+class CartridgeRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    designation: str | None = None
+    introduction_year: int | None = None
+    historical_notes: str | None = None
+
+
 class VariantRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -85,6 +100,8 @@ class FirearmDetail(FirearmSummary):
     development_history: str | None = None
     service_history: str | None = None
     production_history: str | None = None
+    designers: list[DesignerRead] = Field(default_factory=list)
+    cartridges: list[CartridgeRead] = Field(default_factory=list)
     variants: list[VariantRead] = Field(default_factory=list)
     historical_events: list[EventRead] = Field(default_factory=list)
     assertions: list[AssertionRead] = Field(default_factory=list)
