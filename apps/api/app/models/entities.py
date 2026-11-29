@@ -108,6 +108,7 @@ class Firearm(TimestampMixin, Base):
     operating_mechanism: Mapped[str | None] = mapped_column(String(120))
     action_type: Mapped[str | None] = mapped_column(String(120))
     summary: Mapped[str | None] = mapped_column(Text)
+    technical_overview: Mapped[str | None] = mapped_column(Text)
     historical_background: Mapped[str | None] = mapped_column(Text)
     development_history: Mapped[str | None] = mapped_column(Text)
     service_history: Mapped[str | None] = mapped_column(Text)
