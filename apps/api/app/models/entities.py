@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 
 from sqlalchemy import (
-    Column, Date, DateTime, ForeignKey, Integer, String, Table, Text,
+    JSON, Column, Date, DateTime, ForeignKey, Integer, String, Table, Text,
     UniqueConstraint, func,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -127,6 +127,7 @@ class Firearm(TimestampMixin, Base):
     )
     assertions: Mapped[list[SourceAssertion]] = relationship(back_populates="firearm", cascade="all, delete-orphan")
     media_assets: Mapped[list[MediaAsset]] = relationship(back_populates="firearm", cascade="all, delete-orphan")
+    revisions: Mapped[list[EditorialRevision]] = relationship(back_populates="firearm", cascade="all, delete-orphan")
 
 
 class FirearmVariant(TimestampMixin, Base):
@@ -202,3 +203,34 @@ class MediaAsset(TimestampMixin, Base):
     usage_notes: Mapped[str | None] = mapped_column(Text)
     review_status: Mapped[str] = mapped_column(String(24), nullable=False, default="pending", server_default="pending")
     firearm: Mapped[Firearm | None] = relationship(back_populates="media_assets")
+
+
+
+class AdminUser(TimestampMixin, Base):
+    __tablename__ = "admin_users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, nullable=False, index=True)
+    full_name: Mapped[str] = mapped_column(String(160), nullable=False)
+    password_hash: Mapped[str] = mapped_column(String(500), nullable=False)
+    role: Mapped[str] = mapped_column(String(24), nullable=False, default="admin", server_default="admin")
+    is_active: Mapped[bool] = mapped_column(default=True, server_default="true", nullable=False)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    revisions: Mapped[list[EditorialRevision]] = relationship(back_populates="actor")
+
+
+class EditorialRevision(Base):
+    __tablename__ = "editorial_revisions"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    firearm_id: Mapped[int] = mapped_column(ForeignKey("firearms.id", ondelete="CASCADE"), nullable=False, index=True)
+    actor_user_id: Mapped[int | None] = mapped_column(ForeignKey("admin_users.id", ondelete="SET NULL"))
+    action: Mapped[str] = mapped_column(String(40), nullable=False)
+    from_status: Mapped[str | None] = mapped_column(String(24))
+    to_status: Mapped[str | None] = mapped_column(String(24))
+    changes: Mapped[dict | None] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    firearm: Mapped[Firearm] = relationship(back_populates="revisions")
+    actor: Mapped[AdminUser | None] = relationship(back_populates="revisions")
