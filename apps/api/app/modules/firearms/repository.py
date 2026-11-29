@@ -1,11 +1,64 @@
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-from app.modules.firearms.models import Firearm
+from sqlalchemy import or_, select
+from sqlalchemy.orm import Session, joinedload, selectinload
+
+from app.models.entities import Firearm
+
 
 class FirearmRepository:
     def __init__(self, db: Session) -> None:
         self.db = db
 
-    def list_records(self, limit: int = 50) -> list[Firearm]:
-        statement = select(Firearm).order_by(Firearm.name.asc()).limit(limit)
-        return list(self.db.scalars(statement).all())
+    def list_published(
+        self,
+        *,
+        query: str | None = None,
+        category_slug: str | None = None,
+        country_code: str | None = None,
+        manufacturer_slug: str | None = None,
+        offset: int = 0,
+        limit: int = 24,
+    ) -> list[Firearm]:
+        statement = (
+            select(Firearm)
+            .where(Firearm.publication_status == "published")
+            .options(
+                joinedload(Firearm.category),
+                joinedload(Firearm.country),
+                joinedload(Firearm.manufacturer).joinedload("country"),
+            )
+            .order_by(Firearm.name.asc())
+            .offset(offset)
+            .limit(limit)
+        )
+        if query:
+            needle = f"%{query.strip()}%"
+            statement = statement.where(
+                or_(
+                    Firearm.name.ilike(needle),
+                    Firearm.summary.ilike(needle),
+                    Firearm.historical_background.ilike(needle),
+                )
+            )
+        if category_slug:
+            statement = statement.join(Firearm.category).where_by if False else statement
+            statement = statement.where(Firearm.category.has(slug=category_slug))
+        if country_code:
+            statement = statement.where(Firearm.country.has(code=country_code.upper()))
+        if manufacturer_slug:
+            statement = statement.where(Firearm.manufacturer.has(slug=manufacturer_slug))
+        return list(self.db.scalars(statement).unique().all())
+
+    def get_published_by_slug(self, slug: str) -> Firearm | None:
+        statement = (
+            select(Firearm)
+            .where(Firearm.slug == slug, Firearm.publication_status == "published")
+            .options(
+                joinedload(Firearm.category),
+                joinedload(Firearm.country),
+                joinedload(Firearm.manufacturer).joinedload("country"),
+                selectinload(Firearm.variants),
+                selectinload(Firearm.historical_events),
+                selectinload(Firearm.assertions).joinedload("source"),
+            )
+        )
+        return self.db.scalars(statement).unique().one_or_none()
