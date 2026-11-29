@@ -17,4 +17,5 @@ export const sources=(t:string)=>call<AdminSource[]>("/sources",t);
 export const createSource=(t:string,d:Record<string,unknown>)=>call<AdminSource>("/sources",t,{method:"POST",body:JSON.stringify(d)});
 export const addClaim=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/firearms/"+id+"/assertions",t,{method:"POST",body:JSON.stringify(d)});
 export const reviewClaim=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/assertions/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
+export const createMedia=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/firearms/"+id+"/media",t,{method:"POST",body:JSON.stringify(d)});
 export const reviewMedia=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/media/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
