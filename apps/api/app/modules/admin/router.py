@@ -1,0 +1,436 @@
+from datetime import UTC, date, datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session, joinedload, selectinload
+
+from app.core.config import settings
+from app.core.database import get_db
+from app.core.security import create_access_token, verify_password
+from app.models.entities import (
+    AdminUser,
+    EditorialRevision,
+    Firearm,
+    MediaAsset,
+    Source,
+    SourceAssertion,
+)
+from app.modules.admin.dependencies import get_current_admin, require_contributor, require_editor
+from app.modules.admin.schemas import (
+    AdminUserRead,
+    FirearmAdminCreate,
+    FirearmAdminDetail,
+    FirearmAdminListItem,
+    FirearmAdminRead,
+    FirearmAdminUpdate,
+    LoginRequest,
+    LoginResponse,
+    MediaAssetCreate,
+    MediaAssetRead,
+    MediaAssetReview,
+    RevisionRead,
+    SourceAssertionCreate,
+    SourceAssertionReview,
+    SourceCreate,
+)
+from app.modules.firearms.schemas import AssertionRead, SourceRead
+
+router = APIRouter()
+
+
+def record_revision(
+    db: Session,
+    *,
+    firearm: Firearm,
+    actor: AdminUser,
+    action: str,
+    from_status: str | None = None,
+    to_status: str | None = None,
+    changes: dict | None = None,
+) -> None:
+    db.add(
+        EditorialRevision(
+            firearm=firearm,
+            actor=actor,
+            action=action,
+            from_status=from_status,
+            to_status=to_status,
+            changes=changes,
+        )
+    )
+
+
+def commit_or_conflict(db: Session, detail: str = "A record with that unique value already exists") -> None:
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=detail) from exc
+
+
+def get_firearm_or_404(db: Session, firearm_id: int) -> Firearm:
+    firearm = db.get(Firearm, firearm_id)
+    if firearm is None:
+        raise HTTPException(status_code=404, detail="Firearm record not found")
+    return firearm
+
+
+@router.post("/auth/login", response_model=LoginResponse, tags=["admin-auth"])
+def login(payload: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
+    user = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == payload.email.lower()))
+    if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Email or password is incorrect",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    user.last_login_at = datetime.now(UTC)
+    token, expires_in = create_access_token(str(user.id))
+    db.commit()
+    return LoginResponse(
+        access_token=token,
+        expires_in=expires_in,
+        user=AdminUserRead.model_validate(user),
+    )
+
+
+@router.get("/auth/me", response_model=AdminUserRead, tags=["admin-auth"])
+def who_am_i(user: AdminUser = Depends(get_current_admin)) -> AdminUserRead:
+    return AdminUserRead.model_validate(user)
+
+
+@router.get("/firearms", response_model=list[FirearmAdminListItem])
+def admin_list_firearms(
+    publication_status: str | None = Query(default=None, max_length=24),
+    q: str | None = Query(default=None, min_length=1, max_length=120),
+    limit: int = Query(default=100, ge=1, le=250),
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[FirearmAdminListItem]:
+    statement = select(Firearm).order_by(Firearm.updated_at.desc()).limit(limit)
+    if publication_status:
+        if publication_status not in {"draft", "under_review", "published", "archived"}:
+            raise HTTPException(status_code=422, detail="Unsupported editorial status")
+        statement = statement.where(Firearm.publication_status == publication_status)
+    if q:
+        statement = statement.where(Firearm.name.ilike(f"%{q.strip()}%"))
+    records = db.scalars(statement).all()
+    return [FirearmAdminListItem.model_validate(item) for item in records]
+
+
+@router.post("/firearms", response_model=FirearmAdminRead, status_code=201)
+def create_firearm(
+    payload: FirearmAdminCreate,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> FirearmAdminRead:
+    firearm = Firearm(**payload.model_dump(), publication_status="draft")
+    db.add(firearm)
+    db.flush()
+    record_revision(db, firearm=firearm, actor=actor, action="created", to_status="draft")
+    commit_or_conflict(db)
+    db.refresh(firearm)
+    return FirearmAdminRead.model_validate(firearm)
+
+
+@router.get("/firearms/{firearm_id}", response_model=FirearmAdminDetail)
+def admin_get_firearm(
+    firearm_id: int,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> FirearmAdminDetail:
+    statement = (
+        select(Firearm)
+        .where(Firearm.id == firearm_id)
+        .options(
+            joinedload(Firearm.category),
+            joinedload(Firearm.country),
+            joinedload(Firearm.manufacturer),
+            selectinload(Firearm.designers),
+            selectinload(Firearm.cartridges),
+            selectinload(Firearm.variants),
+            selectinload(Firearm.historical_events),
+            selectinload(Firearm.assertions).joinedload(SourceAssertion.source),
+            selectinload(Firearm.media_assets),
+            selectinload(Firearm.revisions),
+        )
+    )
+    firearm = db.scalars(statement).unique().one_or_none()
+    if firearm is None:
+        raise HTTPException(status_code=404, detail="Firearm record not found")
+    return FirearmAdminDetail.model_validate(firearm)
+
+
+@router.patch("/firearms/{firearm_id}", response_model=FirearmAdminRead)
+def update_firearm(
+    firearm_id: int,
+    payload: FirearmAdminUpdate,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> FirearmAdminRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status == "published" and actor.role not in {"editor", "admin"}:
+        raise HTTPException(status_code=403, detail="Only editors can revise a published entry")
+    if firearm.publication_status == "archived" and actor.role not in {"editor", "admin"}:
+        raise HTTPException(status_code=403, detail="Only editors can revise an archived entry")
+
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        return FirearmAdminRead.model_validate(firearm)
+
+    previous_status = firearm.publication_status
+    before = {key: getattr(firearm, key) for key in changes}
+    for key, value in changes.items():
+        setattr(firearm, key, value)
+    # Any content change invalidates an earlier review/publishing decision.
+    if previous_status in {"published", "under_review", "archived"}:
+        firearm.publication_status = "draft"
+    record_revision(
+        db,
+        firearm=firearm,
+        actor=actor,
+        action="updated",
+        from_status=previous_status,
+        to_status=firearm.publication_status,
+        changes={key: {"from": before[key], "to": changes[key]} for key in changes},
+    )
+    commit_or_conflict(db)
+    db.refresh(firearm)
+    return FirearmAdminRead.model_validate(firearm)
+
+
+@router.post("/firearms/{firearm_id}/submit-review", response_model=FirearmAdminRead)
+def submit_for_review(
+    firearm_id: int,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> FirearmAdminRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status != "draft":
+        raise HTTPException(status_code=409, detail="Only draft entries can be submitted for review")
+    if not firearm.summary or not (firearm.technical_overview or firearm.historical_background):
+        raise HTTPException(
+            status_code=422,
+            detail="Add a summary and at least one historical or technical overview before review",
+        )
+    if not firearm.assertions:
+        raise HTTPException(status_code=422, detail="Attach at least one source-backed claim before review")
+    previous = firearm.publication_status
+    firearm.publication_status = "under_review"
+    record_revision(
+        db, firearm=firearm, actor=actor, action="submitted_for_review",
+        from_status=previous, to_status="under_review",
+    )
+    db.commit()
+    db.refresh(firearm)
+    return FirearmAdminRead.model_validate(firearm)
+
+
+@router.post("/firearms/{firearm_id}/publish", response_model=FirearmAdminRead)
+def publish_firearm(
+    firearm_id: int,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_editor),
+) -> FirearmAdminRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status != "under_review":
+        raise HTTPException(status_code=409, detail="Only entries under review can be published")
+    accepted_claims = [
+        item for item in firearm.assertions
+        if item.verification_status in {"verified", "disputed"}
+    ]
+    if not accepted_claims:
+        raise HTTPException(
+            status_code=422,
+            detail="At least one claim must be verified or explicitly marked disputed",
+        )
+    pending_media = [item for item in firearm.media_assets if item.review_status == "pending"]
+    if pending_media:
+        raise HTTPException(status_code=422, detail="Review or remove pending image-rights records first")
+    previous = firearm.publication_status
+    firearm.publication_status = "published"
+    record_revision(
+        db, firearm=firearm, actor=actor, action="published",
+        from_status=previous, to_status="published",
+    )
+    db.commit()
+    db.refresh(firearm)
+    return FirearmAdminRead.model_validate(firearm)
+
+
+@router.post("/firearms/{firearm_id}/archive", response_model=FirearmAdminRead)
+def archive_firearm(
+    firearm_id: int,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_editor),
+) -> FirearmAdminRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    previous = firearm.publication_status
+    if previous == "archived":
+        return FirearmAdminRead.model_validate(firearm)
+    firearm.publication_status = "archived"
+    record_revision(
+        db, firearm=firearm, actor=actor, action="archived",
+        from_status=previous, to_status="archived",
+    )
+    db.commit()
+    db.refresh(firearm)
+    return FirearmAdminRead.model_validate(firearm)
+
+
+@router.get("/sources", response_model=list[SourceRead])
+def admin_list_sources(
+    q: str | None = Query(default=None, max_length=160),
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[SourceRead]:
+    statement = select(Source).order_by(Source.title.asc()).limit(250)
+    if q:
+        statement = statement.where(Source.title.ilike(f"%{q.strip()}%"))
+    return [SourceRead.model_validate(item) for item in db.scalars(statement).all()]
+
+
+@router.post("/sources", response_model=SourceRead, status_code=201)
+def create_source(
+    payload: SourceCreate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> SourceRead:
+    data = payload.model_dump()
+    if data.get("url") is not None:
+        data["url"] = str(data["url"])
+    source = Source(**data)
+    db.add(source)
+    db.commit()
+    db.refresh(source)
+    return SourceRead.model_validate(source)
+
+
+@router.post("/firearms/{firearm_id}/assertions", response_model=AssertionRead, status_code=201)
+def create_claim(
+    firearm_id: int,
+    payload: SourceAssertionCreate,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> AssertionRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    source = db.get(Source, payload.source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Source record not found")
+    assertion = SourceAssertion(
+        firearm=firearm,
+        source=source,
+        **payload.model_dump(exclude={"source_id"}),
+        verification_status="unverified",
+        confidence="unassessed",
+    )
+    db.add(assertion)
+    db.flush()
+    record_revision(
+        db, firearm=firearm, actor=actor, action="claim_added",
+        changes={"assertion_id": assertion.id, "source_id": source.id},
+    )
+    db.commit()
+    db.refresh(assertion)
+    return AssertionRead.model_validate(assertion)
+
+
+@router.patch("/assertions/{assertion_id}", response_model=AssertionRead)
+def review_claim(
+    assertion_id: int,
+    payload: SourceAssertionReview,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_editor),
+) -> AssertionRead:
+    assertion = db.get(SourceAssertion, assertion_id)
+    if assertion is None:
+        raise HTTPException(status_code=404, detail="Source claim not found")
+    previous = assertion.verification_status
+    changes = payload.model_dump(exclude_unset=True)
+    for key, value in changes.items():
+        setattr(assertion, key, value)
+    assertion.reviewed_at = datetime.now(UTC)
+    record_revision(
+        db,
+        firearm=assertion.firearm,
+        actor=actor,
+        action="claim_reviewed",
+        changes={"assertion_id": assertion.id, "from": previous, "to": assertion.verification_status},
+    )
+    db.commit()
+    db.refresh(assertion)
+    return AssertionRead.model_validate(assertion)
+
+
+@router.post("/firearms/{firearm_id}/media", response_model=MediaAssetRead, status_code=201)
+def register_media(
+    firearm_id: int,
+    payload: MediaAssetCreate,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_contributor),
+) -> MediaAssetRead:
+    firearm = get_firearm_or_404(db, firearm_id)
+    data = payload.model_dump()
+    data["asset_url"] = str(data["asset_url"])
+    data["source_url"] = str(data["source_url"]) if data.get("source_url") else None
+    asset = MediaAsset(firearm=firearm, **data, review_status="pending")
+    db.add(asset)
+    db.flush()
+    record_revision(
+        db, firearm=firearm, actor=actor, action="media_registered",
+        changes={"media_asset_id": asset.id, "review_status": "pending"},
+    )
+    db.commit()
+    db.refresh(asset)
+    return MediaAssetRead.model_validate(asset)
+
+
+@router.patch("/media/{media_id}", response_model=MediaAssetRead)
+def review_media(
+    media_id: int,
+    payload: MediaAssetReview,
+    db: Session = Depends(get_db),
+    actor: AdminUser = Depends(require_editor),
+) -> MediaAssetRead:
+    asset = db.get(MediaAsset, media_id)
+    if asset is None:
+        raise HTTPException(status_code=404, detail="Media asset not found")
+    if payload.review_status == "approved":
+        has_creator_or_rights_holder = bool(asset.creator or asset.rights_holder)
+        has_rights_record = bool(asset.license_name and asset.source_url and asset.attribution)
+        if not has_creator_or_rights_holder or not has_rights_record:
+            raise HTTPException(
+                status_code=422,
+                detail="To approve media, record a creator or rights holder, license, source URL and attribution",
+            )
+    previous = asset.review_status
+    asset.review_status = payload.review_status
+    if payload.usage_notes is not None:
+        asset.usage_notes = payload.usage_notes
+    record_revision(
+        db,
+        firearm=asset.firearm,
+        actor=actor,
+        action="media_reviewed",
+        changes={"media_asset_id": asset.id, "from": previous, "to": asset.review_status},
+    )
+    db.commit()
+    db.refresh(asset)
+    return MediaAssetRead.model_validate(asset)
+
+
+@router.get("/firearms/{firearm_id}/revisions", response_model=list[RevisionRead])
+def list_revisions(
+    firearm_id: int,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[RevisionRead]:
+    get_firearm_or_404(db, firearm_id)
+    statement = (
+        select(EditorialRevision)
+        .where(EditorialRevision.firearm_id == firearm_id)
+        .order_by(EditorialRevision.created_at.desc())
+    )
+    return [RevisionRead.model_validate(item) for item in db.scalars(statement).all()]
