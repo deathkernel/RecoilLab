@@ -543,5 +543,42 @@ def seed_glock19(session: Session) -> Firearm:
                 )
             )
 
+    # Seed the model's own reference data only when it is still empty.
+    # Other firearm records use the same fields and can store entirely different values.
+    if not firearm.technical_data:
+        firearm.technical_data = [
+            {"label": "Calibre", "value": "9 mm Luger", "group": "General", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "System", "value": "Safe Action®", "group": "General", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Standard magazine capacity", "value": "15", "unit": "rounds", "group": "General", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Barrel length", "value": "102", "unit": "mm (4.02 in)", "group": "Dimensions", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Weight without magazine", "value": "570", "unit": "g (20.11 oz)", "group": "Weight", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Weight with empty magazine", "value": "640", "unit": "g (22.58 oz)", "group": "Weight", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Weight with loaded magazine", "value": "825", "unit": "g (29.10 oz)", "group": "Weight", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Trigger pull", "value": "26", "unit": "N", "group": "Other", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"label": "Optional magazine capacities", "value": "10 / 17 / 24 / 31 / 33", "unit": "rounds", "group": "General", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+        ]
+
+    if not firearm.technical_features:
+        firearm.technical_features = [
+            {"title": "Ergonomic frame", "description": "The manufacturer describes an updated frame with palm swell, thumb rest and an enlarged beavertail.", "source_title": "GLOCK Gen6 technology", "source_url": "https://eu.glock.com/en/Technology/Gen6"},
+            {"title": "RTF6 grip texture", "description": "The manufacturer describes RTF6 as a combination of two textures, with coverage extended onto the thumb-rest area.", "source_title": "GLOCK Gen6 technology", "source_url": "https://eu.glock.com/en/Technology/Gen6"},
+            {"title": "Optic-ready system", "description": "The manufacturer's standard-frame Gen6 models are listed with an optic-ready system and three optic plates.", "source_title": "GLOCK Gen6 technology", "source_url": "https://eu.glock.com/en/Technology/Gen6"},
+            {"title": "Flat-faced trigger", "description": "The manufacturer lists a flat-faced trigger design while retaining the Safe Action® system.", "source_title": "GLOCK Gen6 technology", "source_url": "https://eu.glock.com/en/Technology/Gen6"},
+            {"title": "Ambidextrous slide-stop lever", "description": "GLOCK lists an ambidextrous slide-stop lever as a Gen6 feature.", "source_title": "GLOCK Gen6 technology", "source_url": "https://eu.glock.com/en/Technology/Gen6"},
+        ]
+
+    if not firearm.dimensions:
+        firearm.dimensions = [
+            {"reference": "01", "label": "Overall length", "value": "185", "unit": "mm", "imperial_value": "7.28", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "02", "label": "Slide length", "value": "174", "unit": "mm", "imperial_value": "6.85", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "03", "label": "Overall width", "value": "34.4", "unit": "mm", "imperial_value": "1.35", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "04", "label": "Slide width", "value": "25.5", "unit": "mm", "imperial_value": "1.00", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "05", "label": "Height including magazine", "value": "128", "unit": "mm", "imperial_value": "5.04", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "06", "label": "Sight radius — polymer", "value": "157", "unit": "mm", "imperial_value": "6.18", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "06A", "label": "Sight radius — steel", "value": "156", "unit": "mm", "imperial_value": "6.14", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "06B", "label": "Sight radius — GNS", "value": "155", "unit": "mm", "imperial_value": "6.10", "unit": "mm", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "07", "label": "Trigger distance", "value": "68", "unit": "mm", "imperial_value": "2.68", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+        ]
+
     session.flush()
     return firearm
