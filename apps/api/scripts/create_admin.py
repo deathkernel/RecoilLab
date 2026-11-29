@@ -51,7 +51,9 @@ def main() -> None:
             )
         )
 
-    print("Administrator created. Sign in at /signin.")
+    print("Administrator created successfully.")
+    print("Admin authentication API: POST /api/v1/admin/auth/login")
+    print("The web-based admin sign-in/dashboard has not been implemented yet.")
     print("Keep the password private; it is never written to the repository.")
 
 
