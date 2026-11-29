@@ -188,6 +188,8 @@ popd
 :skip_admin
 echo [8/8] Starting the RecoilLab development servers in separate CMD windows...
 echo Admin dashboard: http://localhost:3000/admin
+echo Admin workspace includes records, source claims and media-rights review.
+echo No new database migration or dependency is required for this UI update.
 start "RecoilLab API - 8000" cmd /k "cd /d ""%ROOT%apps\api"" && call .venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
 start "RecoilLab Web - 3000" cmd /k "cd /d ""%ROOT%"" && pnpm --filter @recoillab/web dev"
 
