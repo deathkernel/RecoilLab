@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
+from app.modules.firearms.schemas import FirearmDetail
+
 
 class LoginRequest(BaseModel):
     email: str = Field(min_length=3, max_length=320)
@@ -93,6 +95,12 @@ class FirearmAdminListItem(BaseModel):
     slug: str
     publication_status: str
     updated_at: datetime
+
+
+class FirearmAdminDetail(FirearmDetail):
+    publication_status: str
+    media_assets: list[MediaAssetRead] = Field(default_factory=list)
+    revisions: list[RevisionRead] = Field(default_factory=list)
 
 
 class FirearmAdminRead(FirearmAdminCreate):
