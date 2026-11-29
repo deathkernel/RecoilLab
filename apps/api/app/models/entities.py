@@ -76,7 +76,7 @@ class Designer(TimestampMixin, Base):
     __tablename__ = "designers"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
-    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False)
     country_id: Mapped[int | None] = mapped_column(ForeignKey("countries.id", ondelete="SET NULL"))
     birth_year: Mapped[int | None] = mapped_column(Integer)
     death_year: Mapped[int | None] = mapped_column(Integer)
@@ -98,7 +98,7 @@ class Firearm(TimestampMixin, Base):
     __tablename__ = "firearms"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
-    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False)
     category_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id", ondelete="SET NULL"))
     manufacturer_id: Mapped[int | None] = mapped_column(ForeignKey("manufacturers.id", ondelete="SET NULL"))
     country_id: Mapped[int | None] = mapped_column(ForeignKey("countries.id", ondelete="SET NULL"))
