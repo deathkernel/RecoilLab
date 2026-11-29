@@ -6,6 +6,7 @@ import {
   BookOpen,
   CalendarDays,
   Factory,
+  FileText,
   Gauge,
   Layers3,
   MapPin,
