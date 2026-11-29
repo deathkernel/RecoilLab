@@ -19,3 +19,14 @@ export const addClaim=(t:string,id:number,d:Record<string,unknown>)=>call<unknow
 export const reviewClaim=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/assertions/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
 export const createMedia=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/firearms/"+id+"/media",t,{method:"POST",body:JSON.stringify(d)});
 export const reviewMedia=(t:string,id:number,d:Record<string,unknown>)=>call<unknown>("/media/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
+
+export type AdminCountry={id:number;name:string;code?:string|null};
+export type AdminManufacturer={id:number;name:string;slug:string;country_id?:number|null;founded_year?:number|null;dissolved_year?:number|null;description?:string|null;historical_background?:string|null;website_url?:string|null};
+export type AdminDesigner={id:number;name:string;slug:string;country_id?:number|null;birth_year?:number|null;death_year?:number|null;biography?:string|null};
+export async function countries():Promise<AdminCountry[]>{const r=await fetch(BASE+"/catalog/countries",{cache:"no-store"});if(!r.ok)throw new Error("Unable to load country list");return r.json() as Promise<AdminCountry[]>}
+export const manufacturers=(t:string)=>call<AdminManufacturer[]>("/manufacturers?limit=500",t);
+export const createManufacturer=(t:string,d:Record<string,unknown>)=>call<AdminManufacturer>("/manufacturers",t,{method:"POST",body:JSON.stringify(d)});
+export const updateManufacturer=(t:string,id:number,d:Record<string,unknown>)=>call<AdminManufacturer>("/manufacturers/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
+export const designers=(t:string)=>call<AdminDesigner[]>("/designers?limit=500",t);
+export const createDesigner=(t:string,d:Record<string,unknown>)=>call<AdminDesigner>("/designers",t,{method:"POST",body:JSON.stringify(d)});
+export const updateDesigner=(t:string,id:number,d:Record<string,unknown>)=>call<AdminDesigner>("/designers/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
