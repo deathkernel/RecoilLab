@@ -108,4 +108,4 @@ New firearm records default to `draft`; only reviewed `published` records are re
 
 See [ARCHITECTURE.md](docs/ARCHITECTURE.md), [DATABASE.md](docs/DATABASE.md), [EDITORIAL_POLICY.md](docs/EDITORIAL_POLICY.md) and the [development roadmap](docs/ROADMAP.md).
 
-**Current status:** The database foundation, public read API, admin authentication, firearm editorial workflow, source/claim and media-rights review, and manufacturer/designer catalog management are implemented on the development branch. The next target is **M05 — Cartridge and variant management**. M04 is implemented and its CI checks are green. See the roadmap for acceptance criteria and subsequent milestones.
+**Current status:** The database foundation, public read API, admin authentication, firearm editorial workflow, source/claim and media-rights review, and manufacturer/designer catalog management are implemented on the development branch. The next target is **M06 — Historical events and service chronology**. M05 is implemented and its CI checks are green. See the roadmap for acceptance criteria and subsequent milestones.

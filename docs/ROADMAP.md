@@ -19,23 +19,12 @@ This roadmap tracks the next product milestones for the research-first encyclope
 - **M03 — Editorial administration foundation:** administrator authentication, firearm drafts, sources, claims, media-rights review and revision history.
 - **M03a — Admin workspace and catalogs:** web admin dashboard plus manufacturer and designer create/list/edit screens.
 - **M04 — Firearm relationship management:** admin selectors for category, manufacturer and country; multi-designer assignment; reference validation; relationship audit history; public firearm profile relationships; API and UI validation.
+- **M05 — Cartridge and variant management:** reusable cartridge catalogue with source citations; cartridge-to-firearm associations; firearm-specific variant create/edit workflow; variant production-date distinctions; sourced public display; validation and automated tests.
 
 ## Upcoming milestones
 
-### M05 — Cartridge and variant management
-**Priority: Next**
-
-### M05 — Cartridge and variant management
-
-- Add authenticated CRUD screens and APIs for cartridge records and firearm variants.
-- Link cartridges and variants to firearm records without duplicating their shared descriptions.
-- Capture model/variant date distinctions and sourced notes.
-- Show linked cartridge and variant information on firearm profiles.
-- Add validation, uniqueness and relationship tests.
-
-**Acceptance:** Editors can maintain cartridges and variants as reusable records and attach them to the correct firearm entry.
-
 ### M06 — Historical events and service chronology
+**Priority: Next**
 
 - Add admin event creation/editing and firearm-event associations.
 - Support date precision (known day, year-only, approximate or disputed) rather than inventing exact dates.
