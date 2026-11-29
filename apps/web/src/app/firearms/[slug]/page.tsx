@@ -66,6 +66,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
         <div className="grid gap-14 py-12 lg:grid-cols-[minmax(0,1fr)_280px]">
           <article>
+            <HistorySection title="Technical overview" content={firearm.technical_overview} />
             <HistorySection title="Historical background" content={firearm.historical_background} />
             <HistorySection title="Development history" content={firearm.development_history} />
             <HistorySection title="Service history" content={firearm.service_history} />
