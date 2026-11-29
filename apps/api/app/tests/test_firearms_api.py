@@ -1,4 +1,4 @@
-from app.models.entities import Cartridge, Category, Country, Designer, Firearm, FirearmVariant, Manufacturer, Source, SourceAssertion
+from app.models.entities import Cartridge, Category, Country, Designer, Firearm, FirearmVariant, Manufacturer, MediaAsset, Source, SourceAssertion
 
 
 def add_test_records(session):
@@ -166,3 +166,44 @@ def test_profile_only_exposes_reviewed_or_disputed_claims(client, db_session):
     assert response.status_code == 200
     claims = response.json()["assertions"]
     assert [claim["claim_text"] for claim in claims] == ["A verified test claim."]
+
+
+
+def test_public_profile_exposes_only_approved_media_with_attribution(client, db_session):
+    firearm = add_test_records(db_session)
+    db_session.add_all([
+        MediaAsset(
+            firearm=firearm,
+            title="Approved test photograph",
+            asset_url="https://images.example.org/approved.jpg",
+            alt_text="A test firearm profile photograph.",
+            creator="Test Photographer",
+            rights_holder="Test Photographer",
+            license_name="CC0 1.0 Universal",
+            source_url="https://commons.wikimedia.org/wiki/File:Test.jpg",
+            attribution="Test Photographer; CC0 1.0 Universal.",
+            review_status="approved",
+        ),
+        MediaAsset(
+            firearm=firearm,
+            title="Pending test photograph",
+            asset_url="https://images.example.org/pending.jpg",
+            creator="Pending Photographer",
+            rights_holder="Pending Photographer",
+            license_name="CC BY-SA 3.0",
+            source_url="https://commons.wikimedia.org/wiki/File:Pending.jpg",
+            attribution="Pending Photographer; CC BY-SA 3.0.",
+            review_status="pending",
+        ),
+    ])
+    db_session.commit()
+
+    response = client.get("/api/v1/firearms/example-test-model")
+
+    assert response.status_code == 200
+    media = response.json()["media_assets"]
+    assert len(media) == 1
+    assert media[0]["title"] == "Approved test photograph"
+    assert media[0]["creator"] == "Test Photographer"
+    assert media[0]["license_name"] == "CC0 1.0 Universal"
+    assert media[0]["source_url"].endswith("File:Test.jpg")
