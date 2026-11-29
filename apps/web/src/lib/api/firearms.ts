@@ -38,6 +38,21 @@ export interface FirearmDetail extends FirearmSummary {
   development_history?: string | null;
   service_history?: string | null;
   production_history?: string | null;
+  designers: Array<{
+    id: number;
+    name: string;
+    slug: string;
+    birth_year?: number | null;
+    death_year?: number | null;
+    biography?: string | null;
+  }>;
+  cartridges: Array<{
+    id: number;
+    name: string;
+    designation?: string | null;
+    introduction_year?: number | null;
+    historical_notes?: string | null;
+  }>;
   variants: Array<{
     id: number;
     name: string;
