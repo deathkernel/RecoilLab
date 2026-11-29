@@ -182,8 +182,8 @@ echo [7/7] Starting the RecoilLab development servers in separate CMD windows...
 echo Admin dashboard: http://localhost:3000/admin
 echo Catalog manager: http://localhost:3000/admin/catalog
 echo Roadmap: https://github.com/deathkernel/RecoilLab/blob/chore/initial-recoillab-scaffold/docs/ROADMAP.md
-echo Admin workspace includes firearm relationships, manufacturers, designers, sources and media-rights review.
-echo M04 uses existing database relationships; no migration or new dependency is required.
+echo Admin workspace includes firearms, cartridge records, variants, manufacturers, designers and research sources.
+echo M05 adds source-link tables; Alembic upgrade and schema parity checks run automatically.
 start "RecoilLab API - 8000" cmd /k "cd /d ""%ROOT%apps\api"" && call .venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
 start "RecoilLab Web - 3000" cmd /k "cd /d ""%ROOT%"" && pnpm --filter @recoillab/web dev"
 

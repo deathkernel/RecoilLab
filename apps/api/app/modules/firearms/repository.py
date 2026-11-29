@@ -1,7 +1,7 @@
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
-from app.models.entities import Firearm, Manufacturer, SourceAssertion
+from app.models.entities import Cartridge, Firearm, FirearmVariant, Manufacturer, SourceAssertion
 
 
 class FirearmRepository:
@@ -56,10 +56,10 @@ class FirearmRepository:
                 joinedload(Firearm.category),
                 joinedload(Firearm.country),
                 joinedload(Firearm.manufacturer).joinedload(Manufacturer.country),
-                selectinload(Firearm.variants),
+                selectinload(Firearm.variants).selectinload(FirearmVariant.sources),
                 selectinload(Firearm.historical_events),
                 selectinload(Firearm.designers),
-                selectinload(Firearm.cartridges),
+                selectinload(Firearm.cartridges).selectinload(Cartridge.sources),
                 selectinload(
                     Firearm.assertions.and_(
                         SourceAssertion.verification_status.in_(["verified", "disputed"])

@@ -20,6 +20,16 @@ firearm_cartridges = Table(
     Column("firearm_id", ForeignKey("firearms.id", ondelete="CASCADE"), primary_key=True),
     Column("cartridge_id", ForeignKey("cartridges.id", ondelete="CASCADE"), primary_key=True),
 )
+cartridge_sources = Table(
+    "cartridge_sources", Base.metadata,
+    Column("cartridge_id", ForeignKey("cartridges.id", ondelete="CASCADE"), primary_key=True),
+    Column("source_id", ForeignKey("sources.id", ondelete="RESTRICT"), primary_key=True),
+)
+firearm_variant_sources = Table(
+    "firearm_variant_sources", Base.metadata,
+    Column("variant_id", ForeignKey("firearm_variants.id", ondelete="CASCADE"), primary_key=True),
+    Column("source_id", ForeignKey("sources.id", ondelete="RESTRICT"), primary_key=True),
+)
 historical_event_firearms = Table(
     "historical_event_firearms", Base.metadata,
     Column("event_id", ForeignKey("historical_events.id", ondelete="CASCADE"), primary_key=True),
@@ -92,6 +102,11 @@ class Cartridge(TimestampMixin, Base):
     introduction_year: Mapped[int | None] = mapped_column(Integer)
     historical_notes: Mapped[str | None] = mapped_column(Text)
     firearms: Mapped[list[Firearm]] = relationship(secondary=firearm_cartridges, back_populates="cartridges")
+    sources: Mapped[list[Source]] = relationship(secondary=cartridge_sources)
+
+    @property
+    def source_ids(self) -> list[int]:
+        return [source.id for source in self.sources]
 
 
 class Firearm(TimestampMixin, Base):
@@ -125,7 +140,12 @@ class Firearm(TimestampMixin, Base):
     def designer_ids(self) -> list[int]:
         """Expose linked designer identifiers to the admin read schema."""
         return [designer.id for designer in self.designers]
+
     cartridges: Mapped[list[Cartridge]] = relationship(secondary=firearm_cartridges, back_populates="firearms")
+
+    @property
+    def cartridge_ids(self) -> list[int]:
+        return [cartridge.id for cartridge in self.cartridges]
     variants: Mapped[list[FirearmVariant]] = relationship(back_populates="firearm", cascade="all, delete-orphan")
     historical_events: Mapped[list[HistoricalEvent]] = relationship(
         secondary=historical_event_firearms, back_populates="firearms"
@@ -147,6 +167,11 @@ class FirearmVariant(TimestampMixin, Base):
     production_end_year: Mapped[int | None] = mapped_column(Integer)
     description: Mapped[str | None] = mapped_column(Text)
     firearm: Mapped[Firearm] = relationship(back_populates="variants")
+    sources: Mapped[list[Source]] = relationship(secondary=firearm_variant_sources)
+
+    @property
+    def source_ids(self) -> list[int]:
+        return [source.id for source in self.sources]
 
 
 class HistoricalEvent(TimestampMixin, Base):

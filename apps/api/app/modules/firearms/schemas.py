@@ -31,32 +31,6 @@ class DesignerRead(ReferenceRead):
     biography: str | None = None
 
 
-class CartridgeRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    name: str
-    designation: str | None = None
-    introduction_year: int | None = None
-    historical_notes: str | None = None
-
-
-class VariantRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    name: str
-    slug: str
-    introduction_year: int | None = None
-    description: str | None = None
-
-
-class EventRead(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-    id: int
-    title: str
-    year: int | None = None
-    description: str | None = None
-
-
 class SourceRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -67,6 +41,36 @@ class SourceRead(BaseModel):
     published_year: int | None = None
     url: str | None = None
     isbn_or_identifier: str | None = None
+
+
+class CartridgeRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    designation: str | None = None
+    introduction_year: int | None = None
+    historical_notes: str | None = None
+    sources: list[SourceRead] = Field(default_factory=list)
+
+
+class VariantRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    slug: str
+    introduction_year: int | None = None
+    production_start_year: int | None = None
+    production_end_year: int | None = None
+    description: str | None = None
+    sources: list[SourceRead] = Field(default_factory=list)
+
+
+class EventRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    year: int | None = None
+    description: str | None = None
 
 
 class AssertionRead(BaseModel):
