@@ -189,6 +189,7 @@ popd
 echo [8/8] Starting the RecoilLab development servers in separate CMD windows...
 echo Admin dashboard: http://localhost:3000/admin
 echo Catalog manager: http://localhost:3000/admin/catalog
+echo Roadmap: https://github.com/deathkernel/RecoilLab/blob/chore/initial-recoillab-scaffold/docs/ROADMAP.md
 echo Admin workspace includes firearms, sources, manufacturers, designers and media-rights review.
 echo No database migration or new dependency is required for catalog management.
 start "RecoilLab API - 8000" cmd /k "cd /d ""%ROOT%apps\api"" && call .venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
@@ -202,6 +203,7 @@ echo Backend:  http://127.0.0.1:8000/docs
 echo DB check: http://127.0.0.1:8000/health/database
 echo Admin UI: http://localhost:3000/admin
 echo Catalog:  http://localhost:3000/admin/catalog
+echo Roadmap:  docs/ROADMAP.md
 echo ===============================================
 echo.
 echo NOTE: This script updates the feature branch. It does NOT merge into main.
