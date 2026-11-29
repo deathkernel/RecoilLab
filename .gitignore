@@ -1,11 +1,8 @@
-# Node
 node_modules/
 .next/
 out/
 .turbo/
 .pnpm-store/
-
-# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -16,18 +13,12 @@ venv/
 .mypy_cache/
 .coverage
 htmlcov/
-
-# Environment and secrets
 .env
 .env.*
 !.env.example
-
-# Editors and operating systems
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# Local data
 *.sqlite3
 *.db
