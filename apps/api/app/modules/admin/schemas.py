@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
@@ -61,6 +62,39 @@ class FirearmAdminUpdate(BaseModel):
     production_history: str | None = Field(default=None, max_length=20000)
 
 
+class MediaAssetRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    asset_url: str
+    creator: str | None = None
+    rights_holder: str | None = None
+    license_name: str | None = None
+    source_url: str | None = None
+    attribution: str | None = None
+    review_status: str
+
+
+class RevisionRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    action: str
+    from_status: str | None = None
+    to_status: str | None = None
+    changes: dict | None = None
+    created_at: datetime
+    actor_user_id: int | None = None
+
+
+class FirearmAdminListItem(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    name: str
+    slug: str
+    publication_status: str
+    updated_at: datetime
+
+
 class FirearmAdminRead(FirearmAdminCreate):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -117,4 +151,3 @@ class MediaAssetCreate(BaseModel):
 class MediaAssetReview(BaseModel):
     review_status: Literal["approved", "rejected", "pending"]
     usage_notes: str | None = Field(default=None, max_length=2000)
-    reviewer_notes: str | None = Field(default=None, max_length=2000)
