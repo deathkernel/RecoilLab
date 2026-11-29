@@ -65,7 +65,7 @@ API health: http://127.0.0.1:8000/health
 Database health: http://127.0.0.1:8000/health/database  
 OpenAPI docs: http://127.0.0.1:8000/docs
 
-For PowerShell, activate the environment with `\.venv\Scripts\Activate.ps1` after entering `apps/api`.
+For PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` after entering `apps/api`.
 
 ### 4. Run the frontend
 
