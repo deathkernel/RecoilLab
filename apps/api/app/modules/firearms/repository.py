@@ -57,7 +57,13 @@ class FirearmRepository:
                 joinedload(Firearm.manufacturer).joinedload(Manufacturer.country),
                 selectinload(Firearm.variants),
                 selectinload(Firearm.historical_events),
-                selectinload(Firearm.assertions).joinedload(SourceAssertion.source),
+                selectinload(Firearm.designers),
+                selectinload(Firearm.cartridges),
+                selectinload(
+                    Firearm.assertions.and_(
+                        SourceAssertion.verification_status.in_(["verified", "disputed"])
+                    )
+                ).joinedload(SourceAssertion.source),
             )
         )
         return self.db.scalars(statement).unique().one_or_none()
