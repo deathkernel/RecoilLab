@@ -91,6 +91,7 @@ def upgrade() -> None:
         sa.Column("operating_mechanism", sa.String(120)),
         sa.Column("action_type", sa.String(120)),
         sa.Column("summary", sa.Text()),
+        sa.Column("technical_overview", sa.Text()),
         sa.Column("historical_background", sa.Text()),
         sa.Column("development_history", sa.Text()),
         sa.Column("service_history", sa.Text()),
