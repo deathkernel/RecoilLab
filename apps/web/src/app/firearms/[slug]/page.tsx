@@ -126,7 +126,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           <figure className="min-w-0">
             <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-5 sm:min-h-[400px] sm:p-8">
               {heroMedia ? <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} className="max-h-[480px] w-full object-contain"/> : <p className="text-sm text-[var(--muted)]">No approved photograph available.</p>}
-              <span className="absolute bottom-4 left-4 text-[.6rem] uppercase tracking-[.18em] text-[var(--muted)]">Primary archive image</span>
+              {heroMedia ? <span className="absolute bottom-4 left-4 text-[.6rem] uppercase tracking-[.18em] text-[var(--muted)]">Primary archive image</span> : null}
             </div>
             {heroMedia ? <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]"><span>{heroMedia.title}{heroMedia.creator ? " · " + heroMedia.creator : ""}</span><span>{heroMedia.license_name ?? ""}</span></figcaption> : null}
           </figure>
