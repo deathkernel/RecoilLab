@@ -77,6 +77,36 @@ export default async function FirearmProfilePage({ params }: PageParams) {
               </div>
             ) : null}
 
+            {firearm.designers.length > 0 ? (
+              <section className="border-t border-[var(--line)] py-9">
+                <p className="eyebrow">People behind the design</p>
+                <h2 className="editorial-serif mt-3 text-3xl">Designers</h2>
+                <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                  {firearm.designers.map((designer) => (
+                    <div key={designer.id} className="border border-[var(--line)] p-5">
+                      <h3 className="text-sm">{designer.name}</h3>
+                      {(designer.birth_year || designer.death_year) ? <p className="mt-2 text-xs text-[var(--muted)]">{designer.birth_year ?? "?"} – {designer.death_year ?? "?"}</p> : null}
+                      {designer.biography ? <p className="mt-3 text-sm leading-6 text-[var(--muted)]">{designer.biography}</p> : null}
+                    </div>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
+            {firearm.cartridges.length > 0 ? (
+              <section className="border-t border-[var(--line)] py-9">
+                <p className="eyebrow">Associated records</p>
+                <h2 className="editorial-serif mt-3 text-3xl">Cartridges</h2>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {firearm.cartridges.map((cartridge) => (
+                    <span key={cartridge.id} className="border border-[var(--line)] px-3 py-2 text-xs text-[var(--muted)]">
+                      {cartridge.name}{cartridge.introduction_year ? ` · ${cartridge.introduction_year}` : ""}
+                    </span>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+
             {firearm.variants.length > 0 ? (
               <section className="border-t border-[var(--line)] py-9">
                 <p className="eyebrow">Model family</p>
