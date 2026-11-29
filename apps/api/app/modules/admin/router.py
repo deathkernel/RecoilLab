@@ -61,6 +61,14 @@ def record_revision(
     )
 
 
+def flush_or_conflict(db: Session, detail: str = "A record with that unique value already exists") -> None:
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=detail) from exc
+
+
 def commit_or_conflict(db: Session, detail: str = "A record with that unique value already exists") -> None:
     try:
         db.commit()
@@ -128,7 +136,7 @@ def create_firearm(
 ) -> FirearmAdminRead:
     firearm = Firearm(**payload.model_dump(), publication_status="draft")
     db.add(firearm)
-    db.flush()
+    flush_or_conflict(db)
     record_revision(db, firearm=firearm, actor=actor, action="created", to_status="draft")
     commit_or_conflict(db)
     db.refresh(firearm)
@@ -327,7 +335,7 @@ def create_claim(
         confidence="unassessed",
     )
     db.add(assertion)
-    db.flush()
+    flush_or_conflict(db)
     record_revision(
         db, firearm=firearm, actor=actor, action="claim_added",
         changes={"assertion_id": assertion.id, "source_id": source.id},
@@ -377,7 +385,7 @@ def register_media(
     data["source_url"] = str(data["source_url"]) if data.get("source_url") else None
     asset = MediaAsset(firearm=firearm, **data, review_status="pending")
     db.add(asset)
-    db.flush()
+    flush_or_conflict(db)
     record_revision(
         db, firearm=firearm, actor=actor, action="media_registered",
         changes={"media_asset_id": asset.id, "review_status": "pending"},
