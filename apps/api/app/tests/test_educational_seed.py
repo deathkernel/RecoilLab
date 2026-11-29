@@ -39,7 +39,7 @@ def test_glock19_educational_seed_creates_sourced_draft(db_session):
     media = db_session.scalars(
         select(MediaAsset).where(MediaAsset.firearm_id == firearm.id)
     ).all()
-    assert len(media) == 15
+    assert len(media) == 19
     assert all(item.review_status == "pending" for item in media)
     assert all(item.creator or item.rights_holder for item in media)
     assert all(item.license_name and item.source_url and item.attribution for item in media)
@@ -61,4 +61,4 @@ def test_glock19_seed_is_idempotent_and_preserves_editor_changes(db_session):
     media = db_session.scalars(
         select(MediaAsset).where(MediaAsset.firearm_id == second.id)
     ).all()
-    assert len(media) == 15
+    assert len(media) == 19
