@@ -146,7 +146,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
         {navigation.length ? (
           <nav aria-label="On this page" className="sticky top-0 z-30 -mx-5 mt-2 border-b border-[var(--line)] bg-[var(--background)]/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
             <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto">
-              {navigation.map((item)=><a key={item.id} href={"/#" + item.id} className="whitespace-nowrap border-b border-transparent py-4 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)]">{item.label}</a>)}
+              {navigation.map((item)=><a key={item.id} href={"#" + item.id} className="whitespace-nowrap border-b border-transparent py-4 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)]">{item.label}</a>)}
             </div>
           </nav>
         ) : null}
