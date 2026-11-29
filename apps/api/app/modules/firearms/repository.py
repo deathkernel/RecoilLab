@@ -37,6 +37,7 @@ class FirearmRepository:
                     Firearm.name.ilike(needle),
                     Firearm.summary.ilike(needle),
                     Firearm.historical_background.ilike(needle),
+                    Firearm.technical_overview.ilike(needle),
                 )
             )
         if category_slug:
