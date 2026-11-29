@@ -104,17 +104,6 @@ export default async function FirearmProfilePage({ params }: PageParams) {
   const dimensionDiagramUrl = safeHttpUrl(firearm.dimension_diagram_url);
   const heroMedia = firearm.media_assets[0] ?? null;
 
-  const navigation = [
-    { id: "overview", label: "Overview" },
-    { id: "history", label: "History" },
-    { id: "features", label: "Design" },
-    { id: "technical-data", label: "Specifications" },
-    { id: "dimensions", label: "Dimensions" },
-    { id: "variants", label: "Variants" },
-    { id: "references", label: "Sources" },
-    { id: "photographs", label: "Images" },
-  ];
-
   const technicalGroups = new Map<string, TechnicalItem[]>();
   for (const item of technicalItems) {
     const group = displayValue(item.group) || "Specifications";
@@ -129,6 +118,18 @@ export default async function FirearmProfilePage({ params }: PageParams) {
     firearm.service_history ||
     firearm.production_history
   );
+
+  const navigation = [
+    { id: "overview", label: "Overview", visible: true },
+    { id: "history", label: "History", visible: hasHistory },
+    { id: "features", label: "Design", visible: technicalFeatures.length > 0 },
+    { id: "technical-data", label: "Specifications", visible: technicalGroups.size > 0 },
+    { id: "dimensions", label: "Dimensions", visible: dimensions.length > 0 || Boolean(dimensionDiagramUrl) },
+    { id: "variants", label: "Variants", visible: firearm.variants.length > 0 },
+    { id: "timeline", label: "Timeline", visible: firearm.historical_events.length > 0 },
+    { id: "references", label: "Sources", visible: firearm.assertions.length > 0 },
+    { id: "photographs", label: "Images", visible: firearm.media_assets.length > 0 },
+  ].filter((item) => item.visible);
 
   return (
     <main className="game-shell min-h-screen">
@@ -218,7 +219,8 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             </ContentSection>
           ) : null}
 
-          <ContentSection id="technical-data" title="Technical specifications">
+          {technicalGroups.size ? (
+            <ContentSection id="technical-data" title="Technical specifications">
             {technicalGroups.size ? (
               <div className="space-y-10">
                 {[...technicalGroups.entries()].map(([group,items])=>(
@@ -242,9 +244,11 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             ) : (
               <p className="text-sm leading-7 text-[var(--muted)]">Technical specifications have not yet been documented for this model.</p>
             )}
-          </ContentSection>
+            </ContentSection>
+          ) : null}
 
-          <ContentSection id="dimensions" title="Dimensions">
+          {dimensions.length || dimensionDiagramUrl ? (
+            <ContentSection id="dimensions" title="Dimensions">
             {dimensions.length ? (
               <div className="grid gap-8 lg:grid-cols-[1fr_.9fr]">
                 <div>
@@ -271,7 +275,8 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             ) : (
               <p className="text-sm leading-7 text-[var(--muted)]">Measurements have not yet been documented for this model.</p>
             )}
-          </ContentSection>
+            </ContentSection>
+          ) : null}
 
           {firearm.variants.length ? (
             <ContentSection id="variants" title="Variants">
@@ -338,7 +343,8 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             </ContentSection>
           ) : null}
 
-          <ContentSection id="references" title="Sources and references">
+          {firearm.assertions.length ? (
+            <ContentSection id="references" title="Sources and references">
             {firearm.assertions.length ? (
               <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
                 {firearm.assertions.map(assertion=>(
@@ -358,10 +364,12 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             ) : (
               <p className="text-sm leading-7 text-[var(--muted)]">No claim-level references have been attached to this entry yet.</p>
             )}
-          </ContentSection>
+            </ContentSection>
+          ) : null}
         </div>
 
-        <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
+        {firearm.media_assets.length ? (
+          <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Photographs</h2>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">Archive images with creator credits and reuse terms.</p>
           {firearm.media_assets.length ? (
@@ -382,7 +390,8 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           ) : (
             <p className="mt-6 text-sm text-[var(--muted)]">No approved photographs are available.</p>
           )}
-        </section>
+          </section>
+        ) : null}
 
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] py-7 text-xs text-[var(--muted)]">
           <Link href="/" className="font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
