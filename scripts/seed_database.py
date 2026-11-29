@@ -1,11 +1,14 @@
-"""Seed the initial category taxonomy. Safe to run more than once.
+"""Seed core taxonomy and a source-backed GLOCK 19 educational draft.
 
 Run from apps/api after installing the backend package:
     python ../../scripts/seed_database.py
+
+Safe to run repeatedly; existing editorial edits are not overwritten.
 """
 from sqlalchemy import select
 
 from app.core.database import SessionLocal
+from app.core.educational_seed import seed_glock19
 from app.models.entities import Category
 
 CATEGORIES = [
@@ -36,7 +39,10 @@ def main() -> None:
                 item.description = description
                 if parent is not None:
                     item.parent = parent
+
+        firearm = seed_glock19(session)
     print(f"Category seed complete: {len(CATEGORIES)} categories checked.")
+    print(f"Educational GLOCK 19 draft ready: /admin · status={firearm.publication_status}")
 
 
 if __name__ == "__main__":
