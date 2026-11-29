@@ -120,6 +120,11 @@ class Firearm(TimestampMixin, Base):
     manufacturer: Mapped[Manufacturer | None] = relationship(back_populates="firearms")
     country: Mapped[Country | None] = relationship(back_populates="firearms")
     designers: Mapped[list[Designer]] = relationship(secondary=firearm_designers, back_populates="firearms")
+
+    @property
+    def designer_ids(self) -> list[int]:
+        """Expose linked designer identifiers to the admin read schema."""
+        return [designer.id for designer in self.designers]
     cartridges: Mapped[list[Cartridge]] = relationship(secondary=firearm_cartridges, back_populates="firearms")
     variants: Mapped[list[FirearmVariant]] = relationship(back_populates="firearm", cascade="all, delete-orphan")
     historical_events: Mapped[list[HistoricalEvent]] = relationship(

@@ -55,15 +55,7 @@ if errorlevel 1 (
 )
 if errorlevel 1 goto :fail
 
-echo [3/8] Pulling origin main into the current development branch...
-git config pull.rebase false
-git pull origin main
-if errorlevel 1 (
-  echo ERROR: Could not pull origin main. Resolve any Git conflict, then rerun.
-  goto :fail
-)
-
-echo [4/8] Fast-forwarding the development branch from GitHub...
+echo [3/7] Updating only the RecoilLab development branch; main remains untouched...
 git pull --ff-only origin "%FEATURE_BRANCH%"
 if errorlevel 1 (
   echo ERROR: The development branch cannot be fast-forwarded safely.
@@ -80,7 +72,7 @@ if not exist ".env" (
   echo Existing .env found; leaving it unchanged.
 )
 
-echo [5/8] Installing frontend dependencies...
+echo [4/7] Installing frontend dependencies...
 where pnpm >nul 2>&1
 if errorlevel 1 (
   where npm >nul 2>&1
@@ -107,7 +99,7 @@ if errorlevel 1 (
   goto :fail
 )
 
-echo [6/8] Creating/updating the Python backend environment...
+echo [5/7] Creating/updating the Python backend environment...
 if not exist "apps\api\.venv\Scripts\python.exe" (
   py -3.13 -m venv "apps\api\.venv" 2>nul
   if errorlevel 1 py -m venv "apps\api\.venv"
@@ -124,7 +116,7 @@ if errorlevel 1 goto :fail
 popd
 
 
-echo [7/8] Starting PostgreSQL and applying database setup...
+echo [6/7] Starting PostgreSQL and applying database setup...
 where docker >nul 2>&1
 if errorlevel 1 (
   echo ERROR: Docker was not found. Install/start Docker Desktop, then rerun.
@@ -186,12 +178,12 @@ if errorlevel 1 echo Admin creation was not completed. You can run it later from
 popd
 
 :skip_admin
-echo [8/8] Starting the RecoilLab development servers in separate CMD windows...
+echo [7/7] Starting the RecoilLab development servers in separate CMD windows...
 echo Admin dashboard: http://localhost:3000/admin
 echo Catalog manager: http://localhost:3000/admin/catalog
 echo Roadmap: https://github.com/deathkernel/RecoilLab/blob/chore/initial-recoillab-scaffold/docs/ROADMAP.md
-echo Admin workspace includes firearms, sources, manufacturers, designers and media-rights review.
-echo No database migration or new dependency is required for catalog management.
+echo Admin workspace includes firearm relationships, manufacturers, designers, sources and media-rights review.
+echo M04 uses existing database relationships; no migration or new dependency is required.
 start "RecoilLab API - 8000" cmd /k "cd /d ""%ROOT%apps\api"" && call .venv\Scripts\activate.bat && uvicorn app.main:app --reload --port 8000"
 start "RecoilLab Web - 3000" cmd /k "cd /d ""%ROOT%"" && pnpm --filter @recoillab/web dev"
 

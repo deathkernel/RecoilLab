@@ -10,6 +10,7 @@ from app.core.database import get_db
 from app.core.security import create_access_token, verify_password
 from app.models.entities import (
     AdminUser,
+    Category,
     Designer,
     EditorialRevision,
     Firearm,
@@ -93,6 +94,34 @@ def get_firearm_or_404(db: Session, firearm_id: int) -> Firearm:
     return firearm
 
 
+def resolve_firearm_references(
+    db: Session,
+    *,
+    category_id: int | None,
+    manufacturer_id: int | None,
+    country_id: int | None,
+    designer_ids: list[int] | None = None,
+) -> list[Designer]:
+    """Validate selected catalogue references before changing a firearm."""
+    if category_id is not None and db.get(Category, category_id) is None:
+        raise HTTPException(status_code=404, detail="Category record not found")
+    if manufacturer_id is not None and db.get(Manufacturer, manufacturer_id) is None:
+        raise HTTPException(status_code=404, detail="Manufacturer record not found")
+    if country_id is not None and db.get(Country, country_id) is None:
+        raise HTTPException(status_code=404, detail="Country record not found")
+    if designer_ids is None:
+        return []
+    if len(designer_ids) != len(set(designer_ids)):
+        raise HTTPException(status_code=422, detail="Designer IDs must not contain duplicates")
+    if not designer_ids:
+        return []
+    records = db.scalars(select(Designer).where(Designer.id.in_(designer_ids))).all()
+    by_id = {record.id: record for record in records}
+    if len(by_id) != len(designer_ids):
+        raise HTTPException(status_code=404, detail="One or more designer records were not found")
+    return [by_id[designer_id] for designer_id in designer_ids]
+
+
 @router.post("/auth/login", response_model=LoginResponse, tags=["admin-auth"])
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
     user = db.scalar(select(AdminUser).where(func.lower(AdminUser.email) == payload.email.lower()))
@@ -143,10 +172,33 @@ def create_firearm(
     db: Session = Depends(get_db),
     actor: AdminUser = Depends(require_contributor),
 ) -> FirearmAdminRead:
-    firearm = Firearm(**payload.model_dump(), publication_status="draft")
+    designer_records = resolve_firearm_references(
+        db,
+        category_id=payload.category_id,
+        manufacturer_id=payload.manufacturer_id,
+        country_id=payload.country_id,
+        designer_ids=payload.designer_ids,
+    )
+    firearm = Firearm(
+        **payload.model_dump(exclude={"designer_ids"}),
+        publication_status="draft",
+    )
+    firearm.designers = designer_records
     db.add(firearm)
     flush_or_conflict(db)
-    record_revision(db, firearm=firearm, actor=actor, action="created", to_status="draft")
+    record_revision(
+        db,
+        firearm=firearm,
+        actor=actor,
+        action="created",
+        to_status="draft",
+        changes={
+            "category_id": firearm.category_id,
+            "manufacturer_id": firearm.manufacturer_id,
+            "country_id": firearm.country_id,
+            "designer_ids": [designer.id for designer in designer_records],
+        },
+    )
     commit_or_conflict(db)
     db.refresh(firearm)
     return FirearmAdminRead.model_validate(firearm)
@@ -198,10 +250,37 @@ def update_firearm(
         return FirearmAdminRead.model_validate(firearm)
 
     previous_status = firearm.publication_status
+    designer_was_supplied = "designer_ids" in changes
+    requested_designer_ids = changes.pop("designer_ids", None)
+    resolve_firearm_references(
+        db,
+        category_id=changes.get("category_id", firearm.category_id),
+        manufacturer_id=changes.get("manufacturer_id", firearm.manufacturer_id),
+        country_id=changes.get("country_id", firearm.country_id),
+    )
+    designer_records = None
+    if designer_was_supplied:
+        designer_records = resolve_firearm_references(
+            db,
+            category_id=changes.get("category_id", firearm.category_id),
+            manufacturer_id=changes.get("manufacturer_id", firearm.manufacturer_id),
+            country_id=changes.get("country_id", firearm.country_id),
+            designer_ids=requested_designer_ids or [],
+        )
+
     before = {key: getattr(firearm, key) for key in changes}
+    audit_changes = {key: {"from": before[key], "to": value} for key, value in changes.items()}
     for key, value in changes.items():
         setattr(firearm, key, value)
-    # Any content change invalidates an earlier review/publishing decision.
+    if designer_records is not None:
+        before_designer_ids = [designer.id for designer in firearm.designers]
+        firearm.designers = designer_records
+        audit_changes["designer_ids"] = {
+            "from": before_designer_ids,
+            "to": [designer.id for designer in designer_records],
+        }
+
+    # Any content or relationship change invalidates an earlier review decision.
     if previous_status in {"published", "under_review", "archived"}:
         firearm.publication_status = "draft"
     record_revision(
@@ -211,7 +290,7 @@ def update_firearm(
         action="updated",
         from_status=previous_status,
         to_status=firearm.publication_status,
-        changes={key: {"from": before[key], "to": changes[key]} for key in changes},
+        changes=audit_changes,
     )
     commit_or_conflict(db)
     db.refresh(firearm)

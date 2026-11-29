@@ -32,6 +32,7 @@ class FirearmAdminCreate(BaseModel):
     category_id: int | None = Field(default=None, ge=1)
     manufacturer_id: int | None = Field(default=None, ge=1)
     country_id: int | None = Field(default=None, ge=1)
+    designer_ids: list[int] = Field(default_factory=list, max_length=100)
     introduction_year: int | None = Field(default=None, ge=1000, le=2200)
     production_start_year: int | None = Field(default=None, ge=1000, le=2200)
     production_end_year: int | None = Field(default=None, ge=1000, le=2200)
@@ -51,6 +52,7 @@ class FirearmAdminUpdate(BaseModel):
     category_id: int | None = Field(default=None, ge=1)
     manufacturer_id: int | None = Field(default=None, ge=1)
     country_id: int | None = Field(default=None, ge=1)
+    designer_ids: list[int] | None = Field(default=None, max_length=100)
     introduction_year: int | None = Field(default=None, ge=1000, le=2200)
     production_start_year: int | None = Field(default=None, ge=1000, le=2200)
     production_end_year: int | None = Field(default=None, ge=1000, le=2200)
@@ -98,6 +100,10 @@ class FirearmAdminListItem(BaseModel):
 
 
 class FirearmAdminDetail(FirearmDetail):
+    category_id: int | None = None
+    manufacturer_id: int | None = None
+    country_id: int | None = None
+    designer_ids: list[int] = Field(default_factory=list)
     publication_status: str
     media_assets: list[MediaAssetRead] = Field(default_factory=list)
     revisions: list[RevisionRead] = Field(default_factory=list)

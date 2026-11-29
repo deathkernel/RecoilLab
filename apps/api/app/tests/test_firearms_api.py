@@ -1,4 +1,4 @@
-from app.models.entities import Category, Country, Firearm, Manufacturer, Source, SourceAssertion
+from app.models.entities import Category, Country, Designer, Firearm, Manufacturer, Source, SourceAssertion
 
 
 def add_test_records(session):
@@ -82,6 +82,25 @@ def test_catalog_categories_endpoint(client, db_session):
     assert response.status_code == 200
     assert response.json()[0]["slug"] == "test-pistols"
 
+
+
+def test_public_firearm_profile_exposes_linked_designers(client, db_session):
+    firearm = add_test_records(db_session)
+    designer = Designer(
+        name="Linked Historical Designer",
+        slug="linked-historical-designer",
+        biography="A test-only sourced biography.",
+    )
+    firearm.designers.append(designer)
+    db_session.commit()
+
+    response = client.get("/api/v1/firearms/example-test-model")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert [item["slug"] for item in payload["designers"]] == ["linked-historical-designer"]
+    assert payload["manufacturer"]["name"] == "Example Test Works"
+    assert payload["country"]["code"] == "TR"
 
 
 def test_profile_only_exposes_reviewed_or_disputed_claims(client, db_session):
