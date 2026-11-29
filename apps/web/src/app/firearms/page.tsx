@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Database, Search } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 
 import { FirearmCard } from "@/components/firearms/firearm-card";
 import { getFirearms } from "@/lib/api/firearms";
@@ -30,61 +30,48 @@ export default async function FirearmsPage({
 
   return (
     <main className="game-shell min-h-screen">
-      <header className="hud-topbar relative z-10">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-5 lg:px-10">
-          <Link href="/" className="text-sm font-semibold tracking-[.18em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
-          <Link href="/" className="inline-flex items-center gap-2 text-xs text-[var(--muted)] transition hover:text-[var(--accent)]"><ArrowLeft size={13}/> Back to home</Link>
+      <header className="hud-topbar">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+          <Link href="/" className="text-sm font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
+          <Link href="/" className="text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"><ArrowLeft size={13} className="mr-1 inline"/> Home</Link>
         </div>
       </header>
 
-      <div className="relative z-10 mx-auto max-w-[1500px] px-6 py-12 lg:px-10 lg:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-6 border-b border-[var(--line)] pb-8">
+      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
+        <p className="text-sm text-[var(--muted)]">RecoilLab / Archive</p>
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-5 border-b border-[var(--line)] pb-7">
           <div>
-            <p className="eyebrow flex items-center gap-2"><Database size={13}/> RecoilLab / Archive</p>
-            <h1 className="mt-5 text-5xl font-semibold tracking-[-.055em] sm:text-6xl">Firearms archive</h1>
+            <h1 className="text-4xl font-semibold tracking-[-.05em] sm:text-5xl">Firearms archive</h1>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-[var(--muted)]">Historical and modern firearm records, with model-specific documentation, technical data and references.</p>
           </div>
-          <div className="pb-1">
-            <p className="font-mono text-3xl text-[var(--accent)]">{firearms === null ? "—" : String(firearms.length).padStart(2,"0")}</p>
-            <p className="mt-1 text-xs text-[var(--muted)]">Published records</p>
-          </div>
+          <p className="font-mono text-sm text-[var(--muted)]">{firearms === null ? "—" : `${firearms.length} records`}</p>
         </div>
 
-        <form action="/firearms" className="my-8 flex max-w-3xl items-center border border-[var(--line)] bg-[var(--surface)] p-2 focus-within:border-[var(--accent)]">
-          <Search size={17} className="mx-3 shrink-0 text-[var(--muted)]"/>
-          <input name="q" defaultValue={filters.q} placeholder="Search model, manufacturer or historical context…" className="min-w-0 flex-1 bg-transparent py-3 text-sm text-[var(--foreground)] outline-none placeholder:text-[#69766c]"/>
+        <form action="/firearms" className="my-8 flex max-w-2xl items-center border-b border-[var(--line)] py-3 focus-within:border-[var(--accent)]">
+          <Search size={16} className="mr-3 shrink-0 text-[var(--muted)]"/>
+          <input name="q" defaultValue={filters.q} placeholder="Search model, manufacturer or historical context…" className="min-w-0 flex-1 bg-transparent py-2 text-sm text-[var(--foreground)] outline-none placeholder:text-[#69766c]"/>
           {filters.category ? <input type="hidden" name="category" value={filters.category}/> : null}
           {filters.country ? <input type="hidden" name="country" value={filters.country}/> : null}
           {filters.manufacturer ? <input type="hidden" name="manufacturer" value={filters.manufacturer}/> : null}
-          <button type="submit" className="px-4 py-3 text-xs font-semibold text-[var(--accent)] transition hover:text-white">Search <ArrowUpRight size={13} className="ml-1 inline"/></button>
+          <button type="submit" className="px-2 py-2 text-sm text-[var(--accent)] hover:text-white">Search <ArrowUpRight size={13} className="ml-1 inline"/></button>
         </form>
 
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <p className="text-sm font-medium">Archive entries</p>
-          <p className="text-xs text-[var(--muted)]">{hasFilters ? "Filtered results" : "All public records"}</p>
-        </div>
-
         {firearms === null ? (
-          <div className="hud-empty">
-            <h2 className="text-lg font-semibold">Archive unavailable</h2>
-            <p className="mt-3 text-sm leading-7">The archive API could not be reached. Check that the FastAPI service is running at 127.0.0.1:8000, then refresh.</p>
-          </div>
+          <p className="py-8 text-sm text-[var(--muted)]">The archive is unavailable. Check that the API is running and refresh.</p>
         ) : firearms.length === 0 ? (
-          <div className="hud-empty">
-            <p className="text-xs text-[var(--muted)]">{hasFilters ? "No matching records" : "Research in progress"}</p>
-            <h2 className="mt-3 text-xl font-semibold">{hasFilters ? "No entry matched this search." : "The collection is being assembled."}</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-7">Only reviewed records are public. Historical claims and research references are checked before an entry is added to the archive.</p>
-            {hasFilters ? <Link href="/firearms" className="mt-5 inline-flex items-center gap-2 text-sm text-[var(--accent)]">Clear filters <ArrowUpRight size={13}/></Link> : null}
+          <div className="border-t border-[var(--line)] py-8">
+            <h2 className="text-lg font-medium">{hasFilters ? "No matching records" : "The collection is being assembled"}</h2>
+            <p className="mt-2 text-sm leading-7 text-[var(--muted)]">Only reviewed records are published. Try another search or return to the full archive.</p>
+            {hasFilters ? <Link href="/firearms" className="mt-4 inline-block text-sm text-[var(--accent)]">Clear search</Link> : null}
           </div>
         ) : (
-          <div className="grid gap-x-5 gap-y-2 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="border-t border-[var(--line)]">
             {firearms.map((firearm) => <FirearmCard key={firearm.id} firearm={firearm}/>)}
           </div>
         )}
 
-        <footer className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] pt-6 text-xs text-[var(--muted)]">
-          <span>RecoilLab / Research archive</span>
-          <span>No sales · Source-led information</span>
+        <footer className="mt-16 border-t border-[var(--line)] pt-5 text-xs text-[var(--muted)]">
+          RecoilLab · Independent firearm history and research archive
         </footer>
       </div>
     </main>
