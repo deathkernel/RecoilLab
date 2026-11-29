@@ -5,12 +5,15 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarDays,
+  ClipboardList,
+  Database,
   Factory,
   FileText,
   Gauge,
   Layers3,
   MapPin,
   Ruler,
+  ScanLine,
   ShieldCheck,
   Weight,
 } from "lucide-react";
@@ -50,8 +53,8 @@ export async function generateMetadata({ params }: PageParams) {
   const { slug } = await params;
   const firearm = await getFirearm(slug);
   return {
-    title: firearm?.name ?? "Firearm profile",
-    description: firearm?.summary ?? "Historical and technical reference entry from the RecoilLab archive.",
+    title: firearm?.name ?? "Firearm dossier",
+    description: firearm?.summary ?? "Historical and technical codex entry from the RecoilLab archive.",
   };
 }
 
@@ -89,28 +92,55 @@ function SpecIcon({ label }: { label: string }) {
             : normalized.includes("trigger") || normalized.includes("rate")
               ? Activity
               : BookOpen;
-  return <Icon size={30} strokeWidth={1.5} />;
+  return <Icon size={21} strokeWidth={1.6} />;
 }
 
 function SourceLink({ title, url }: { title?: unknown; url?: unknown }) {
   const href = safeHttpUrl(url);
   if (!href) return null;
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-[#8b5d2d] hover:text-black">
+    <a href={href} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs text-[var(--accent)] hover:text-white">
       {displayValue(title) || "Open source"} <ArrowUpRight size={12} />
     </a>
   );
 }
 
-function HistorySection({ title, content }: { title: string; content?: string | null }) {
+function SectionHeading({
+  number,
+  eyebrow,
+  title,
+  count,
+}: {
+  number: string;
+  eyebrow: string;
+  title: string;
+  count?: string;
+}) {
   return (
-    <div className="border-t border-[#dedfdb] py-6 first:border-t-0">
-      <h3 className="text-sm font-semibold text-[#272d29]">{title}</h3>
-      {content ? (
-        <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-8 text-[#626863]">{content}</p>
-      ) : (
-        <p className="mt-3 text-sm text-[#8a908a]">No information has been documented for this section yet.</p>
-      )}
+    <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p className="mb-2 flex items-center gap-2 text-[.62rem] font-extrabold uppercase tracking-[.18em] text-[var(--accent)]">
+          <span className="hud-number">{number}</span><span className="h-px w-7 bg-[var(--accent)]/50" />{eyebrow}
+        </p>
+        <h2 className="hud-section-title">{title}</h2>
+      </div>
+      {count ? <span className="hud-chip">{count}</span> : null}
+    </div>
+  );
+}
+
+function HistoryPanel({ title, content, index }: { title: string; content?: string | null; index: string }) {
+  return (
+    <div className="grid gap-3 border-b border-[var(--line)] py-5 last:border-b-0 sm:grid-cols-[3.5rem_1fr]">
+      <span className="hud-number pt-1">{index}</span>
+      <div>
+        <h3 className="text-sm font-bold uppercase tracking-wide text-[var(--foreground)]">{title}</h3>
+        {content ? (
+          <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-7 text-[#a8b7ab]">{content}</p>
+        ) : (
+          <p className="mt-3 text-sm text-[var(--muted)]">This archive section has not been documented yet.</p>
+        )}
+      </div>
     </div>
   );
 }
@@ -129,354 +159,434 @@ export default async function FirearmProfilePage({ params }: PageParams) {
   const facts = [
     { label: "Introduced", value: firearm.introduction_year?.toString(), icon: CalendarDays },
     { label: "Manufacturer", value: firearm.manufacturer?.name, icon: Factory },
-    { label: "Country of origin", value: firearm.country?.name, icon: MapPin },
-    { label: "Category", value: firearm.category?.name, icon: BookOpen },
+    { label: "Country", value: firearm.country?.name, icon: MapPin },
+    { label: "Class", value: firearm.category?.name, icon: BookOpen },
   ].filter((fact) => fact.value);
 
   const technicalGroups = new Map<string, TechnicalItem[]>();
   for (const item of technicalItems) {
     const group = displayValue(item.group) || "Specifications";
-    const existing = technicalGroups.get(group) ?? [];
-    existing.push(item);
-    technicalGroups.set(group, existing);
+    const groupItems = technicalGroups.get(group) ?? [];
+    groupItems.push(item);
+    technicalGroups.set(group, groupItems);
   }
 
+  const recordCode = `RL-${String(firearm.id).padStart(5, "0")}`;
   const navigation = [
-    { id: "overview", label: "Overview" },
-    { id: "history", label: "History" },
-    { id: "features", label: "Design features" },
-    { id: "technical-data", label: "Technical data" },
-    { id: "dimensions", label: "Dimensions" },
-    { id: "variants", label: "Variants" },
-    { id: "timeline", label: "Timeline" },
-    { id: "references", label: "References" },
-    { id: "photographs", label: "Photographs" },
+    { id: "overview", label: "Overview", number: "01" },
+    { id: "history", label: "History", number: "02" },
+    { id: "features", label: "Features", number: "03" },
+    { id: "technical-data", label: "Technical data", number: "04" },
+    { id: "dimensions", label: "Dimensions", number: "05" },
+    { id: "variants", label: "Variants", number: "06" },
+    { id: "timeline", label: "Timeline", number: "07" },
+    { id: "references", label: "Evidence", number: "08" },
+    { id: "photographs", label: "Image archive", number: "09" },
   ];
 
   return (
-    <main className="min-h-screen bg-white text-[#171918]">
-      <header className="bg-[#292c2a] text-white">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between px-6 py-4 lg:px-10">
-          <Link href="/" className="text-lg font-bold tracking-[.18em]">RECOILLAB<span className="text-[#dc984d]">.</span></Link>
-          <nav className="hidden items-center gap-8 text-[.68rem] font-medium uppercase tracking-[.15em] text-white/65 md:flex">
-            <Link href="/firearms" className="transition hover:text-white">The archive</Link>
-            <Link href="/timeline" className="transition hover:text-white">Timeline</Link>
-            <Link href="/manufacturers" className="transition hover:text-white">Manufacturers</Link>
-            <Link href="/about" className="transition hover:text-white">About</Link>
+    <main className="game-shell text-[var(--foreground)]">
+      <div className="pointer-events-none absolute inset-0 z-0 game-grid opacity-40" />
+      <div className="pointer-events-none absolute inset-0 z-0 hud-scanline opacity-30" />
+
+      <header className="hud-topbar sticky top-0 z-40">
+        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-5 px-5 py-4 lg:px-10">
+          <Link href="/" className="hud-focus inline-flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center border border-[var(--accent)]/60 bg-[var(--accent)]/10 text-[var(--accent)]"><ScanLine size={19}/></span>
+            <span>
+              <span className="block text-sm font-black tracking-[.2em]">RECOILLAB<span className="text-[var(--accent)]">.</span></span>
+              <span className="mt-1 block text-[.52rem] font-bold tracking-[.2em] text-[var(--muted)]">HISTORICAL COMBAT ARMS CODEX</span>
+            </span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-[.62rem] font-extrabold tracking-[.16em] text-[#90a195] md:flex">
+            <Link href="/firearms" className="transition hover:text-[var(--accent)]">DATABASE</Link>
+            <Link href="/timeline" className="transition hover:text-[var(--accent)]">CHRONOLOGY</Link>
+            <Link href="/manufacturers" className="transition hover:text-[var(--accent)]">MANUFACTURERS</Link>
+            <Link href="/about" className="transition hover:text-[var(--accent)]">ABOUT</Link>
           </nav>
-          <span className="text-[.62rem] uppercase tracking-[.16em] text-white/55">Independent reference</span>
+          <Link href="/search" className="hud-focus border border-[var(--line)] px-3 py-2 text-[.6rem] font-extrabold tracking-[.14em] text-[var(--accent)] transition hover:border-[var(--accent)]">SEARCH <ArrowUpRight size={12} className="ml-1 inline"/></Link>
         </div>
       </header>
 
-      <section className="bg-[#f0f0ee]">
-        <div className="mx-auto grid min-h-[480px] max-w-[1500px] items-center gap-5 px-6 py-10 lg:grid-cols-[1fr_1.25fr] lg:px-10 lg:py-12">
-          <div className="order-2 pb-2 lg:order-1 lg:pb-6">
-            <p className="text-[.65rem] font-bold uppercase tracking-[.2em] text-[#a36e30]">{firearm.category?.name ?? "Firearm record"} · Historical reference</p>
-            <h1 className="mt-5 text-6xl font-bold leading-[.98] tracking-[-.06em] sm:text-8xl">{firearm.name}</h1>
-            <p className="mt-5 text-xl text-[#343936] sm:text-2xl">{firearm.category?.name ?? "Documented model"}{firearm.introduction_year ? ` | Introduced ${firearm.introduction_year}` : ""}</p>
-            {firearm.summary ? <p className="mt-6 max-w-xl text-sm leading-7 text-[#616662]">{firearm.summary}</p> : null}
-            <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3 text-xs text-[#565c57]">
-              {facts.map((fact) => {
-                const Icon = fact.icon;
-                return <span key={fact.label} className="inline-flex items-center gap-2"><Icon size={14} className="text-[#a36e30]" />{fact.value}</span>;
-              })}
+      <section className="relative z-10 border-b border-[var(--line)]">
+        <div className="mx-auto max-w-[1600px] px-5 pb-8 pt-7 lg:px-10 lg:pt-10">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3">
+            <Link href="/firearms" className="inline-flex items-center gap-2 text-[.62rem] font-extrabold tracking-[.16em] text-[var(--muted)] transition hover:text-[var(--accent)]"><ArrowLeft size={14}/> BACK TO DATABASE</Link>
+            <div className="flex flex-wrap gap-2">
+              <span className="hud-chip hud-chip--accent"><Database size={12}/> PUBLIC RECORD</span>
+              <span className="hud-chip"><ClipboardList size={12}/> DOSSIER {recordCode}</span>
             </div>
-            <p className="mt-8 text-[.62rem] uppercase tracking-[.15em] text-[#7b817c]">Independent historical and technical documentation</p>
           </div>
 
-          <div className="order-1 flex min-h-[260px] items-center justify-center lg:order-2 lg:min-h-[390px]">
-            {heroMedia ? (
-              <figure className="w-full">
-                <div className="flex h-[270px] items-center justify-center sm:h-[340px] lg:h-[390px]">
-                  <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} className="max-h-full max-w-full object-contain mix-blend-multiply" />
-                </div>
-                <figcaption className="mx-auto mt-2 max-w-xl text-center text-[.62rem] uppercase tracking-[.12em] text-[#7b817c]">
-                  Archive photograph · {heroMedia.title} · {heroMedia.creator || "Creator not recorded"}
-                  <span className="mt-1 block normal-case tracking-normal">Image is presented as a historical reference; generation is not inferred from appearance.</span>
-                </figcaption>
-              </figure>
-            ) : (
-              <div className="flex h-[330px] w-full items-center justify-center border border-[#d6d7d3] bg-[#e8e9e6]">
-                <div className="text-center">
-                  <p className="text-7xl font-bold tracking-[-.08em] text-[#c5c8c2]">{firearm.name}</p>
-                  <p className="mt-3 text-[.62rem] uppercase tracking-[.2em] text-[#737873]">Photographic archive is being reviewed</p>
-                </div>
+          <div className="grid items-center gap-8 xl:grid-cols-[.88fr_1.12fr]">
+            <div className="relative z-10 py-5">
+              <p className="eyebrow">RECORD CLASS // {firearm.category?.name ?? "UNCLASSIFIED"}</p>
+              <h1 className="hud-title hud-glow mt-5 max-w-3xl">{firearm.name}</h1>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {firearm.category?.name ? <span className="hud-chip hud-chip--orange">{firearm.category.name}</span> : null}
+                {firearm.manufacturer?.name ? <span className="hud-chip">{firearm.manufacturer.name}</span> : null}
+                {firearm.country?.name ? <span className="hud-chip">{firearm.country.name}</span> : null}
               </div>
-            )}
+              {firearm.summary ? <p className="mt-7 max-w-2xl border-l-2 border-[var(--accent)]/70 pl-4 text-sm leading-7 text-[#a8b7ab]">{firearm.summary}</p> : null}
+              <div className="mt-8 grid max-w-2xl grid-cols-2 gap-3 sm:grid-cols-4">
+                {facts.map((fact) => {
+                  const Icon = fact.icon;
+                  return (
+                    <div key={fact.label} className="hud-stat">
+                      <Icon size={16} className="mb-3 text-[var(--accent)]"/>
+                      <p className="hud-label">{fact.label}</p>
+                      <p className="mt-2 truncate text-xs font-bold text-[var(--foreground)]">{fact.value}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[.61rem] font-bold uppercase tracking-[.14em] text-[var(--muted)]">
+                {firearm.operating_mechanism ? <span>MECHANISM <b className="ml-2 text-[var(--foreground)]">{firearm.operating_mechanism}</b></span> : null}
+                {firearm.action_type ? <span>ACTION <b className="ml-2 text-[var(--foreground)]">{firearm.action_type}</b></span> : null}
+              </div>
+            </div>
+
+            <div className="hud-panel relative p-3 sm:p-5">
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <span className="hud-label flex items-center gap-2"><ScanLine size={13} className="text-[var(--accent)]"/> MODEL INSPECTION VIEW</span>
+                <span className="font-mono text-[.58rem] tracking-widest text-[var(--muted)]">IMG / 01</span>
+              </div>
+              <div className="hud-image-frame flex h-[260px] items-center justify-center sm:h-[340px] xl:h-[390px]">
+                {heroMedia ? (
+                  <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} className="max-h-full max-w-full object-contain p-3"/>
+                ) : (
+                  <div className="text-center">
+                    <div className="hud-monogram">{firearm.name.slice(0,1)}</div>
+                    <p className="mt-4 text-[.62rem] font-bold tracking-[.18em] text-[var(--muted)]">VISUAL RECORD PENDING</p>
+                  </div>
+                )}
+                <span className="absolute bottom-3 left-4 bg-black/60 px-2 py-1 font-mono text-[.55rem] tracking-widest text-[var(--accent)]">ARCHIVE VISUAL // NOT A PRODUCT RENDER</span>
+              </div>
+              {heroMedia ? <p className="mt-3 text-[.61rem] leading-5 text-[var(--muted)]">CREDIT: {heroMedia.creator || heroMedia.rights_holder || "NOT RECORDED"} · {heroMedia.license_name || "RIGHTS NOT RECORDED"}</p> : null}
+              <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3">
+                <span className="hud-label">RECOILLAB / VISUAL ARCHIVE</span>
+                <span className="font-mono text-[.58rem] tracking-widest text-[var(--accent)]">ENTRY {recordCode}</span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <div className="border-b border-[#dedfdb] bg-[#e9eae7]">
-        <div className="mx-auto max-w-[1500px] px-6 py-4 text-sm text-[#3c413e] lg:px-10">
-          <Link href="/" className="hover:text-[#a36e30]">Home</Link><span className="mx-3 text-[#999e98]">›</span>
-          <Link href="/firearms" className="hover:text-[#a36e30]">Archive</Link><span className="mx-3 text-[#999e98]">›</span>
-          <span>{firearm.name}</span>
-        </div>
+      <div className="relative z-30 hud-nav sticky top-[65px]">
+        <nav aria-label="Dossier sections" className="mx-auto flex max-w-[1600px] gap-7 overflow-x-auto px-5 lg:px-10">
+          {navigation.map((item) => (
+            <a key={item.id} href={`#${item.id}`} className="hud-nav-link hud-focus"><span className="hud-number">{item.number}</span>{item.label}</a>
+          ))}
+        </nav>
       </div>
 
-      <nav aria-label="Record sections" className="sticky top-0 z-30 border-b border-[#383d39] bg-[#1d211e] text-white shadow-sm">
-        <div className="mx-auto flex max-w-[1500px] gap-8 overflow-x-auto px-6 lg:px-10">
-          {navigation.map((item) => (
-            <a key={item.id} href={`#${item.id}`} className="shrink-0 border-b-2 border-transparent py-4 text-[.65rem] font-semibold uppercase tracking-[.13em] text-white/65 transition hover:border-[#dc984d] hover:text-white">{item.label}</a>
-          ))}
-        </div>
-      </nav>
-
-      <div className="mx-auto max-w-[1320px] px-6 lg:px-10">
-        <div className="grid gap-12 py-12 lg:grid-cols-[minmax(0,1fr)_270px] lg:gap-16">
-          <article className="min-w-0">
-            <section id="overview" className="scroll-mt-28 pb-10">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">01 / Overview</p>
-              <h2 className="font-[Georgia,serif] text-4xl text-[#171918]">Model overview</h2>
-              {firearm.technical_overview ? (
-                <p className="mt-5 max-w-3xl whitespace-pre-line text-sm leading-8 text-[#5c605d]">{firearm.technical_overview}</p>
-              ) : (
-                <p className="mt-5 max-w-3xl text-sm leading-8 text-[#5c605d]">{firearm.summary || "A historical reference record. Detailed overview text has not yet been added."}</p>
-              )}
-            </section>
-
-            <section id="history" className="scroll-mt-28 border-t border-[#d8d8d4] py-11">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">02 / Historical record</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918] sm:text-4xl">History and development</h2>
-              <div className="mt-5 divide-y divide-[#dedfdb]">
-                <HistorySection title="Historical background" content={firearm.historical_background} />
-                <HistorySection title="Development history" content={firearm.development_history} />
-                <HistorySection title="Service history" content={firearm.service_history} />
-                <HistorySection title="Production history" content={firearm.production_history} />
-              </div>
-            </section>
-
-            <section id="features" className="scroll-mt-28 border-t border-[#d8d8d4] py-11">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">03 / Design notes</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918] sm:text-4xl">Design features</h2>
-              {technicalFeatures.length ? (
-                <div className="mt-7 divide-y divide-[#dedfdb] border-y border-[#dedfdb]">
-                  {technicalFeatures.map((feature, index) => (
-                    <div key={`${displayValue(feature.title)}-${index}`} className="grid gap-3 py-5 sm:grid-cols-[54px_220px_1fr] sm:gap-5">
-                      <span className="text-sm text-[#a36e30]">{String(index + 1).padStart(2, "0")}</span>
-                      <h3 className="text-sm font-semibold text-[#202522]">{displayValue(feature.title) || "Design note"}</h3>
-                      <div>
-                        <p className="text-sm leading-7 text-[#666c67]">{displayValue(feature.description)}</p>
-                        <SourceLink title={feature.source_title} url={feature.source_url} />
-                      </div>
-                    </div>
-                  ))}
+      <div className="relative z-10 mx-auto grid max-w-[1600px] gap-8 px-5 py-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10 lg:px-10 lg:py-12">
+        <article className="min-w-0">
+          <section id="overview" className="hud-section scroll-mt-32 border-t-0 pt-0">
+            <SectionHeading number="01" eyebrow="DATA BRIEFING" title="Overview" count="ENTRY SUMMARY"/>
+            <div className="hud-panel p-5 sm:p-7">
+              <div className="grid gap-7 md:grid-cols-[1fr_240px]">
+                <div>
+                  <p className="hud-label">DATABASE SYNOPSIS</p>
+                  <p className="mt-4 max-w-3xl text-sm leading-8 text-[#b1c0b4]">{firearm.technical_overview || firearm.summary || "No overview has been recorded for this entry yet."}</p>
                 </div>
-              ) : (
-                <p className="mt-5 text-sm leading-7 text-[#777d77]">Model-specific design features have not yet been documented in this entry.</p>
-              )}
-            </section>
-
-            <section id="technical-data" className="scroll-mt-28 border-t border-[#d8d8d4] bg-[#f0f0ee] -mx-6 px-6 py-12 lg:-mx-10 lg:px-10">
-              <p className="mb-3 text-center text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">04 / Model reference</p>
-              <h2 className="text-center text-4xl font-bold tracking-tight text-[#171918] sm:text-5xl">Technical Data</h2>
-              <div className="mx-auto mt-7 h-px max-w-5xl bg-[#c9cbc6]" />
-              {technicalGroups.size ? (
-                <div className="mx-auto mt-8 max-w-5xl space-y-9">
-                  {[...technicalGroups.entries()].map(([group, items]) => (
-                    <div key={group}>
-                      <p className="mb-4 text-[.62rem] font-bold uppercase tracking-[.17em] text-[#8b6a45]">{group}</p>
-                      <div className="grid gap-x-12 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-                        {items.map((item, index) => (
-                          <div key={`${displayValue(item.label)}-${index}`} className="flex min-h-[84px] items-center gap-5">
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center text-[#8f9690]"><SpecIcon label={displayValue(item.label)} /></div>
-                            <div>
-                              <h3 className="text-base font-bold text-[#202522]">{displayValue(item.label) || "Specification"}</h3>
-                              <p className="mt-1 text-sm leading-6 text-[#424843]">{specValue(item) || "Not recorded"}</p>
-                              {item.note ? <p className="mt-1 text-xs leading-5 text-[#737873]">{displayValue(item.note)}</p> : null}
-                              <SourceLink title={item.source_title} url={item.source_url} />
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="mx-auto mt-9 max-w-2xl text-center text-sm leading-7 text-[#737873]">Model-specific technical specifications have not yet been entered. The archive does not substitute estimates or values from another model.</p>
-              )}
-            </section>
-
-            <section id="dimensions" className="scroll-mt-28 border-t border-[#d8d8d4] py-12">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">05 / Physical reference</p>
-              <h2 className="font-[Georgia,serif] text-4xl text-[#171918]">Dimensions</h2>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-[#5c605d]">Published measurements are recorded per model. Metric and imperial values are displayed together where the source provides both.</p>
-              {dimensions.length ? (
-                <div className="mt-8 grid gap-8 xl:grid-cols-[.9fr_1.1fr]">
-                  <div className="divide-y divide-[#d8d8d4] border-y border-[#d8d8d4]">
-                    <div className="grid grid-cols-[54px_1fr_auto] gap-3 py-4 text-[.62rem] font-bold uppercase tracking-[.12em] text-[#7b817c]"><span>No.</span><span>Measurement</span><span>Value</span></div>
-                    {dimensions.map((dimension, index) => (
-                      <div key={`${displayValue(dimension.reference)}-${displayValue(dimension.label)}-${index}`} className="grid grid-cols-[54px_1fr_auto] items-center gap-3 py-4">
-                        <span className="text-sm font-semibold text-[#a36e30]">{displayValue(dimension.reference) || String(index + 1).padStart(2, "0")}</span>
-                        <span className="text-sm text-[#343a35]">{displayValue(dimension.label) || "Measurement"}</span>
-                        <span className="text-right text-sm font-medium tabular-nums text-[#202522]">
-                          {displayValue(dimension.value)}{dimension.unit ? ` ${displayValue(dimension.unit)}` : ""}
-                          {dimension.imperial_value !== undefined && dimension.imperial_value !== null ? <span className="mt-1 block text-xs font-normal text-[#777d77]">{displayValue(dimension.imperial_value)}{dimension.imperial_unit ? ` ${displayValue(dimension.imperial_unit)}` : ""}</span> : null}
-                          <SourceLink title={dimension.source_title} url={dimension.source_url} />
-                        </span>
+                <div className="border-t border-[var(--line)] pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
+                  <p className="hud-label">RECORD COUNTS</p>
+                  <div className="mt-4 space-y-4">
+                    {[
+                      ["TECHNICAL DATA", technicalItems.length],
+                      ["DIMENSION POINTS", dimensions.length],
+                      ["DESIGN NOTES", technicalFeatures.length],
+                      ["SOURCE CLAIMS", firearm.assertions.length],
+                    ].map(([label, value]) => (
+                      <div key={String(label)} className="flex items-center justify-between gap-3">
+                        <span className="text-[.61rem] font-bold tracking-wider text-[var(--muted)]">{label}</span>
+                        <span className="font-mono text-lg font-bold text-[var(--accent)]">{String(value).padStart(2,"0")}</span>
                       </div>
                     ))}
                   </div>
-                  <div className="flex min-h-[260px] items-center justify-center border border-[#d8d8d4] bg-[#f7f7f5] p-5">
-                    {dimensionDiagramUrl ? (
-                      <img src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || `${firearm.name} dimension reference drawing`} className="max-h-[520px] w-full object-contain" />
-                    ) : (
-                      <div className="max-w-sm text-center">
-                        <Ruler size={34} strokeWidth={1.3} className="mx-auto text-[#a36e30]" />
-                        <p className="mt-4 text-sm font-semibold text-[#343a35]">No dimension drawing archived</p>
-                        <p className="mt-2 text-xs leading-6 text-[#777d77]">A model-specific source drawing can be added from the admin editor. This page will not substitute a generic silhouette.</p>
-                      </div>
-                    )}
-                  </div>
                 </div>
-              ) : (
-                <div className="mt-8 border border-[#d8d8d4] bg-[#f7f7f5] px-6 py-10 text-center">
-                  <Ruler size={30} strokeWidth={1.3} className="mx-auto text-[#a36e30]" />
-                  <p className="mt-4 text-sm font-semibold text-[#343a35]">Measurements not yet documented</p>
-                  <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-[#777d77]">Dimensions are specific to each firearm model and variant. They will appear here when supported by a source.</p>
-                </div>
-              )}
-            </section>
-
-            <section id="variants" className="scroll-mt-28 border-t border-[#d8d8d4] py-10">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">06 / Model family</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918]">Documented variants</h2>
-              {firearm.variants.length ? (
-                <div className="mt-6 divide-y divide-[#dedfdb] border-y border-[#dedfdb]">
-                  {firearm.variants.map((variant) => (
-                    <div key={variant.id} className="py-6">
-                      <div className="flex flex-wrap items-baseline justify-between gap-3">
-                        <h3 className="text-base font-semibold">{variant.name}</h3>
-                        <span className="text-xs text-[#a36e30]">{variant.introduction_year ? `Introduced ${variant.introduction_year}` : "Date not recorded"}</span>
-                      </div>
-                      {variant.production_start_year || variant.production_end_year ? <p className="mt-2 text-xs text-[#777d77]">Recorded production period: {variant.production_start_year ?? "Unknown"}–{variant.production_end_year ?? "Unknown"}</p> : null}
-                      {variant.description ? <p className="mt-3 max-w-3xl text-sm leading-7 text-[#626863]">{variant.description}</p> : null}
-                      {variant.sources?.length ? <div className="mt-4 space-y-2">{variant.sources.map((source) => <p key={source.id} className="text-xs text-[#777d77]">{source.url ? <a href={source.url} target="_blank" rel="noreferrer" className="hover:text-[#a36e30]">{source.title} <ArrowUpRight size={11} className="inline" /></a> : source.title}</p>)}</div> : null}
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="mt-5 text-sm leading-7 text-[#777d77]">No model variants have been documented yet.</p>}
-            </section>
-
-            <section className="border-t border-[#d8d8d4] py-10">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">07 / Related reference</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918]">Associated cartridges</h2>
-              {firearm.cartridges.length ? (
-                <div className="mt-6 space-y-6">
-                  {firearm.cartridges.map((cartridge) => (
-                    <div key={cartridge.id} className="border-l-2 border-[#b77d35] pl-5">
-                      <h3 className="font-semibold">{cartridge.name}</h3>
-                      {cartridge.designation ? <p className="mt-2 text-xs text-[#777d77]">{cartridge.designation}</p> : null}
-                      {cartridge.historical_notes ? <p className="mt-3 max-w-3xl text-sm leading-7 text-[#626863]">{cartridge.historical_notes}</p> : null}
-                      {cartridge.sources?.map((source) => <p key={source.id} className="mt-3 text-xs text-[#777d77]">{source.url ? <a href={source.url} target="_blank" rel="noreferrer" className="hover:text-[#a36e30]">{source.title} <ArrowUpRight size={11} className="inline" /></a> : source.title}</p>)}
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="mt-5 text-sm leading-7 text-[#777d77]">No associated cartridge records have been linked to this entry.</p>}
-            </section>
-
-            <section className="border-t border-[#d8d8d4] py-10">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">08 / People and organizations</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918]">Designers and contributors</h2>
-              {firearm.designers.length ? (
-                <div className="mt-6 divide-y divide-[#dedfdb] border-y border-[#dedfdb]">
-                  {firearm.designers.map((designer) => (
-                    <div key={designer.id} className="grid gap-3 py-5 sm:grid-cols-[190px_1fr]">
-                      <div><h3 className="text-sm font-semibold">{designer.name}</h3>{designer.birth_year || designer.death_year ? <p className="mt-2 text-xs text-[#777d77]">{designer.birth_year ?? "?"} – {designer.death_year ?? "?"}</p> : null}</div>
-                      {designer.biography ? <p className="text-sm leading-7 text-[#626863]">{designer.biography}</p> : <p className="text-sm text-[#777d77]">No biographical note has been added.</p>}
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="mt-5 text-sm leading-7 text-[#777d77]">Designer and contributor records have not been linked to this model yet.</p>}
-            </section>
-
-            <section id="timeline" className="scroll-mt-28 border-t border-[#d8d8d4] py-10">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">09 / Chronology</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918]">Historical timeline</h2>
-              {firearm.historical_events.length ? (
-                <div className="mt-7">
-                  {firearm.historical_events.slice().sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)).map((event) => (
-                    <div key={event.id} className="grid grid-cols-[72px_1fr] gap-5 border-l border-[#d8d8d4] pb-7 pl-5 last:pb-0">
-                      <span className="relative text-sm font-semibold text-[#a36e30] before:absolute before:-left-[1.62rem] before:top-1.5 before:h-2 before:w-2 before:rounded-full before:bg-[#b77d35]">{event.year ?? "—"}</span>
-                      <div><h3 className="text-sm font-semibold">{event.title}</h3>{event.description ? <p className="mt-2 text-sm leading-7 text-[#626863]">{event.description}</p> : null}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="mt-5 text-sm leading-7 text-[#777d77]">No dated events have been added to the timeline yet.</p>}
-            </section>
-
-            <section id="references" className="scroll-mt-28 border-t border-[#d8d8d4] py-10">
-              <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">10 / Research trail</p>
-              <h2 className="font-[Georgia,serif] text-3xl text-[#171918]">Sources and citations</h2>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-[#626863]">References are attached to individual statements and data entries so readers can trace claims and technical information to the recorded source.</p>
-              {firearm.assertions.length ? (
-                <div className="mt-6 divide-y divide-[#dedfdb] border-y border-[#dedfdb]">
-                  {firearm.assertions.map((assertion, index) => (
-                    <div key={assertion.id} className="py-5">
-                      <p className="text-[.62rem] uppercase tracking-[.15em] text-[#a36e30]">Claim {String(index + 1).padStart(2, "0")} · {assertion.verification_status} · {assertion.confidence}</p>
-                      <p className="mt-3 max-w-3xl text-sm leading-7 text-[#343a35]">{assertion.claim_text}</p>
-                      <p className="mt-3 text-xs text-[#777d77]">{assertion.source.title}{assertion.source.publisher ? ` · ${assertion.source.publisher}` : ""}{assertion.source.published_year ? ` · ${assertion.source.published_year}` : ""}{assertion.page_reference ? ` · p. ${assertion.page_reference}` : ""}</p>
-                      <SourceLink title="Open original reference" url={assertion.source.url} />
-                    </div>
-                  ))}
-                </div>
-              ) : <p className="mt-6 border-y border-[#dedfdb] py-5 text-sm text-[#777d77]">No claim-level references have been attached to this entry yet.</p>}
-            </section>
-          </article>
-
-          <aside className="h-fit lg:sticky lg:top-24">
-            <div className="border border-[#d8d8d4] bg-[#f7f7f5] p-5">
-              <p className="text-[.62rem] font-bold uppercase tracking-[.17em] text-[#a36e30]">Archive file</p>
-              <h2 className="mt-3 font-[Georgia,serif] text-2xl">At a glance</h2>
-              <div className="mt-5 divide-y divide-[#dedfdb]">
-                {facts.map((fact) => <div key={fact.label} className="py-3"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">{fact.label}</p><p className="mt-1 text-sm text-[#272d29]">{fact.value}</p></div>)}
-                {firearm.operating_mechanism ? <div className="py-3"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">Operating mechanism</p><p className="mt-1 text-sm text-[#272d29]">{firearm.operating_mechanism}</p></div> : null}
-                {firearm.action_type ? <div className="py-3"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">Action type</p><p className="mt-1 text-sm text-[#272d29]">{firearm.action_type}</p></div> : null}
               </div>
-              <div className="mt-5 border-t border-[#dedfdb] pt-4"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">Technical data points</p><p className="mt-1 font-[Georgia,serif] text-3xl">{technicalItems.length}</p></div>
-              <div className="mt-5 border-t border-[#dedfdb] pt-4"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">Documented dimensions</p><p className="mt-1 font-[Georgia,serif] text-3xl">{dimensions.length}</p></div>
-              <div className="mt-5 border-t border-[#dedfdb] pt-4"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">Research references</p><p className="mt-1 font-[Georgia,serif] text-3xl">{firearm.assertions.length}</p></div>
-              <div className="mt-5 border-t border-[#dedfdb] pt-4"><p className="text-[.6rem] uppercase tracking-[.14em] text-[#818780]">Archive photographs</p><p className="mt-1 font-[Georgia,serif] text-3xl">{firearm.media_assets.length}</p></div>
-              <p className="mt-5 border-t border-[#dedfdb] pt-4 text-xs leading-6 text-[#747a74]">Independent historical reference. Not a sales listing or a manufacturer endorsement.</p>
             </div>
-          </aside>
-        </div>
+          </section>
 
-        <section id="photographs" className="scroll-mt-28 border-t border-[#d8d8d4] py-12">
-          <p className="mb-3 text-[.65rem] font-bold uppercase tracking-[.18em] text-[#a36e30]">11 / Visual documents</p>
-          <h2 className="font-[Georgia,serif] text-4xl text-[#171918] sm:text-5xl">Photographic archive</h2>
-          <p className="mt-4 max-w-3xl text-sm leading-7 text-[#626863]">Historical and community photographs, with creator credits and reuse terms. Generation labels appear only where the original source identifies them.</p>
-          {firearm.media_assets.length ? (
-            <div className="mt-8 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-              {firearm.media_assets.map((media, index) => (
-                <figure key={media.id} className="border-t border-[#d8d8d4] pt-3">
-                  <div className="flex aspect-[4/3] items-center justify-center bg-[#f0f0ee] p-3">
-                    <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain" />
+          <section id="history" className="hud-section">
+            <SectionHeading number="02" eyebrow="HISTORICAL INTELLIGENCE" title="History & development"/>
+            <div className="hud-panel px-5 sm:px-7">
+              <HistoryPanel index="02-A" title="Historical background" content={firearm.historical_background}/>
+              <HistoryPanel index="02-B" title="Development history" content={firearm.development_history}/>
+              <HistoryPanel index="02-C" title="Service history" content={firearm.service_history}/>
+              <HistoryPanel index="02-D" title="Production history" content={firearm.production_history}/>
+            </div>
+          </section>
+
+          <section id="features" className="hud-section">
+            <SectionHeading number="03" eyebrow="DESIGN DATABASE" title="Design features" count={`${technicalFeatures.length} ENTRIES`}/>
+            {technicalFeatures.length ? (
+              <div className="grid gap-3 md:grid-cols-2">
+                {technicalFeatures.map((feature, index) => (
+                  <div key={`${displayValue(feature.title)}-${index}`} className="hud-panel p-5">
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="hud-number">FEATURE / {String(index+1).padStart(2,"0")}</span>
+                      <ShieldCheck size={17} className="text-[var(--accent)]"/>
+                    </div>
+                    <h3 className="mt-5 text-sm font-extrabold uppercase tracking-wide">{displayValue(feature.title) || "Design note"}</h3>
+                    <p className="mt-3 text-sm leading-7 text-[#a8b7ab]">{displayValue(feature.description)}</p>
+                    <SourceLink title={feature.source_title} url={feature.source_url}/>
                   </div>
-                  <figcaption className="pt-4">
-                    <p className="text-[.62rem] font-semibold uppercase tracking-[.15em] text-[#a36e30]">Image {String(index + 1).padStart(2, "0")}</p>
-                    <p className="mt-2 text-sm font-medium">{media.title}</p>
-                    <p className="mt-2 text-xs leading-5 text-[#737873]">{media.attribution || `Credit: ${media.creator || media.rights_holder || "Unspecified creator"}`}</p>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#dedfdb] pt-3">
-                      <span className="text-[.6rem] uppercase tracking-wider text-[#7a807a]">{media.license_name || "License not recorded"}</span>
-                      {media.source_url ? <a href={media.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-[#8b5d2d] hover:text-black">Original record <ArrowUpRight size={12} /></a> : null}
+                ))}
+              </div>
+            ) : (
+              <div className="hud-empty text-sm">No model-specific design features have been documented yet.</div>
+            )}
+          </section>
+
+          <section id="technical-data" className="hud-section">
+            <SectionHeading number="04" eyebrow="REFERENCE LOADOUT" title="Technical data" count={`${technicalItems.length} DATA POINTS`}/>
+            {technicalGroups.size ? (
+              <div className="space-y-7">
+                {[...technicalGroups.entries()].map(([group, items]) => (
+                  <div key={group}>
+                    <div className="mb-3 flex items-center gap-3">
+                      <span className="h-px w-6 bg-[var(--accent)]"/>
+                      <p className="hud-label">{group}</p>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {items.map((item,index)=>(
+                        <div key={`${displayValue(item.label)}-${index}`} className="hud-spec">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="hud-spec-icon"><SpecIcon label={displayValue(item.label)}/></div>
+                            <span className="font-mono text-[.56rem] tracking-widest text-[#64776a]">SPEC / {String(index+1).padStart(2,"0")}</span>
+                          </div>
+                          <p className="mt-4 hud-label">{displayValue(item.label) || "SPECIFICATION"}</p>
+                          <p className="mt-2 text-lg font-extrabold tracking-tight text-[var(--foreground)]">{specValue(item) || "NOT RECORDED"}</p>
+                          {item.note ? <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{displayValue(item.note)}</p> : null}
+                          <SourceLink title={item.source_title} url={item.source_url}/>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="hud-empty flex items-start gap-3 text-sm leading-6"><Database size={18} className="mt-0.5 shrink-0 text-[var(--accent)]"/>Technical specifications have not been entered for this model. No values are borrowed from other records.</div>
+            )}
+          </section>
+
+          <section id="dimensions" className="hud-section">
+            <SectionHeading number="05" eyebrow="REFERENCE MEASUREMENTS" title="Dimensions" count={`${dimensions.length} POINTS`}/>
+            {dimensions.length ? (
+              <div className="grid gap-4 xl:grid-cols-[.95fr_1.05fr]">
+                <div className="hud-panel p-4 sm:p-5">
+                  <div className="hud-table-row border-b border-[var(--line)] text-[.58rem] font-extrabold tracking-[.14em] text-[var(--muted)]"><span>REF</span><span>MEASUREMENT</span><span>VALUE</span></div>
+                  {dimensions.map((dimension,index)=>(
+                    <div key={`${displayValue(dimension.reference)}-${displayValue(dimension.label)}-${index}`} className="hud-table-row">
+                      <span className="hud-number">{displayValue(dimension.reference) || String(index+1).padStart(2,"0")}</span>
+                      <span className="text-xs font-semibold text-[#bac8bd]">{displayValue(dimension.label) || "Measurement"}</span>
+                      <span className="text-right font-mono text-xs font-bold text-[var(--foreground)]">
+                        {displayValue(dimension.value)}{dimension.unit ? ` ${displayValue(dimension.unit)}` : ""}
+                        {dimension.imperial_value !== undefined && dimension.imperial_value !== null ? <span className="mt-1 block text-[.62rem] font-normal text-[var(--muted)]">{displayValue(dimension.imperial_value)}{dimension.imperial_unit ? ` ${displayValue(dimension.imperial_unit)}` : ""}</span> : null}
+                        <SourceLink title={dimension.source_title} url={dimension.source_url}/>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <div className="hud-panel flex min-h-[280px] items-center justify-center p-4 sm:p-6">
+                  {dimensionDiagramUrl ? (
+                    <figure className="w-full">
+                      <div className="hud-image-frame flex min-h-[240px] items-center justify-center p-3">
+                        <img src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || `${firearm.name} dimension reference drawing`} className="max-h-[540px] w-full object-contain"/>
+                      </div>
+                      <figcaption className="mt-3 hud-label">MODEL-SPECIFIC DIMENSION DRAWING</figcaption>
+                    </figure>
+                  ) : (
+                    <div className="max-w-sm text-center">
+                      <Ruler size={34} className="mx-auto text-[var(--accent)]" strokeWidth={1.4}/>
+                      <p className="mt-4 text-sm font-bold uppercase tracking-wide">Diagram not archived</p>
+                      <p className="mt-2 text-xs leading-6 text-[var(--muted)]">A source drawing can be added from the admin editor. This panel will not substitute a generic silhouette.</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="hud-empty flex items-start gap-3 text-sm leading-6"><Ruler size={18} className="mt-0.5 shrink-0 text-[var(--accent)]"/>Dimensions are model-specific. Measurements will appear here when a reliable source has been recorded.</div>
+            )}
+          </section>
+
+          <section id="variants" className="hud-section">
+            <SectionHeading number="06" eyebrow="MODEL FAMILY DATABASE" title="Documented variants" count={`${firearm.variants.length} RECORDS`}/>
+            {firearm.variants.length ? (
+              <div className="space-y-3">
+                {firearm.variants.map((variant,index)=>(
+                  <div key={variant.id} className="hud-panel p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
+                      <div className="flex items-center gap-3">
+                        <span className="hud-number">V-{String(index+1).padStart(2,"0")}</span>
+                        <h3 className="text-base font-extrabold uppercase tracking-wide">{variant.name}</h3>
+                      </div>
+                      <span className="hud-chip">{variant.introduction_year ? `INTRODUCED ${variant.introduction_year}` : "DATE UNKNOWN"}</span>
+                    </div>
+                    {variant.production_start_year || variant.production_end_year ? <p className="mt-3 text-xs text-[var(--muted)]">RECORDED PRODUCTION PERIOD: {variant.production_start_year ?? "UNKNOWN"}–{variant.production_end_year ?? "UNKNOWN"}</p> : null}
+                    {variant.description ? <p className="mt-4 max-w-3xl text-sm leading-7 text-[#a8b7ab]">{variant.description}</p> : null}
+                    {variant.sources?.length ? <div className="mt-4 border-t border-[var(--line)] pt-3">{variant.sources.map(source=><p key={source.id} className="mt-2 text-xs text-[var(--muted)]">{source.url ? <a href={source.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-[var(--accent)]">{source.title}<ArrowUpRight size={11}/></a> : source.title}</p>)}</div> : null}
+                  </div>
+                ))}
+              </div>
+            ) : <div className="hud-empty text-sm">No variants have been documented for this entry yet.</div>}
+          </section>
+
+          <section className="hud-section">
+            <SectionHeading number="06-B" eyebrow="RELATED REFERENCE" title="Associated cartridges"/>
+            {firearm.cartridges.length ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {firearm.cartridges.map(cartridge=>(
+                  <div key={cartridge.id} className="hud-panel p-5">
+                    <p className="hud-label">CARTRIDGE RECORD</p>
+                    <h3 className="mt-3 text-lg font-extrabold">{cartridge.name}</h3>
+                    {cartridge.designation ? <p className="mt-1 font-mono text-xs text-[var(--accent)]">{cartridge.designation}</p> : null}
+                    {cartridge.historical_notes ? <p className="mt-3 text-sm leading-7 text-[#a8b7ab]">{cartridge.historical_notes}</p> : null}
+                    {cartridge.sources?.map(source=><p key={source.id} className="mt-2 text-xs text-[var(--muted)]">{source.url ? <a href={source.url} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">{source.title} ↗</a> : source.title}</p>)}
+                  </div>
+                ))}
+              </div>
+            ) : <div className="hud-empty text-sm">No associated cartridge record has been linked yet.</div>}
+          </section>
+
+          <section className="hud-section">
+            <SectionHeading number="06-C" eyebrow="PEOPLE & ORGANIZATIONS" title="Designers and contributors"/>
+            {firearm.designers.length ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {firearm.designers.map(designer=>(
+                  <div key={designer.id} className="hud-panel p-5">
+                    <p className="hud-label">DESIGNER RECORD</p>
+                    <h3 className="mt-3 text-base font-extrabold">{designer.name}</h3>
+                    {designer.birth_year || designer.death_year ? <p className="mt-2 font-mono text-xs text-[var(--accent)]">{designer.birth_year ?? "?"} — {designer.death_year ?? "?"}</p> : null}
+                    {designer.biography ? <p className="mt-3 text-sm leading-7 text-[#a8b7ab]">{designer.biography}</p> : <p className="mt-3 text-xs text-[var(--muted)]">No biographical notes have been added.</p>}
+                  </div>
+                ))}
+              </div>
+            ) : <div className="hud-empty text-sm">Designer records have not been linked to this model yet.</div>}
+          </section>
+
+          <section id="timeline" className="hud-section">
+            <SectionHeading number="07" eyebrow="CHRONOLOGICAL LOG" title="Historical timeline" count={`${firearm.historical_events.length} EVENTS`}/>
+            {firearm.historical_events.length ? (
+              <div className="hud-panel p-5 sm:p-7">
+                <div className="space-y-0">
+                  {firearm.historical_events.slice().sort((a,b)=>(a.year ?? 9999)-(b.year ?? 9999)).map((event,index)=>(
+                    <div key={event.id} className="relative grid grid-cols-[70px_20px_1fr] gap-3 pb-7 last:pb-0">
+                      <span className="pt-1 text-right font-mono text-xs font-bold text-[var(--accent)]">{event.year ?? "—"}</span>
+                      <span className="relative flex justify-center"><span className="mt-1.5 h-2.5 w-2.5 border border-[var(--accent)] bg-[#111b13] shadow-[0_0_12px_rgba(184,243,107,.3)]"/>{index !== firearm.historical_events.length-1 ? <span className="absolute top-5 h-full w-px bg-[var(--line)]"/> : null}</span>
+                      <div>
+                        <h3 className="text-sm font-bold">{event.title}</h3>
+                        {event.description ? <p className="mt-2 text-sm leading-7 text-[#a8b7ab]">{event.description}</p> : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : <div className="hud-empty text-sm">No dated events have been added to the historical log yet.</div>}
+          </section>
+
+          <section id="references" className="hud-section">
+            <SectionHeading number="08" eyebrow="EVIDENCE & SOURCES" title="Research log" count={`${firearm.assertions.length} CLAIMS`}/>
+            <p className="mb-5 max-w-3xl text-sm leading-7 text-[#a8b7ab]">Statements and technical facts are linked to their recorded sources. Verification labels describe the editorial review state, not a gameplay score.</p>
+            {firearm.assertions.length ? (
+              <div className="space-y-3">
+                {firearm.assertions.map((assertion,index)=>(
+                  <div key={assertion.id} className="hud-panel p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span className="hud-number">EVIDENCE / {String(index+1).padStart(2,"0")}</span>
+                      <span className={`hud-chip ${assertion.verification_status==="verified"?"hud-chip--accent":assertion.verification_status==="disputed"?"hud-chip--orange":""}`}>{assertion.verification_status} · {assertion.confidence}</span>
+                    </div>
+                    <p className="mt-4 text-sm leading-7 text-[var(--foreground)]">{assertion.claim_text}</p>
+                    <p className="mt-3 text-xs text-[var(--muted)]">{assertion.source.title}{assertion.source.publisher ? ` · ${assertion.source.publisher}` : ""}{assertion.source.published_year ? ` · ${assertion.source.published_year}` : ""}{assertion.page_reference ? ` · p. ${assertion.page_reference}` : ""}</p>
+                    <SourceLink title="OPEN SOURCE FILE" url={assertion.source.url}/>
+                  </div>
+                ))}
+              </div>
+            ) : <div className="hud-empty text-sm">No claim-level evidence is currently attached to this entry.</div>}
+          </section>
+        </article>
+
+        <aside className="h-fit space-y-4 lg:sticky lg:top-28">
+          <div className="hud-panel p-5">
+            <p className="hud-label flex items-center gap-2"><Database size={14} className="text-[var(--accent)]"/> DOSSIER STATUS</p>
+            <h2 className="mt-3 text-xl font-black uppercase tracking-tight">Record overview</h2>
+            <p className="mt-2 font-mono text-xs text-[var(--accent)]">{recordCode} // PUBLIC ARCHIVE</p>
+            <div className="mt-5 space-y-4 border-t border-[var(--line)] pt-4">
+              {facts.map(fact=><div key={fact.label}><p className="hud-label">{fact.label}</p><p className="mt-1 text-sm font-semibold">{fact.value}</p></div>)}
+              {firearm.operating_mechanism ? <div><p className="hud-label">Mechanism</p><p className="mt-1 text-sm font-semibold">{firearm.operating_mechanism}</p></div> : null}
+              {firearm.action_type ? <div><p className="hud-label">Action</p><p className="mt-1 text-sm font-semibold">{firearm.action_type}</p></div> : null}
+            </div>
+          </div>
+
+          <div className="hud-panel p-5">
+            <p className="hud-label">DATABASE CONTENT</p>
+            <h2 className="mt-3 text-lg font-black uppercase">Archive metrics</h2>
+            <div className="mt-5 space-y-4">
+              {[
+                ["TECHNICAL POINTS",technicalItems.length],
+                ["DIMENSIONS",dimensions.length],
+                ["DESIGN NOTES",technicalFeatures.length],
+                ["VARIANTS",firearm.variants.length],
+                ["TIMELINE EVENTS",firearm.historical_events.length],
+                ["EVIDENCE CLAIMS",firearm.assertions.length],
+                ["IMAGES",firearm.media_assets.length],
+              ].map(([label,value])=>(
+                <div key={String(label)} className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3 last:border-0 last:pb-0">
+                  <span className="text-[.6rem] font-extrabold tracking-wider text-[var(--muted)]">{label}</span>
+                  <span className="font-mono text-xl font-black text-[var(--accent)]">{String(value).padStart(2,"0")}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="border border-[var(--line)] bg-[#0a110c] p-5">
+            <p className="hud-label">ARCHIVE PRINCIPLE</p>
+            <p className="mt-3 text-sm leading-7 text-[#a8b7ab]">Research first. Every figure belongs to its own model, and undocumented values stay undocumented.</p>
+            <div className="mt-4 hud-rule"/>
+            <p className="mt-3 text-[.58rem] font-bold uppercase tracking-[.17em] text-[var(--accent)]">NO UNSOURCED STATS</p>
+          </div>
+        </aside>
+      </div>
+
+      <section id="photographs" className="relative z-10 border-t border-[var(--line)] bg-[#080e0b]">
+        <div className="mx-auto max-w-[1600px] px-5 py-10 lg:px-10 lg:py-14">
+          <SectionHeading number="09" eyebrow="VISUAL REFERENCE FILES" title="Image archive" count={`${firearm.media_assets.length} IMAGES`}/>
+          <p className="mb-7 max-w-3xl text-sm leading-7 text-[#a8b7ab]">Historical and community photographs with creator credits and reuse terms. Generation labels appear only where the original source identifies them.</p>
+          {firearm.media_assets.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+              {firearm.media_assets.map((media,index)=>(
+                <figure key={media.id} className="hud-panel p-3">
+                  <div className="hud-image-frame flex aspect-[4/3] items-center justify-center p-2">
+                    <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
+                    <span className="absolute bottom-2 left-3 font-mono text-[.53rem] tracking-widest text-[var(--accent)]">IMG / {String(index+1).padStart(2,"0")}</span>
+                  </div>
+                  <figcaption className="p-2 pt-4">
+                    <p className="text-sm font-bold">{media.title}</p>
+                    <p className="mt-2 text-xs leading-5 text-[var(--muted)]">{media.attribution || `CREDIT: ${media.creator || media.rights_holder || "NOT RECORDED"}`}</p>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3">
+                      <span className="text-[.55rem] font-bold uppercase tracking-wider text-[#a9b9ad]">{media.license_name || "LICENSE NOT RECORDED"}</span>
+                      {media.source_url ? <a href={media.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[.6rem] font-bold text-[var(--accent)] hover:text-white">SOURCE <ArrowUpRight size={11}/></a> : null}
                     </div>
                   </figcaption>
                 </figure>
               ))}
             </div>
           ) : (
-            <p className="mt-8 border border-[#d8d8d4] bg-[#f7f7f5] p-8 text-sm text-[#777d77]">No approved photographs are currently attached to this record.</p>
+            <div className="hud-empty text-sm">No approved photographs have been attached to this entry yet.</div>
           )}
-        </section>
+        </div>
+      </section>
 
-        <footer className="mt-8 flex flex-col gap-3 border-t border-[#d8d8d4] py-7 text-xs text-[#7a807a] sm:flex-row sm:items-center sm:justify-between">
-          <span className="font-bold tracking-[.18em] text-[#272d29]">RECOILLAB.</span>
-          <span>Independent firearm history and research archive.</span>
-          <Link href="/firearms" className="inline-flex items-center gap-2 text-[#8b5d2d] hover:text-black"><FileText size={13} /> Browse all records</Link>
-        </footer>
-      </div>
+      <footer className="relative z-10 hud-footer">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-3 px-5 py-6 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between lg:px-10">
+          <Link href="/" className="font-black tracking-[.2em] text-[var(--foreground)]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
+          <span>Independent firearm history & research database.</span>
+          <Link href="/firearms" className="inline-flex items-center gap-2 font-bold tracking-wider text-[var(--accent)] hover:text-white"><FileText size={13}/> BACK TO DATABASE</Link>
+        </div>
+      </footer>
     </main>
   );
 }
