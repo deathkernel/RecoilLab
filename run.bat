@@ -100,7 +100,7 @@ if not "%PNPM_VERSION%"=="9.15.0" (
 )
 call pnpm install
 if errorlevel 1 goto :fail
-echo Checking the Admin Dashboard TypeScript...
+echo Checking Admin Dashboard and Catalog Manager TypeScript...
 call pnpm --filter @recoillab/web typecheck
 if errorlevel 1 (
   echo ERROR: Frontend typecheck failed.
