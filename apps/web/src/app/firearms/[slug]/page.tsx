@@ -357,31 +357,6 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
         {firearm.media_assets.length ? (
           <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
-          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Photographs</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">Archive images with creator credits and reuse terms.</p>
-          {firearm.media_assets.length ? (
-            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {firearm.media_assets.map(media=>(
-                <figure key={media.id}>
-                  <div className="flex aspect-[4/3] items-center justify-center bg-[var(--surface)] p-4">
-                    <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
-                  </div>
-                  <figcaption className="mt-3">
-                    <p className="text-sm">{media.title}</p>
-                    <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{media.attribution || media.creator || media.rights_holder || "Creator not recorded"}{media.license_name ? ` · ${media.license_name}` : ""}</p>
-                    {media.source_url ? <div className="mt-2"><SourceLink title="Original source" url={media.source_url}/></div> : null}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-6 text-sm text-[var(--muted)]">No approved photographs are available.</p>
-          )}
-          </section>
-        ) : null}
-
-        {firearm.media_assets.length ? (
-          <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
             <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Photographs</h2>
             <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
               {firearm.media_assets.map(media=>(
