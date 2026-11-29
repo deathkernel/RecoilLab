@@ -148,14 +148,26 @@ goto :wait_for_db
 :db_ready
 pushd "apps\api" || goto :fail
 call .venv\Scripts\activate.bat
-alembic upgrade head
-if errorlevel 1 goto :fail
-alembic check
-if errorlevel 1 goto :fail
-python ..\..\scripts\seed_database.py
-if errorlevel 1 goto :fail
-pytest -q
-if errorlevel 1 goto :fail
+call alembic upgrade head
+if errorlevel 1 (
+  echo ERROR: Database migrations failed.
+  goto :fail
+)
+call alembic check
+if errorlevel 1 (
+  echo ERROR: Database schema does not match the SQLAlchemy models.
+  goto :fail
+)
+call python ..\..\scripts\seed_database.py
+if errorlevel 1 (
+  echo ERROR: Database seed failed.
+  goto :fail
+)
+call pytest -q
+if errorlevel 1 (
+  echo ERROR: API tests failed.
+  goto :fail
+)
 popd
 
 echo.
