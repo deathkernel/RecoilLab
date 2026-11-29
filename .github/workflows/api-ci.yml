@@ -1,20 +1,27 @@
-name: API CI
+name: RecoilLab CI
 
 on:
   push:
     branches: [main, chore/initial-recoillab-scaffold]
     paths:
       - "apps/api/**"
+      - "apps/web/**"
       - "scripts/seed_database.py"
+      - "package.json"
+      - "pnpm-workspace.yaml"
       - ".github/workflows/api-ci.yml"
   pull_request:
     paths:
       - "apps/api/**"
+      - "apps/web/**"
       - "scripts/seed_database.py"
+      - "package.json"
+      - "pnpm-workspace.yaml"
       - ".github/workflows/api-ci.yml"
 
 jobs:
-  test:
+  api:
+    name: API, migrations and PostgreSQL tests
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -52,3 +59,21 @@ jobs:
         run: alembic check
       - name: Run API tests
         run: pytest -q
+
+  frontend:
+    name: Frontend typecheck and production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install workspace dependencies
+        run: pnpm install --no-frozen-lockfile
+      - name: Typecheck frontend
+        run: pnpm --filter @recoillab/web typecheck
+      - name: Build frontend
+        run: pnpm --filter @recoillab/web build
