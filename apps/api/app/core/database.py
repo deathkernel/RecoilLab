@@ -7,14 +7,18 @@ from app.core.config import settings
 
 
 class Base(DeclarativeBase):
-    pass
+    """Base class for all RecoilLab persistence models."""
 
 
-engine = create_engine(settings.database_url, pool_pre_ping=True)
+engine = create_engine(
+    settings.database_url,
+    pool_pre_ping=True,
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 
 def get_db() -> Generator[Session, None, None]:
+    """Yield one database session per request and always close it."""
     db = SessionLocal()
     try:
         yield db
