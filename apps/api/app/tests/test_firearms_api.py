@@ -1,4 +1,4 @@
-from app.models.entities import Category, Country, Designer, Firearm, Manufacturer, Source, SourceAssertion
+from app.models.entities import Cartridge, Category, Country, Designer, Firearm, FirearmVariant, Manufacturer, Source, SourceAssertion
 
 
 def add_test_records(session):
@@ -101,6 +101,45 @@ def test_public_firearm_profile_exposes_linked_designers(client, db_session):
     assert [item["slug"] for item in payload["designers"]] == ["linked-historical-designer"]
     assert payload["manufacturer"]["name"] == "Example Test Works"
     assert payload["country"]["code"] == "TR"
+
+
+def test_public_profile_returns_cartridge_variant_dates_and_sources(client, db_session):
+    firearm = add_test_records(db_session)
+    source = Source(
+        source_type="book",
+        title="Synthetic Cartridge and Variant Reference",
+        author="Test Author",
+        published_year=2020,
+    )
+    cartridge = Cartridge(
+        name="Test Educational Cartridge",
+        designation="Test designation",
+        introduction_year=1905,
+        historical_notes="A synthetic test note with an attached citation.",
+        sources=[source],
+    )
+    variant = FirearmVariant(
+        name="Documented Test Variant",
+        slug="documented-test-variant",
+        introduction_year=1925,
+        production_start_year=1926,
+        production_end_year=1940,
+        description="A synthetic variant record with its own citation.",
+        sources=[source],
+    )
+    firearm.cartridges.append(cartridge)
+    firearm.variants.append(variant)
+    db_session.commit()
+
+    response = client.get("/api/v1/firearms/example-test-model")
+
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["cartridges"][0]["name"] == cartridge.name
+    assert payload["cartridges"][0]["sources"][0]["title"] == source.title
+    assert payload["variants"][0]["production_start_year"] == 1926
+    assert payload["variants"][0]["production_end_year"] == 1940
+    assert payload["variants"][0]["sources"][0]["title"] == source.title
 
 
 def test_profile_only_exposes_reviewed_or_disputed_claims(client, db_session):
