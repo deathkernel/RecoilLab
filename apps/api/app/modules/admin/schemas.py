@@ -1,0 +1,120 @@
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
+
+
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=1, max_length=256)
+
+
+class AdminUserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: str
+    full_name: str
+    role: str
+
+
+class LoginResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    expires_in: int
+    user: AdminUserRead
+
+
+class FirearmAdminCreate(BaseModel):
+    name: str = Field(min_length=2, max_length=200)
+    slug: str = Field(min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    category_id: int | None = Field(default=None, ge=1)
+    manufacturer_id: int | None = Field(default=None, ge=1)
+    country_id: int | None = Field(default=None, ge=1)
+    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_start_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_end_year: int | None = Field(default=None, ge=1000, le=2200)
+    operating_mechanism: str | None = Field(default=None, max_length=120)
+    action_type: str | None = Field(default=None, max_length=120)
+    summary: str | None = Field(default=None, max_length=4000)
+    technical_overview: str | None = Field(default=None, max_length=12000)
+    historical_background: str | None = Field(default=None, max_length=20000)
+    development_history: str | None = Field(default=None, max_length=20000)
+    service_history: str | None = Field(default=None, max_length=20000)
+    production_history: str | None = Field(default=None, max_length=20000)
+
+
+class FirearmAdminUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    slug: str | None = Field(default=None, min_length=2, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+    category_id: int | None = Field(default=None, ge=1)
+    manufacturer_id: int | None = Field(default=None, ge=1)
+    country_id: int | None = Field(default=None, ge=1)
+    introduction_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_start_year: int | None = Field(default=None, ge=1000, le=2200)
+    production_end_year: int | None = Field(default=None, ge=1000, le=2200)
+    operating_mechanism: str | None = Field(default=None, max_length=120)
+    action_type: str | None = Field(default=None, max_length=120)
+    summary: str | None = Field(default=None, max_length=4000)
+    technical_overview: str | None = Field(default=None, max_length=12000)
+    historical_background: str | None = Field(default=None, max_length=20000)
+    development_history: str | None = Field(default=None, max_length=20000)
+    service_history: str | None = Field(default=None, max_length=20000)
+    production_history: str | None = Field(default=None, max_length=20000)
+
+
+class FirearmAdminRead(FirearmAdminCreate):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    publication_status: str
+    created_at: str | None = None
+    updated_at: str | None = None
+
+
+class SourceCreate(BaseModel):
+    source_type: Literal["book", "museum", "archive", "government", "manufacturer", "journal", "website", "other"]
+    title: str = Field(min_length=3, max_length=500)
+    author: str | None = Field(default=None, max_length=240)
+    publisher: str | None = Field(default=None, max_length=240)
+    published_year: int | None = Field(default=None, ge=1000, le=2200)
+    url: HttpUrl | None = None
+    isbn_or_identifier: str | None = Field(default=None, max_length=120)
+    notes: str | None = Field(default=None, max_length=4000)
+
+    @model_validator(mode="after")
+    def require_reference_locator(self):
+        if self.url is None and not self.isbn_or_identifier:
+            raise ValueError("A source must include a URL or a stable identifier")
+        return self
+
+
+class SourceAssertionCreate(BaseModel):
+    source_id: int = Field(ge=1)
+    claim_text: str = Field(min_length=10, max_length=5000)
+    claim_type: Literal["historical", "attribution", "date", "production", "service", "specification", "other"] = "historical"
+    page_reference: str | None = Field(default=None, max_length=120)
+    section_reference: str | None = Field(default=None, max_length=240)
+
+
+class SourceAssertionReview(BaseModel):
+    verification_status: Literal["verified", "disputed", "rejected", "unverified"]
+    confidence: Literal["high", "medium", "low", "unassessed"]
+    page_reference: str | None = Field(default=None, max_length=120)
+    section_reference: str | None = Field(default=None, max_length=240)
+    reviewer_notes: str | None = Field(default=None, max_length=4000)
+
+
+class MediaAssetCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=240)
+    asset_url: HttpUrl
+    alt_text: str | None = Field(default=None, max_length=500)
+    creator: str | None = Field(default=None, max_length=240)
+    rights_holder: str | None = Field(default=None, max_length=240)
+    license_name: str | None = Field(default=None, max_length=160)
+    source_url: HttpUrl | None = None
+    attribution: str | None = Field(default=None, max_length=2000)
+    usage_notes: str | None = Field(default=None, max_length=2000)
+
+
+class MediaAssetReview(BaseModel):
+    review_status: Literal["approved", "rejected", "pending"]
+    usage_notes: str | None = Field(default=None, max_length=2000)
+    reviewer_notes: str | None = Field(default=None, max_length=2000)
