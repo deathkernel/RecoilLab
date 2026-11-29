@@ -1,0 +1,107 @@
+export interface CountryReference {
+  id: number;
+  name: string;
+  code?: string | null;
+}
+
+export interface CategoryReference {
+  id: number;
+  name: string;
+  slug: string;
+  description?: string | null;
+}
+
+export interface ManufacturerReference {
+  id: number;
+  name: string;
+  slug: string;
+  founded_year?: number | null;
+  dissolved_year?: number | null;
+  country?: CountryReference | null;
+}
+
+export interface FirearmSummary {
+  id: number;
+  name: string;
+  slug: string;
+  introduction_year?: number | null;
+  operating_mechanism?: string | null;
+  action_type?: string | null;
+  summary?: string | null;
+  category?: CategoryReference | null;
+  manufacturer?: ManufacturerReference | null;
+  country?: CountryReference | null;
+}
+
+export interface FirearmDetail extends FirearmSummary {
+  historical_background?: string | null;
+  development_history?: string | null;
+  service_history?: string | null;
+  production_history?: string | null;
+  variants: Array<{
+    id: number;
+    name: string;
+    slug: string;
+    introduction_year?: number | null;
+    description?: string | null;
+  }>;
+  historical_events: Array<{
+    id: number;
+    title: string;
+    year?: number | null;
+    description?: string | null;
+  }>;
+  assertions: Array<{
+    id: number;
+    claim_text: string;
+    claim_type: string;
+    confidence: string;
+    verification_status: string;
+    page_reference?: string | null;
+    section_reference?: string | null;
+    source: {
+      id: number;
+      source_type: string;
+      title: string;
+      author?: string | null;
+      publisher?: string | null;
+      published_year?: number | null;
+      url?: string | null;
+      isbn_or_identifier?: string | null;
+    };
+  }>;
+}
+
+const API_BASE = (
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://127.0.0.1:8000/api/v1"
+).replace(/\/$/, "");
+
+export async function getFirearms(
+  searchParams?: URLSearchParams,
+): Promise<FirearmSummary[] | null> {
+  const query = searchParams?.toString();
+  const url = query
+    ? `${API_BASE}/firearms/?${query}`
+    : `${API_BASE}/firearms/`;
+
+  try {
+    const response = await fetch(url, { next: { revalidate: 30 } });
+    if (!response.ok) return null;
+    return (await response.json()) as FirearmSummary[];
+  } catch {
+    return null;
+  }
+}
+
+export async function getFirearm(slug: string): Promise<FirearmDetail | null> {
+  try {
+    const response = await fetch(
+      `${API_BASE}/firearms/${encodeURIComponent(slug)}`,
+      { next: { revalidate: 30 } },
+    );
+    if (!response.ok) return null;
+    return (await response.json()) as FirearmDetail;
+  } catch {
+    return null;
+  }
+}
