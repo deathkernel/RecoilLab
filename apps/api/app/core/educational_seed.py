@@ -576,7 +576,7 @@ def seed_glock19(session: Session) -> Firearm:
             {"reference": "05", "label": "Height including magazine", "value": "128", "unit": "mm", "imperial_value": "5.04", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
             {"reference": "06", "label": "Sight radius — polymer", "value": "157", "unit": "mm", "imperial_value": "6.18", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
             {"reference": "06A", "label": "Sight radius — steel", "value": "156", "unit": "mm", "imperial_value": "6.14", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
-            {"reference": "06B", "label": "Sight radius — GNS", "value": "155", "unit": "mm", "imperial_value": "6.10", "unit": "mm", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
+            {"reference": "06B", "label": "Sight radius — GNS", "value": "155", "unit": "mm", "imperial_value": "6.10", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
             {"reference": "07", "label": "Trigger distance", "value": "68", "unit": "mm", "imperial_value": "2.68", "imperial_unit": "in", "source_title": "GLOCK G19 Gen6", "source_url": SOURCES["g19"]["url"]},
         ]
 
