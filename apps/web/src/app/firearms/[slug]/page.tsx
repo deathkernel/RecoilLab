@@ -354,6 +354,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
               </div>
             </ContentSection>
           ) : null}
+        </div>
 
         {firearm.media_assets.length ? (
           <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
