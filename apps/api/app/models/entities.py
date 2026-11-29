@@ -37,7 +37,7 @@ class TimestampMixin:
 class Country(TimestampMixin, Base):
     __tablename__ = "countries"
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(160), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(160), unique=True, nullable=False)
     code: Mapped[str | None] = mapped_column(String(3), unique=True)
     historical_name: Mapped[str | None] = mapped_column(String(160))
     notes: Mapped[str | None] = mapped_column(Text)
@@ -49,7 +49,7 @@ class Category(TimestampMixin, Base):
     __tablename__ = "categories"
     id: Mapped[int] = mapped_column(primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
-    slug: Mapped[str] = mapped_column(String(120), unique=True, nullable=False, index=True)
+    slug: Mapped[str] = mapped_column(String(120), unique=True, nullable=False)
     description: Mapped[str | None] = mapped_column(Text)
     parent_id: Mapped[int | None] = mapped_column(ForeignKey("categories.id", ondelete="SET NULL"))
     parent: Mapped[Category | None] = relationship(remote_side="Category.id", back_populates="children")
@@ -60,8 +60,8 @@ class Category(TimestampMixin, Base):
 class Manufacturer(TimestampMixin, Base):
     __tablename__ = "manufacturers"
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(200), unique=True, nullable=False, index=True)
-    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(200), unique=True, nullable=False)
+    slug: Mapped[str] = mapped_column(String(220), unique=True, nullable=False)
     country_id: Mapped[int | None] = mapped_column(ForeignKey("countries.id", ondelete="SET NULL"))
     founded_year: Mapped[int | None] = mapped_column(Integer)
     dissolved_year: Mapped[int | None] = mapped_column(Integer)
@@ -87,7 +87,7 @@ class Designer(TimestampMixin, Base):
 class Cartridge(TimestampMixin, Base):
     __tablename__ = "cartridges"
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(180), unique=True, nullable=False, index=True)
+    name: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
     designation: Mapped[str | None] = mapped_column(String(120))
     introduction_year: Mapped[int | None] = mapped_column(Integer)
     historical_notes: Mapped[str | None] = mapped_column(Text)
@@ -175,9 +175,9 @@ class SourceAssertion(TimestampMixin, Base):
     firearm_id: Mapped[int] = mapped_column(ForeignKey("firearms.id", ondelete="CASCADE"))
     source_id: Mapped[int] = mapped_column(ForeignKey("sources.id", ondelete="RESTRICT"))
     claim_text: Mapped[str] = mapped_column(Text, nullable=False)
-    claim_type: Mapped[str] = mapped_column(String(60), nullable=False, default="historical")
-    confidence: Mapped[str] = mapped_column(String(24), nullable=False, default="unassessed")
-    verification_status: Mapped[str] = mapped_column(String(24), nullable=False, default="unverified")
+    claim_type: Mapped[str] = mapped_column(String(60), nullable=False, default="historical", server_default="historical")
+    confidence: Mapped[str] = mapped_column(String(24), nullable=False, default="unassessed", server_default="unassessed")
+    verification_status: Mapped[str] = mapped_column(String(24), nullable=False, default="unverified", server_default="unverified")
     page_reference: Mapped[str | None] = mapped_column(String(120))
     section_reference: Mapped[str | None] = mapped_column(String(240))
     reviewer_notes: Mapped[str | None] = mapped_column(Text)
