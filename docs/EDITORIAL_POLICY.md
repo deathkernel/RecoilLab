@@ -3,6 +3,19 @@
 ## Scope
 RecoilLab documents historical and modern firearms as objects of history, design and public record.
 
+## Educational mission and commercial neutrality
+RecoilLab exists to provide comprehensive, accessible and evidence-based education. It is an encyclopedia and research archive, not a marketplace or sales channel.
+
+- Do not sell firearms, accessories, parts, services, training, memberships or paid product placements through the platform.
+- Do not add buy-now calls to action, dealer referrals, lead-generation forms, affiliate links, commission links or shopping cart/checkout flows.
+- Do not rank, recommend or promote firearms based on commercial availability, sponsorship, commission or sales performance.
+- Do not accept editorial control from manufacturers, dealers, advertisers or other commercial interests.
+- Manufacturer and designer records must be factual, balanced and independently sourced; they must not become promotional brand pages.
+- External links are permitted when they serve research, citation, archive access or further learning. A citation link is not an endorsement or sales referral.
+- Where relevant to historical understanding, factual discussion of prices, production economics or market history may be included with context and sources, but never as a purchase prompt.
+
+The success measure is educational quality: accuracy, depth, clarity, source quality, transparency about uncertainty and usefulness to learners—not sales, conversions or traffic sent to vendors.
+
 ## Evidence
 - Cite material claims with a source and, where possible, page or stable section reference.
 - Prefer primary sources, museum collections, government archives, official manufacturer historical records and reputable scholarly publications.
