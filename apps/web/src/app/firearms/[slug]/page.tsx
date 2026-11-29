@@ -1,36 +1,13 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react";
 import { notFound } from "next/navigation";
-
 import { getFirearm } from "@/lib/api/firearms";
 
 type PageParams = { params: Promise<{ slug: string }> };
 type DataRecord = Record<string, unknown>;
-type TechnicalItem = DataRecord & {
-  label?: string;
-  value?: string | number;
-  unit?: string;
-  group?: string;
-  note?: string;
-  source_title?: string;
-  source_url?: string;
-};
-type FeatureItem = DataRecord & {
-  title?: string;
-  description?: string;
-  source_title?: string;
-  source_url?: string;
-};
-type DimensionItem = DataRecord & {
-  reference?: string;
-  label?: string;
-  value?: string | number;
-  unit?: string;
-  imperial_value?: string | number;
-  imperial_unit?: string;
-  source_title?: string;
-  source_url?: string;
-};
+type TechnicalItem = DataRecord & { label?: string; value?: string | number; unit?: string; group?: string; note?: string; source_title?: string; source_url?: string };
+type FeatureItem = DataRecord & { title?: string; description?: string; source_title?: string; source_url?: string };
+type DimensionItem = DataRecord & { reference?: string; label?: string; value?: string | number; unit?: string; imperial_value?: string | number; imperial_unit?: string; source_title?: string; source_url?: string };
 
 export async function generateMetadata({ params }: PageParams) {
   const { slug } = await params;
@@ -59,37 +36,30 @@ function displayValue(value: unknown): string {
 function SourceLink({ title, url }: { title?: unknown; url?: unknown }) {
   const href = safeHttpUrl(url);
   if (!href) return null;
+  return <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs text-[var(--accent)] transition hover:text-white">{displayValue(title) || "Source"} <ArrowUpRight size={12}/></a>;
+}
+
+function SectionHeading({ number, eyebrow, title, note }: { number: string; eyebrow: string; title: string; note?: string }) {
   return (
-    <a href={href} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm text-[var(--accent)] hover:text-white">
-      {displayValue(title) || "Source"} <ArrowUpRight size={13}/>
-    </a>
+    <div className="mb-8 grid gap-4 sm:grid-cols-[88px_1fr] sm:items-start sm:gap-6">
+      <span className="font-mono text-xs tracking-widest text-[var(--accent-2)]">{number}</span>
+      <div>
+        <p className="text-[.65rem] font-semibold uppercase tracking-[.2em] text-[var(--muted)]">{eyebrow}</p>
+        <h2 className="editorial-serif mt-2 text-3xl leading-tight tracking-[-.035em] sm:text-4xl">{title}</h2>
+        {note ? <p className="mt-3 max-w-2xl text-sm leading-7 text-[var(--muted)]">{note}</p> : null}
+      </div>
+    </div>
   );
 }
 
-function ContentSection({
-  id,
-  title,
-  children,
-}: {
-  id: string;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-24 border-t border-[var(--line)] py-12 sm:py-16">
-      <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h2>
-      <div className="mt-7">{children}</div>
-    </section>
-  );
-}
-
-function HistoryEntry({ title, content }: { title: string; content?: string | null }) {
+function HistoryChapter({ number, title, content }: { number: string; title: string; content?: string | null }) {
   if (!content) return null;
   return (
-    <div className="max-w-4xl">
-      <h3 className="text-base font-medium">{title}</h3>
-      <p className="mt-3 whitespace-pre-line text-sm leading-8 text-[var(--muted)]">{content}</p>
-    </div>
+    <article className="grid gap-3 border-t border-[var(--line)] py-7 sm:grid-cols-[72px_220px_1fr] sm:gap-6">
+      <span className="font-mono text-xs text-[var(--accent-2)]">{number}</span>
+      <h3 className="editorial-serif text-xl leading-snug">{title}</h3>
+      <p className="whitespace-pre-line text-sm leading-8 text-[var(--muted)]">{content}</p>
+    </article>
   );
 }
 
@@ -112,127 +82,125 @@ export default async function FirearmProfilePage({ params }: PageParams) {
     technicalGroups.set(group, groupItems);
   }
 
-  const hasHistory = Boolean(
-    firearm.historical_background ||
-    firearm.development_history ||
-    firearm.service_history ||
-    firearm.production_history
-  );
+  const hasHistory = Boolean(firearm.historical_background || firearm.development_history || firearm.service_history || firearm.production_history);
+  const identityFacts = [
+    { label: "Manufacturer", value: firearm.manufacturer?.name },
+    { label: "Country", value: firearm.country?.name },
+    { label: "Introduced", value: firearm.introduction_year },
+    { label: "Operating system", value: firearm.operating_mechanism },
+    { label: "Action", value: firearm.action_type },
+  ].filter((fact) => fact.value !== undefined && fact.value !== null && String(fact.value).trim() !== "");
 
   const navigation = [
-    { id: "overview", label: "Overview", visible: true },
+    { id: "overview", label: "Overview", visible: Boolean(firearm.technical_overview) },
     { id: "history", label: "History", visible: hasHistory },
     { id: "features", label: "Design", visible: technicalFeatures.length > 0 },
     { id: "technical-data", label: "Specifications", visible: technicalGroups.size > 0 },
     { id: "dimensions", label: "Dimensions", visible: dimensions.length > 0 || Boolean(dimensionDiagramUrl) },
     { id: "variants", label: "Variants", visible: firearm.variants.length > 0 },
+    { id: "people", label: "Designers", visible: firearm.designers.length > 0 },
     { id: "timeline", label: "Timeline", visible: firearm.historical_events.length > 0 },
+    { id: "cartridges", label: "Cartridges", visible: firearm.cartridges.length > 0 },
     { id: "references", label: "Sources", visible: firearm.assertions.length > 0 },
-    { id: "photographs", label: "Images", visible: firearm.media_assets.length > 0 },
+    { id: "photographs", label: "Photographs", visible: firearm.media_assets.length > 0 },
   ].filter((item) => item.visible);
 
   return (
     <main className="game-shell min-h-screen">
       <header className="hud-topbar">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
           <Link href="/" className="text-sm font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
           <Link href="/firearms" className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"><ArrowLeft size={14}/> Archive</Link>
         </div>
       </header>
 
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <section className="grid gap-8 py-12 sm:py-16 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-14 lg:py-20">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="grid gap-8 pb-10 pt-12 sm:pb-14 sm:pt-16 lg:grid-cols-[.82fr_1.18fr] lg:items-center lg:gap-16 lg:pt-20">
           <div>
-            <p className="text-sm text-[var(--muted)]">{firearm.category?.name ?? "Firearm"}{firearm.introduction_year ? ` · ${firearm.introduction_year}` : ""}</p>
-            <h1 className="mt-5 text-5xl font-semibold leading-[1.02] tracking-[-.055em] sm:text-6xl lg:text-7xl">{firearm.name}</h1>
-            {firearm.summary ? <p className="mt-6 max-w-xl text-base leading-8 text-[var(--muted)]">{firearm.summary}</p> : null}
-            <div className="mt-8 space-y-2 text-sm text-[var(--muted)]">
-              {firearm.manufacturer ? <p>{firearm.manufacturer.name}</p> : null}
-              {firearm.country ? <p>{firearm.country.name}</p> : null}
-              {firearm.operating_mechanism ? <p>{firearm.operating_mechanism}</p> : null}
-              {firearm.action_type ? <p>{firearm.action_type}</p> : null}
-            </div>
+            <p className="text-[.66rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">{firearm.category?.name ?? "Firearm"} <span className="mx-2 text-[var(--line)]">/</span> Archive record</p>
+            <h1 className="editorial-serif mt-6 max-w-2xl text-5xl leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-7xl">{firearm.name}</h1>
+            {firearm.summary ? <p className="mt-7 max-w-xl text-base leading-8 text-[var(--muted)]">{firearm.summary}</p> : null}
+            <div className="mt-9 flex items-center gap-3 text-xs text-[var(--muted)]"><span className="h-px w-8 bg-[var(--accent)]"/><span>RECOILLAB FIREARM DOSSIER</span></div>
           </div>
 
-          <div className="flex min-h-[230px] items-center justify-center bg-[var(--surface)] p-5 sm:min-h-[340px]">
-            {heroMedia ? (
-              <img
-                src={heroMedia.asset_url}
-                alt={heroMedia.alt_text || heroMedia.title}
-                className="max-h-[420px] w-full object-contain"
-              />
-            ) : (
-              <p className="text-sm text-[var(--muted)]">No approved photograph available.</p>
-            )}
-          </div>
+          <figure className="min-w-0">
+            <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-5 sm:min-h-[400px] sm:p-8">
+              {heroMedia ? <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} className="max-h-[480px] w-full object-contain"/> : <p className="text-sm text-[var(--muted)]">No approved photograph available.</p>}
+              <span className="absolute bottom-4 left-4 text-[.6rem] uppercase tracking-[.18em] text-[var(--muted)]">Primary archive image</span>
+            </div>
+            {heroMedia ? <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]"><span>{heroMedia.title}{heroMedia.creator ? " · " + heroMedia.creator : ""}</span><span>{heroMedia.license_name ?? ""}</span></figcaption> : null}
+          </figure>
         </section>
 
-        {heroMedia ? (
-          <p className="mb-8 text-xs text-[var(--muted)]">
-            {heroMedia.title}
-            {heroMedia.creator ? ` · ${heroMedia.creator}` : ""}
-            {heroMedia.license_name ? ` · ${heroMedia.license_name}` : ""}
-          </p>
+        {identityFacts.length ? (
+          <section aria-label="Key facts" className="grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
+            {identityFacts.map((fact)=>(
+              <div key={fact.label} className="border-b border-[var(--line)] py-5 sm:px-5 lg:border-b-0 lg:border-r lg:first:pl-0 lg:last:border-r-0">
+                <p className="text-[.62rem] font-semibold uppercase tracking-[.16em] text-[var(--muted)]">{fact.label}</p>
+                <p className="mt-2 text-sm font-medium leading-6 text-[var(--foreground)]">{fact.value}</p>
+              </div>
+            ))}
+          </section>
         ) : null}
 
-        <nav aria-label="On this page" className="sticky top-0 z-30 -mx-5 border-y border-[var(--line)] bg-[var(--background)]/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
-          <div className="mx-auto flex max-w-6xl gap-6 overflow-x-auto">
-            {navigation.map((item) => (
-              <a key={item.id} href={`#${item.id}`} className="whitespace-nowrap py-4 text-sm text-[var(--muted)] transition hover:text-[var(--accent)]">{item.label}</a>
-            ))}
-          </div>
-        </nav>
+        {navigation.length ? (
+          <nav aria-label="On this page" className="sticky top-0 z-30 -mx-5 mt-2 border-b border-[var(--line)] bg-[var(--background)]/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
+            <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto">
+              {navigation.map((item)=><a key={item.id} href={"/#" + item.id} className="whitespace-nowrap border-b border-transparent py-4 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)]">{item.label}</a>)}
+            </div>
+          </nav>
+        ) : null}
 
-        <div className="max-w-4xl">
-          <ContentSection id="overview" title="Overview">
-            {firearm.technical_overview ? (
-              <p className="whitespace-pre-line text-sm leading-8 text-[var(--muted)]">{firearm.technical_overview}</p>
-            ) : (
-              <p className="text-sm leading-8 text-[var(--muted)]">{firearm.summary || "No overview has been added to this record."}</p>
-            )}
-          </ContentSection>
+        <div className="mx-auto max-w-6xl">
+          {firearm.technical_overview ? (
+            <section id="overview" className="scroll-mt-24 grid gap-6 border-b border-[var(--line)] py-14 sm:grid-cols-[.7fr_1.3fr] sm:gap-12 sm:py-20">
+              <div><p className="text-[.65rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">01 / The subject</p><h2 className="editorial-serif mt-3 text-3xl sm:text-4xl">At a glance</h2></div>
+              <p className="whitespace-pre-line text-base leading-8 text-[var(--muted)]">{firearm.technical_overview}</p>
+            </section>
+          ) : null}
 
           {hasHistory ? (
-            <ContentSection id="history" title="History">
-              <div className="space-y-10">
-                <HistoryEntry title="Historical background" content={firearm.historical_background}/>
-                <HistoryEntry title="Development" content={firearm.development_history}/>
-                <HistoryEntry title="Service history" content={firearm.service_history}/>
-                <HistoryEntry title="Production history" content={firearm.production_history}/>
+            <section id="history" className="scroll-mt-24 py-14 sm:py-20">
+              <SectionHeading number="02" eyebrow="Origins & development" title="The story behind the design" note="A historical record, told through the documented stages of this model's development and use."/>
+              <div className="sm:ml-[112px]">
+                <HistoryChapter number="A" title="Historical background" content={firearm.historical_background}/>
+                <HistoryChapter number="B" title="Development" content={firearm.development_history}/>
+                <HistoryChapter number="C" title="Service history" content={firearm.service_history}/>
+                <HistoryChapter number="D" title="Production history" content={firearm.production_history}/>
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {technicalFeatures.length ? (
-            <ContentSection id="features" title="Design features">
-              <div className="divide-y divide-[var(--line)]">
+            <section id="features" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="03" eyebrow="Construction & engineering" title="Design details" note="The recorded design characteristics of this specific model."/>
+              <div className="sm:ml-[112px]">
                 {technicalFeatures.map((feature,index)=>(
-                  <div key={`${displayValue(feature.title)}-${index}`} className="grid gap-3 py-6 sm:grid-cols-[220px_1fr]">
-                    <h3 className="text-sm font-medium">{displayValue(feature.title) || "Design feature"}</h3>
-                    <div>
-                      <p className="text-sm leading-7 text-[var(--muted)]">{displayValue(feature.description)}</p>
-                      <div className="mt-3"><SourceLink title={feature.source_title} url={feature.source_url}/></div>
-                    </div>
-                  </div>
+                  <article key={displayValue(feature.title) + "-" + index} className="grid gap-4 border-t border-[var(--line)] py-7 sm:grid-cols-[64px_240px_1fr] sm:gap-6">
+                    <span className="font-mono text-xs text-[var(--accent-2)]">{String(index+1).padStart(2,"0")}</span>
+                    <h3 className="editorial-serif text-xl leading-snug">{displayValue(feature.title) || "Design feature"}</h3>
+                    <div><p className="text-sm leading-8 text-[var(--muted)]">{displayValue(feature.description)}</p><div className="mt-3"><SourceLink title={feature.source_title} url={feature.source_url}/></div></div>
+                  </article>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {technicalGroups.size ? (
-            <ContentSection id="technical-data" title="Technical specifications">
-              <div className="space-y-10">
+            <section id="technical-data" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="04" eyebrow="Measured record" title="Technical specifications" note="Values are presented as recorded for this model. Source notes remain attached to individual entries."/>
+              <div className="sm:ml-[112px]">
                 {[...technicalGroups.entries()].map(([group,items])=>(
-                  <div key={group}>
-                    {technicalGroups.size > 1 ? <h3 className="mb-4 text-sm font-medium text-[var(--muted)]">{group}</h3> : null}
-                    <dl className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+                  <div key={group} className="mb-10 last:mb-0">
+                    <div className="mb-3 flex items-center gap-3"><span className="h-px w-5 bg-[var(--accent)]"/><h3 className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--muted)]">{group}</h3></div>
+                    <dl className="border-t border-[var(--line)]">
                       {items.map((item,index)=>(
-                        <div key={`${displayValue(item.label)}-${index}`} className="grid gap-2 py-4 sm:grid-cols-[1fr_1fr]">
+                        <div key={displayValue(item.label) + "-" + index} className="grid gap-2 border-b border-[var(--line)] py-4 sm:grid-cols-[1fr_1.1fr] sm:items-start">
                           <dt className="text-sm text-[var(--muted)]">{displayValue(item.label) || "Specification"}</dt>
-                          <dd className="text-sm sm:text-right">
-                            {[displayValue(item.value),displayValue(item.unit)].filter(Boolean).join(" ")}
-                            {item.note ? <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{displayValue(item.note)}</p> : null}
-                            {item.source_url ? <div className="mt-1 sm:flex sm:justify-end"><SourceLink title={item.source_title} url={item.source_url}/></div> : null}
+                          <dd className="sm:text-right">
+                            <span className="text-base font-medium tracking-tight">{[displayValue(item.value),displayValue(item.unit)].filter(Boolean).join(" ")}</span>
+                            {item.note ? <p className="mt-1 text-xs leading-6 text-[var(--muted)]">{displayValue(item.note)}</p> : null}
+                            {item.source_url ? <div className="mt-2 sm:flex sm:justify-end"><SourceLink title={item.source_title} url={item.source_url}/></div> : null}
                           </dd>
                         </div>
                       ))}
@@ -240,134 +208,135 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                   </div>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {dimensions.length || dimensionDiagramUrl ? (
-            <ContentSection id="dimensions" title="Dimensions">
-              <div className="grid gap-8 lg:grid-cols-[1fr_.9fr]">
+            <section id="dimensions" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="05" eyebrow="Physical reference" title="Dimensions & proportions"/>
+              <div className="grid gap-8 sm:ml-[112px] lg:grid-cols-[.85fr_1.15fr] lg:gap-12">
                 {dimensions.length ? (
-                  <dl className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+                  <dl className="border-t border-[var(--line)]">
                     {dimensions.map((dimension,index)=>(
-                      <div key={`${displayValue(dimension.reference)}-${displayValue(dimension.label)}-${index}`} className="grid gap-2 py-4 sm:grid-cols-[1fr_1fr]">
+                      <div key={displayValue(dimension.reference) + "-" + displayValue(dimension.label) + "-" + index} className="grid grid-cols-[1fr_auto] gap-3 border-b border-[var(--line)] py-4">
                         <dt className="text-sm text-[var(--muted)]">{displayValue(dimension.label) || "Measurement"}</dt>
-                        <dd className="text-sm sm:text-right">
-                          {displayValue(dimension.value)}{dimension.unit ? ` ${displayValue(dimension.unit)}` : ""}
-                          {dimension.imperial_value !== undefined && dimension.imperial_value !== null ? <span className="ml-2 text-[var(--muted)]">{displayValue(dimension.imperial_value)}{dimension.imperial_unit ? ` ${displayValue(dimension.imperial_unit)}` : ""}</span> : null}
-                          {dimension.source_url ? <div className="mt-1 sm:flex sm:justify-end"><SourceLink title={dimension.source_title} url={dimension.source_url}/></div> : null}
+                        <dd className="text-right text-sm font-medium">
+                          {displayValue(dimension.value)}{dimension.unit ? " " + displayValue(dimension.unit) : ""}
+                          {dimension.imperial_value !== undefined && dimension.imperial_value !== null ? <span className="ml-2 text-xs text-[var(--muted)]">{displayValue(dimension.imperial_value)}{dimension.imperial_unit ? " " + displayValue(dimension.imperial_unit) : ""}</span> : null}
+                          {dimension.source_url ? <div className="mt-1"><SourceLink title={dimension.source_title} url={dimension.source_url}/></div> : null}
                         </dd>
                       </div>
                     ))}
                   </dl>
                 ) : null}
-                {dimensionDiagramUrl ? (
-                  <figure className="self-start bg-[var(--surface)] p-4">
-                    <img src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || `${firearm.name} dimension drawing`} className="max-h-[440px] w-full object-contain"/>
-                    <figcaption className="mt-3 text-xs text-[var(--muted)]">Dimension reference drawing</figcaption>
-                  </figure>
-                ) : null}
+                {dimensionDiagramUrl ? <figure className="self-start"><div className="flex min-h-[220px] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-5 sm:min-h-[320px]"><img src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || firearm.name + " dimension drawing"} className="max-h-[440px] w-full object-contain"/></div><figcaption className="mt-3 text-xs text-[var(--muted)]">Dimension reference drawing</figcaption></figure> : null}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {firearm.variants.length ? (
-            <ContentSection id="variants" title="Variants">
-              <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+            <section id="variants" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="06" eyebrow="Model family" title="Variants & related models" note="Documented variants are listed separately; dates are shown only where recorded."/>
+              <div className="sm:ml-[112px]">
                 {firearm.variants.map((variant)=>(
-                  <div key={variant.id} className="py-6">
-                    <div className="flex flex-wrap items-baseline justify-between gap-3">
-                      <h3 className="text-base font-medium">{variant.name}</h3>
-                      <span className="text-sm text-[var(--muted)]">{variant.introduction_year ?? "Date not recorded"}</span>
+                  <article key={variant.id} className="grid gap-3 border-t border-[var(--line)] py-6 sm:grid-cols-[88px_1fr] sm:gap-6">
+                    <span className="font-mono text-xs text-[var(--accent-2)]">{variant.introduction_year ?? variant.production_start_year ?? "—"}</span>
+                    <div>
+                      <div className="flex flex-wrap items-baseline justify-between gap-3"><h3 className="editorial-serif text-xl">{variant.name}</h3>{variant.production_start_year || variant.production_end_year ? <span className="text-xs text-[var(--muted)]">Production: {variant.production_start_year ?? "Unknown"}–{variant.production_end_year ?? "Unknown"}</span> : null}</div>
+                      {variant.description ? <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted)]">{variant.description}</p> : null}
+                      {variant.sources?.length ? <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{variant.sources.map(source=><SourceLink key={source.id} title={source.title} url={source.url}/>)}</div> : null}
                     </div>
-                    {variant.description ? <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--muted)]">{variant.description}</p> : null}
-                    {variant.production_start_year || variant.production_end_year ? <p className="mt-3 text-xs text-[var(--muted)]">Production: {variant.production_start_year ?? "Unknown"}–{variant.production_end_year ?? "Unknown"}</p> : null}
-                    {variant.sources?.length ? <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{variant.sources.map(source=><SourceLink key={source.id} title={source.title} url={source.url}/>)}</div> : null}
-                  </div>
+                  </article>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {firearm.designers.length ? (
-            <ContentSection id="people" title="Designers">
-              <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+            <section id="people" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="07" eyebrow="People behind the work" title="Designers & contributors"/>
+              <div className="grid gap-x-12 sm:ml-[112px] sm:grid-cols-2">
                 {firearm.designers.map(designer=>(
-                  <div key={designer.id} className="py-5 sm:grid sm:grid-cols-[220px_1fr]">
-                    <div>
-                      <h3 className="text-sm font-medium">{designer.name}</h3>
-                      {designer.birth_year || designer.death_year ? <p className="mt-1 text-xs text-[var(--muted)]">{designer.birth_year ?? "?"}–{designer.death_year ?? "?"}</p> : null}
-                    </div>
-                    {designer.biography ? <p className="mt-3 text-sm leading-7 text-[var(--muted)] sm:mt-0">{designer.biography}</p> : null}
-                  </div>
+                  <article key={designer.id} className="border-t border-[var(--line)] py-6">
+                    <h3 className="editorial-serif text-xl">{designer.name}</h3>
+                    {designer.birth_year || designer.death_year ? <p className="mt-2 font-mono text-xs text-[var(--accent-2)]">{designer.birth_year ?? "?"}–{designer.death_year ?? "?"}</p> : null}
+                    {designer.biography ? <p className="mt-4 text-sm leading-7 text-[var(--muted)]">{designer.biography}</p> : null}
+                  </article>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {firearm.historical_events.length ? (
-            <ContentSection id="timeline" title="Timeline">
-              <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
+            <section id="timeline" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="08" eyebrow="Chronology" title="A life in dates" note="A chronological view of the recorded milestones for this model."/>
+              <div className="relative sm:ml-[112px]">
+                <div className="absolute bottom-4 left-[5px] top-4 w-px bg-[var(--line)]"/>
                 {firearm.historical_events.slice().sort((a,b)=>(a.year ?? 9999)-(b.year ?? 9999)).map(event=>(
-                  <div key={event.id} className="grid gap-2 py-5 sm:grid-cols-[100px_1fr]">
-                    <span className="font-mono text-sm text-[var(--accent)]">{event.year ?? "—"}</span>
-                    <div>
-                      <h3 className="text-sm font-medium">{event.title}</h3>
-                      {event.description ? <p className="mt-2 text-sm leading-7 text-[var(--muted)]">{event.description}</p> : null}
-                    </div>
-                  </div>
+                  <article key={event.id} className="relative grid gap-2 pb-8 pl-8 last:pb-0 sm:grid-cols-[108px_1fr] sm:gap-6">
+                    <span className="absolute left-0 top-1.5 h-3 w-3 rounded-full border border-[var(--accent)] bg-[var(--background)]"/>
+                    <span className="font-mono text-xs text-[var(--accent-2)]">{event.year ?? "Date unknown"}</span>
+                    <div><h3 className="text-sm font-medium">{event.title}</h3>{event.description ? <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--muted)]">{event.description}</p> : null}</div>
+                  </article>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {firearm.cartridges.length ? (
-            <ContentSection id="cartridges" title="Associated cartridges">
-              <div className="space-y-8">
+            <section id="cartridges" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="09" eyebrow="Related reference" title="Associated cartridges"/>
+              <div className="sm:ml-[112px]">
                 {firearm.cartridges.map(cartridge=>(
-                  <div key={cartridge.id}>
-                    <h3 className="text-base font-medium">{cartridge.name}</h3>
-                    {cartridge.designation ? <p className="mt-1 text-xs text-[var(--muted)]">{cartridge.designation}</p> : null}
-                    {cartridge.historical_notes ? <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{cartridge.historical_notes}</p> : null}
-                    {cartridge.sources?.length ? <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{cartridge.sources.map(source=><SourceLink key={source.id} title={source.title} url={source.url}/>)}</div> : null}
-                  </div>
+                  <article key={cartridge.id} className="grid gap-3 border-t border-[var(--line)] py-6 sm:grid-cols-[1fr_1fr] sm:gap-8">
+                    <div><h3 className="editorial-serif text-xl">{cartridge.name}</h3>{cartridge.designation ? <p className="mt-2 font-mono text-xs text-[var(--accent-2)]">{cartridge.designation}</p> : null}</div>
+                    <div>{cartridge.historical_notes ? <p className="text-sm leading-7 text-[var(--muted)]">{cartridge.historical_notes}</p> : null}{cartridge.sources?.length ? <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">{cartridge.sources.map(source=><SourceLink key={source.id} title={source.title} url={source.url}/>)}</div> : null}</div>
+                  </article>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
 
           {firearm.assertions.length ? (
-            <ContentSection id="references" title="Sources and references">
-              <div className="divide-y divide-[var(--line)] border-t border-[var(--line)]">
-                {firearm.assertions.map(assertion=>(
-                  <div key={assertion.id} className="py-6">
-                    <p className="max-w-3xl text-sm leading-7">{assertion.claim_text}</p>
-                    <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted)]">
-                      <span>{assertion.source.title}</span>
-                      {assertion.source.publisher ? <span>{assertion.source.publisher}</span> : null}
-                      {assertion.source.published_year ? <span>{assertion.source.published_year}</span> : null}
-                      {assertion.page_reference ? <span>Page {assertion.page_reference}</span> : null}
-                      <span>{assertion.verification_status}</span>
+            <section id="references" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
+              <SectionHeading number="10" eyebrow="Research trail" title="Sources & evidence" note="Reference claims remain connected to their recorded publications and page details."/>
+              <div className="sm:ml-[112px]">
+                {firearm.assertions.map((assertion,index)=>(
+                  <article key={assertion.id} className="grid gap-3 border-t border-[var(--line)] py-6 sm:grid-cols-[44px_1fr] sm:gap-5">
+                    <span className="font-mono text-xs text-[var(--accent-2)]">{String(index+1).padStart(2,"0")}</span>
+                    <div>
+                      <p className="text-sm leading-7">{assertion.claim_text}</p>
+                      <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--muted)]">
+                        <span>{assertion.source.title}</span>
+                        {assertion.source.publisher ? <span>{assertion.source.publisher}</span> : null}
+                        {assertion.source.published_year ? <span>{assertion.source.published_year}</span> : null}
+                        {assertion.page_reference ? <span>Page {assertion.page_reference}</span> : null}
+                        <span className="border-l border-[var(--line)] pl-3">{assertion.verification_status}</span>
+                      </div>
+                      {assertion.source.url ? <div className="mt-2"><SourceLink title="Open reference" url={assertion.source.url}/></div> : null}
                     </div>
-                    {assertion.source.url ? <div className="mt-2"><SourceLink title="Open reference" url={assertion.source.url}/></div> : null}
-                  </div>
+                  </article>
                 ))}
               </div>
-            </ContentSection>
+            </section>
           ) : null}
         </div>
 
         {firearm.media_assets.length ? (
-          <section id="photographs" className="border-t border-[var(--line)] py-12 sm:py-16">
-            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Photographs</h2>
-            <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {firearm.media_assets.map(media=>(
-                <figure key={media.id}>
-                  <div className="flex aspect-[4/3] items-center justify-center bg-[var(--surface)] p-4">
+          <section id="photographs" className="border-t border-[var(--line)] py-14 sm:py-20">
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div><p className="text-[.65rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">Archive imagery</p><h2 className="editorial-serif mt-2 text-3xl sm:text-4xl">Photographs & records</h2></div>
+              <span className="text-xs text-[var(--muted)]">{firearm.media_assets.length} {firearm.media_assets.length === 1 ? "image" : "images"}</span>
+            </div>
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+              {firearm.media_assets.map((media,index)=>(
+                <figure key={media.id} className={index === 0 ? "sm:col-span-2" : ""}>
+                  <div className={index === 0 ? "flex aspect-[16/9] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4" : "flex aspect-[4/3] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4"}>
                     <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
                   </div>
                   <figcaption className="mt-3">
                     <p className="text-sm">{media.title}</p>
-                    <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{media.attribution || media.creator || media.rights_holder || "Creator not recorded"}{media.license_name ? ` · ${media.license_name}` : ""}</p>
+                    <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{media.attribution || media.creator || media.rights_holder || "Creator not recorded"}{media.license_name ? " · " + media.license_name : ""}</p>
                     {media.source_url ? <div className="mt-2"><SourceLink title="Original source" url={media.source_url}/></div> : null}
                   </figcaption>
                 </figure>
@@ -378,7 +347,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
         <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] py-7 text-xs text-[var(--muted)]">
           <Link href="/" className="font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
-          <Link href="/firearms" className="inline-flex items-center gap-2 hover:text-[var(--foreground)]"><FileText size={13}/> Browse archive</Link>
+          <Link href="/firearms" className="inline-flex items-center gap-2 transition hover:text-[var(--foreground)]"><FileText size={13}/> Browse archive</Link>
         </footer>
       </div>
     </main>
