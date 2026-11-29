@@ -74,7 +74,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
               </div>
               <span className="text-[.65rem] uppercase tracking-widest text-[var(--muted)]">{firearm.media_assets.length} approved images</span>
             </div>
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {firearm.media_assets.map((media) => (
                 <figure key={media.id} className="overflow-hidden border border-[var(--line)] bg-[#171918]">
                   <div className="aspect-[4/3] overflow-hidden bg-[#101111]">
