@@ -197,7 +197,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                 <p className="eyebrow mb-3">Chronology</p>
                 <h2 className="editorial-serif text-3xl sm:text-4xl">Historical timeline</h2>
                 <div className="mt-7">
-                  {firearm.historical_events.slice().sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)).map((event, index) => (
+                  {firearm.historical_events.slice().sort((a, b) => (a.year ?? 9999) - (b.year ?? 9999)).map((event) => (
                     <div key={event.id} className="grid grid-cols-[72px_1fr] gap-5 border-l border-[var(--line)] pb-7 pl-5 last:pb-0">
                       <span className="relative text-sm font-medium text-[var(--accent)] before:absolute before:-left-[1.62rem] before:top-1.5 before:h-2 before:w-2 before:rounded-full before:bg-[var(--accent)]">{event.year ?? "—"}</span>
                       <div>
