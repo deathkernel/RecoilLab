@@ -1,0 +1,28 @@
+# Editorial and Research Policy
+
+## Scope
+RecoilLab documents historical and modern firearms as objects of history, design and public record.
+
+## Evidence
+- Cite material claims with a source and, where possible, page or stable section reference.
+- Prefer primary sources, museum collections, government archives, official manufacturer historical records and reputable scholarly publications.
+- Use secondary sources for context and corroboration.
+- Record publication date, author or institution, URL or identifier, access date and relevant pages.
+
+## Uncertainty
+Use explicit labels: confirmed, probable, estimated, disputed and unknown. Explain conflicts between sources instead of silently selecting an account.
+
+## Separation of facts
+- Distinguish a model from its variants.
+- Distinguish design attribution from manufacturing responsibility.
+- Do not apply a specification to every variant unless evidence supports it.
+- Mark estimated production totals as estimates.
+
+## Images
+Record creator, rights holder, source URL, license or permission basis, attribution text and usage restrictions. Public availability does not imply reuse rights.
+
+## Review lifecycle
+Draft → Under review → Published → Archived. Only reviewed records should appear publicly. Keep revision history for factual changes.
+
+## Safety boundaries
+The encyclopedia is descriptive and historical. Do not publish instructions for manufacturing, assembling, converting, modifying, defeating safety mechanisms or operationally using firearms. Keep technical information high-level and sourced.
