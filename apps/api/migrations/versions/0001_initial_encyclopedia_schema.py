@@ -29,7 +29,6 @@ def upgrade() -> None:
         sa.Column("notes", sa.Text()),
         *timestamps(),
     )
-    op.create_index("ix_countries_name", "countries", ["name"])
 
     op.create_table(
         "categories",
@@ -40,7 +39,6 @@ def upgrade() -> None:
         sa.Column("parent_id", sa.Integer(), sa.ForeignKey("categories.id", ondelete="SET NULL")),
         *timestamps(),
     )
-    op.create_index("ix_categories_slug", "categories", ["slug"])
 
     op.create_table(
         "manufacturers",
@@ -55,8 +53,6 @@ def upgrade() -> None:
         sa.Column("website_url", sa.String(500)),
         *timestamps(),
     )
-    op.create_index("ix_manufacturers_name", "manufacturers", ["name"])
-    op.create_index("ix_manufacturers_slug", "manufacturers", ["slug"])
 
     op.create_table(
         "designers",
@@ -70,7 +66,6 @@ def upgrade() -> None:
         *timestamps(),
     )
     op.create_index("ix_designers_name", "designers", ["name"])
-    op.create_index("ix_designers_slug", "designers", ["slug"])
 
     op.create_table(
         "cartridges",
@@ -81,7 +76,6 @@ def upgrade() -> None:
         sa.Column("historical_notes", sa.Text()),
         *timestamps(),
     )
-    op.create_index("ix_cartridges_name", "cartridges", ["name"])
 
     op.create_table(
         "firearms",
@@ -105,7 +99,6 @@ def upgrade() -> None:
         *timestamps(),
     )
     op.create_index("ix_firearms_name", "firearms", ["name"])
-    op.create_index("ix_firearms_slug", "firearms", ["slug"])
     op.create_index("ix_firearms_publication_status", "firearms", ["publication_status"])
 
     op.create_table(
@@ -213,18 +206,11 @@ def downgrade() -> None:
     op.drop_table("firearm_cartridges")
     op.drop_table("firearm_designers")
     op.drop_index("ix_firearms_publication_status", table_name="firearms")
-    op.drop_index("ix_firearms_slug", table_name="firearms")
     op.drop_index("ix_firearms_name", table_name="firearms")
     op.drop_table("firearms")
-    op.drop_index("ix_cartridges_name", table_name="cartridges")
     op.drop_table("cartridges")
-    op.drop_index("ix_designers_slug", table_name="designers")
     op.drop_index("ix_designers_name", table_name="designers")
     op.drop_table("designers")
-    op.drop_index("ix_manufacturers_slug", table_name="manufacturers")
-    op.drop_index("ix_manufacturers_name", table_name="manufacturers")
     op.drop_table("manufacturers")
-    op.drop_index("ix_categories_slug", table_name="categories")
     op.drop_table("categories")
-    op.drop_index("ix_countries_name", table_name="countries")
     op.drop_table("countries")
