@@ -492,6 +492,10 @@ def review_claim(
     assertion = db.get(SourceAssertion, assertion_id)
     if assertion is None:
         raise HTTPException(status_code=404, detail="Source claim not found")
+    firearm = assertion.firearm
+    previous_publication_status = firearm.publication_status
+    if previous_publication_status in {"published", "under_review"}:
+        firearm.publication_status = "draft"
     previous = assertion.verification_status
     changes = payload.model_dump(exclude_unset=True)
     for key, value in changes.items():
@@ -502,6 +506,8 @@ def review_claim(
         firearm=assertion.firearm,
         actor=actor,
         action="claim_reviewed",
+        from_status=previous_publication_status if previous_publication_status != firearm.publication_status else None,
+        to_status=firearm.publication_status if previous_publication_status != firearm.publication_status else None,
         changes={"assertion_id": assertion.id, "from": previous, "to": assertion.verification_status},
     )
     db.commit()
@@ -542,6 +548,10 @@ def review_media(
     asset = db.get(MediaAsset, media_id)
     if asset is None:
         raise HTTPException(status_code=404, detail="Media asset not found")
+    firearm = asset.firearm
+    previous_publication_status = firearm.publication_status
+    if previous_publication_status in {"published", "under_review"}:
+        firearm.publication_status = "draft"
     if payload.review_status == "approved":
         has_creator_or_rights_holder = bool(asset.creator or asset.rights_holder)
         has_rights_record = bool(asset.license_name and asset.source_url and asset.attribution)
@@ -559,6 +569,8 @@ def review_media(
         firearm=asset.firearm,
         actor=actor,
         action="media_reviewed",
+        from_status=previous_publication_status if previous_publication_status != firearm.publication_status else None,
+        to_status=firearm.publication_status if previous_publication_status != firearm.publication_status else None,
         changes={"media_asset_id": asset.id, "from": previous, "to": asset.review_status},
     )
     db.commit()
@@ -579,6 +591,30 @@ def list_revisions(
         .order_by(EditorialRevision.created_at.desc())
     )
     return [RevisionRead.model_validate(item) for item in db.scalars(statement).all()]
+
+
+def invalidate_published_firearms(
+    db: Session,
+    *,
+    firearms: list[Firearm],
+    actor: AdminUser,
+    action: str,
+) -> None:
+    """Return affected public records to draft when shared catalogue data changes."""
+    for firearm in firearms:
+        if firearm.publication_status != "published":
+            continue
+        previous = firearm.publication_status
+        firearm.publication_status = "draft"
+        record_revision(
+            db,
+            firearm=firearm,
+            actor=actor,
+            action=action,
+            from_status=previous,
+            to_status="draft",
+            changes={"reason": "Linked catalogue data changed; editorial review required"},
+        )
 
 
 def validate_country(db: Session, country_id: int | None) -> None:
@@ -618,7 +654,7 @@ def admin_update_manufacturer(
     manufacturer_id: int,
     payload: ManufacturerAdminUpdate,
     db: Session = Depends(get_db),
-    _: AdminUser = Depends(require_contributor),
+    actor: AdminUser = Depends(require_editor),
 ) -> ManufacturerAdminRead:
     manufacturer = db.get(Manufacturer, manufacturer_id)
     if manufacturer is None:
@@ -628,6 +664,8 @@ def admin_update_manufacturer(
         validate_country(db, changes["country_id"])
     for key, value in changes.items():
         setattr(manufacturer, key, value)
+    affected = db.scalars(select(Firearm).where(Firearm.manufacturer_id == manufacturer.id)).all()
+    invalidate_published_firearms(db, firearms=affected, actor=actor, action="manufacturer_catalog_changed")
     commit_or_conflict(db, "A manufacturer with that name or slug already exists")
     db.refresh(manufacturer)
     return ManufacturerAdminRead.model_validate(manufacturer)
@@ -665,7 +703,7 @@ def admin_update_designer(
     designer_id: int,
     payload: DesignerAdminUpdate,
     db: Session = Depends(get_db),
-    _: AdminUser = Depends(require_contributor),
+    actor: AdminUser = Depends(require_editor),
 ) -> DesignerAdminRead:
     designer = db.get(Designer, designer_id)
     if designer is None:
@@ -675,6 +713,8 @@ def admin_update_designer(
         validate_country(db, changes["country_id"])
     for key, value in changes.items():
         setattr(designer, key, value)
+    affected = db.scalars(select(Firearm).where(Firearm.designers.any(id=designer.id))).all()
+    invalidate_published_firearms(db, firearms=affected, actor=actor, action="designer_catalog_changed")
     commit_or_conflict(db, "A designer with that slug already exists")
     db.refresh(designer)
     return DesignerAdminRead.model_validate(designer)
@@ -720,7 +760,7 @@ def admin_update_cartridge(
     cartridge_id: int,
     payload: CartridgeAdminUpdate,
     db: Session = Depends(get_db),
-    _: AdminUser = Depends(require_contributor),
+    actor: AdminUser = Depends(require_editor),
 ) -> CartridgeAdminRead:
     statement = select(Cartridge).where(Cartridge.id == cartridge_id).options(selectinload(Cartridge.sources))
     cartridge = db.scalars(statement).unique().one_or_none()
@@ -734,6 +774,8 @@ def admin_update_cartridge(
         setattr(cartridge, key, value)
     if sources is not None:
         cartridge.sources = sources
+    affected = db.scalars(select(Firearm).where(Firearm.cartridges.any(id=cartridge.id))).all()
+    invalidate_published_firearms(db, firearms=affected, actor=actor, action="cartridge_catalog_changed")
     commit_or_conflict(db, "A cartridge with that name already exists")
     db.refresh(cartridge)
     return CartridgeAdminRead.model_validate(cartridge)
@@ -763,10 +805,18 @@ def admin_create_variant(
     actor: AdminUser = Depends(require_contributor),
 ) -> VariantAdminRead:
     firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status in {"published", "archived"} and actor.role not in {"editor", "admin"}:
+        raise HTTPException(status_code=403, detail="Only editors can revise a published or archived entry")
     sources = resolve_source_records(db, payload.source_ids)
     variant = FirearmVariant(firearm=firearm, **payload.model_dump(exclude={"source_ids"}))
     variant.sources = sources
     db.add(variant)
+    if firearm.publication_status in {"published", "under_review"}:
+        previous_status = firearm.publication_status
+        firearm.publication_status = "draft"
+        record_revision(db, firearm=firearm, actor=actor, action="variant_added_requires_review",
+            from_status=previous_status, to_status="draft",
+            changes={"variant_name": variant.name})
     flush_or_conflict(db, "A variant with that slug already exists for this firearm")
     record_revision(
         db,
@@ -790,6 +840,8 @@ def admin_update_variant(
     actor: AdminUser = Depends(require_contributor),
 ) -> VariantAdminRead:
     firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status in {"published", "archived"} and actor.role not in {"editor", "admin"}:
+        raise HTTPException(status_code=403, detail="Only editors can revise a published or archived entry")
     statement = (
         select(FirearmVariant)
         .where(FirearmVariant.id == variant_id, FirearmVariant.firearm_id == firearm_id)
@@ -814,7 +866,13 @@ def admin_update_variant(
         before_sources = [source.id for source in variant.sources]
         variant.sources = sources
         audit["source_ids"] = {"from": before_sources, "to": [source.id for source in sources]}
-    record_revision(db, firearm=firearm, actor=actor, action="variant_updated", changes={"variant_id": variant.id, **audit})
+    previous_status = firearm.publication_status
+    if previous_status in {"published", "under_review"}:
+        firearm.publication_status = "draft"
+    record_revision(db, firearm=firearm, actor=actor, action="variant_updated",
+        from_status=previous_status if previous_status != firearm.publication_status else None,
+        to_status=firearm.publication_status if previous_status != firearm.publication_status else None,
+        changes={"variant_id": variant.id, **audit})
     commit_or_conflict(db, "A variant with that slug already exists for this firearm")
     db.refresh(variant)
     return VariantAdminRead.model_validate(variant)

@@ -34,7 +34,17 @@ export default function AdminPage(){
   if(!selected)return;
   const eligible=(selected.media_assets||[]).filter(m=>m.review_status==="pending"&&Boolean(m.creator||m.rights_holder)&&Boolean(m.license_name&&m.source_url&&m.attribution));
   if(!eligible.length){setNotice("No pending images with complete rights metadata are ready for approval.");return;}
-  await act(async()=>{await Promise.all(eligible.map(m=>API.reviewMedia(token,m.id,{review_status:"approved"})));},eligible.length+" rights-complete image records approved.");
+  setBusy(true);setError("");setNotice("");
+  try{
+   const results=await Promise.allSettled(eligible.map(m=>API.reviewMedia(token,m.id,{review_status:"approved"})));
+   const succeeded=results.filter(r=>r.status==="fulfilled").length;
+   const failed=results.length-succeeded;
+   await refresh(token);
+   if(selected)setSelected(await API.firearm(token,selected.id));
+   setNotice(failed===0?eligible.length+" rights-complete image records approved.":succeeded+" approved; "+failed+" failed. Refresh and inspect the remaining media records.");
+   if(failed>0)setError("Some media approvals failed. Successful approvals were retained; review the refreshed statuses.");
+  }catch(e){setError(e instanceof Error?e.message:"Bulk approval refresh failed")}
+  finally{setBusy(false)}
  }
  if(!token||!user)return <main className="flex min-h-screen items-center justify-center px-5"><div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[#171918] p-8"><Link href="/" className="text-sm font-bold tracking-[.2em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link><p className="eyebrow mt-12">Restricted workspace</p><h1 className="editorial-serif mt-3 text-4xl">Administrator sign in</h1><p className="mt-3 text-sm leading-6 text-[var(--muted)]">Manage research records, sources and editorial review.</p>{error&&<p className="mt-5 rounded-lg border border-red-500/30 p-3 text-sm text-red-200">{error}</p>}<form onSubmit={signIn} className="mt-7 space-y-4"><label className="block text-xs text-[var(--muted)]">Email<input type="email" required autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} className={field+" mt-2"}/></label><label className="block text-xs text-[var(--muted)]">Password<input type="password" required autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} className={field+" mt-2"}/></label><button disabled={busy} className={primary+" w-full"}><Fingerprint size={15}/>{busy?"Signing in…":"Sign in"}</button></form><p className="mt-5 text-[11px] text-[var(--muted)]">Session token is held in this browser tab session only.</p><Link href="/" className="mt-5 inline-block text-xs text-[var(--accent)]">← Public archive</Link></div></main>;
  return <main className="min-h-screen"><header className="sticky top-0 z-20 border-b border-[var(--line)] bg-[#101111]/95 backdrop-blur"><div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 py-4"><Link href="/" className="text-sm font-bold tracking-[.2em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link><div className="flex items-center gap-4"><span className="hidden text-right sm:block"><span className="block text-xs">{user.full_name}</span><span className="text-[10px] uppercase tracking-widest text-[var(--accent)]">{user.role}</span></span><Link href="/admin/catalog" className={btn}>Catalog management</Link><Link href="/admin/cartridges" className={btn}>Cartridge catalogue</Link><button onClick={logout} className={btn}><LogOut size={14}/> Sign out</button></div></div></header>
