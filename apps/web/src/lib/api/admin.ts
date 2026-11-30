@@ -6,7 +6,7 @@ export type LoginResult={access_token:string;token_type:string;expires_in:number
 async function call<T>(path:string,token:string,init:RequestInit={}):Promise<T>{const r=await fetch(BASE+"/admin"+path,{...init,headers:{...(init.body?{"Content-Type":"application/json"}:{}),Authorization:"Bearer "+token,...init.headers},cache:"no-store"});const data=await r.json().catch(()=>({detail:"Request failed"}));if(!r.ok)throw new Error(data.detail||"Request failed ("+r.status+")");return data as T}
 export async function login(email:string,password:string):Promise<LoginResult>{const r=await fetch(BASE+"/admin/auth/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email,password}),cache:"no-store"});const d=await r.json().catch(()=>({detail:"Login failed"}));if(!r.ok)throw new Error(d.detail||"Login failed");return d as LoginResult}
 export const me=(t:string)=>call<AdminUser>("/auth/me",t);
-export const firearms=(t:string)=>call<AdminFirearm[]>("/firearms?limit=250",t);
+export const firearms=(t:string)=>call<AdminFirearm[]>("/firearms?limit=2500",t);
 export const firearm=(t:string,id:number)=>call<AdminFirearm>("/firearms/"+id,t);
 export const createFirearm=(t:string,d:Record<string,unknown>)=>call<AdminFirearm>("/firearms",t,{method:"POST",body:JSON.stringify(d)});
 export const updateFirearm=(t:string,id:number,d:Record<string,unknown>)=>call<AdminFirearm>("/firearms/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
