@@ -57,3 +57,26 @@ def test_sparql_builder_keeps_query_braces_and_sets_page_window():
     assert "LIMIT 200" in query
     assert "OFFSET 400" in query
     assert "wd:Q12796" in query
+
+
+def test_parse_bindings_merges_the_flat_query_fields():
+    bindings = [
+        {
+            "item": {"value": "http://www.wikidata.org/entity/Q2"},
+            "itemLabel": {"value": "Example pistol"},
+            "description": {"value": "A documented pistol"},
+            "typeLabel": {"value": "pistol"},
+            "manufacturerLabel": {"value": "Example Arms"},
+            "countryLabel": {"value": "Exampleland"},
+        },
+        {
+            "item": {"value": "http://www.wikidata.org/entity/Q2"},
+            "itemLabel": {"value": "Example pistol"},
+            "typeLabel": {"value": "semi-automatic pistol"},
+        },
+    ]
+    records = parse_bindings(bindings)
+    assert len(records) == 1
+    assert records[0].type_labels == ("pistol", "semi-automatic pistol")
+    assert records[0].manufacturer == "Example Arms"
+    assert records[0].country == "Exampleland"
