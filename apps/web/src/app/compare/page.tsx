@@ -120,17 +120,27 @@ function RecordCell({ item, type }: { item?: TechnicalItem | DimensionItem; type
 
 function ComparisonRows({
   rows,
+  leftName,
+  rightName,
 }: {
   rows: Array<{ key: string; label: string; left?: TechnicalItem | DimensionItem; right?: TechnicalItem | DimensionItem; type: "technical" | "dimension" }>;
+  leftName: string;
+  rightName: string;
 }) {
   if (!rows.length) return <p className="py-6 text-sm text-[var(--muted)]">No model-specific entries are recorded for this section yet.</p>;
   return (
     <div className="border-t border-[var(--line)]">
       {rows.map((row) => (
-        <div key={row.key} className="grid gap-3 border-b border-[var(--line)] py-5 sm:grid-cols-[180px_1fr_1fr] sm:gap-6">
-          <h3 className="text-sm text-[var(--muted)]">{row.label}</h3>
-          <RecordCell item={row.left} type={row.type}/>
-          <RecordCell item={row.right} type={row.type}/>
+        <div key={row.key} className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-[var(--line)] py-5 sm:grid-cols-[180px_1fr_1fr] sm:gap-6">
+          <h3 className="col-span-2 text-sm text-[var(--muted)] sm:col-span-1">{row.label}</h3>
+          <div className="min-w-0">
+            <p className="mb-2 text-[.6rem] font-semibold uppercase tracking-[.13em] text-[var(--accent-2)] sm:hidden">{leftName}</p>
+            <RecordCell item={row.left} type={row.type}/>
+          </div>
+          <div className="min-w-0">
+            <p className="mb-2 text-[.6rem] font-semibold uppercase tracking-[.13em] text-[var(--accent-2)] sm:hidden">{rightName}</p>
+            <RecordCell item={row.right} type={row.type}/>
+          </div>
         </div>
       ))}
     </div>
@@ -301,14 +311,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
             {technicalRows.length ? (
               <section className="border-t border-[var(--line)] py-12">
                 <CompareSectionHeading eyebrow="02 / Model-specific data" title="Technical specifications"/>
-                <ComparisonRows rows={technicalRows}/>
+                <ComparisonRows rows={technicalRows} leftName={left.name} rightName={right.name}/>
               </section>
             ) : null}
 
             {dimensionRows.length || left.dimension_diagram_url || right.dimension_diagram_url ? (
               <section className="border-t border-[var(--line)] py-12">
                 <CompareSectionHeading eyebrow="03 / Physical reference" title="Dimensions"/>
-                {dimensionRows.length ? <ComparisonRows rows={dimensionRows}/> : <p className="text-sm text-[var(--muted)]">No dimension measurements are recorded yet.</p>}
+                {dimensionRows.length ? <ComparisonRows rows={dimensionRows} leftName={left.name} rightName={right.name}/> : <p className="text-sm text-[var(--muted)]">No dimension measurements are recorded yet.</p>}
                 {left.dimension_diagram_url || right.dimension_diagram_url ? (
                   <div className="mt-8 grid gap-6 md:grid-cols-2">
                     {[left, right].map((item) => {
