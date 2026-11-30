@@ -223,8 +223,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   ]);
   const sameModel = Boolean(leftSlug && rightSlug && leftSlug === rightSlug && validLeft);
   const ready = Boolean(left && right && !sameModel);
-  const technicalRows = ready ? buildTechnicalRows(left, right) : [];
-  const dimensionRows = ready ? buildDimensionRows(left, right) : [];
+  const technicalRows = left && right && !sameModel ? buildTechnicalRows(left, right) : [];
+  const dimensionRows = left && right && !sameModel ? buildDimensionRows(left, right) : [];
 
   return (
     <main className="min-h-screen">
