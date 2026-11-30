@@ -33,7 +33,7 @@ export default async function FirearmsPage({
       <header className="hud-topbar">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5 sm:px-8">
           <Link href="/" className="text-sm font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
-          <Link href="/" className="text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"><ArrowLeft size={13} className="mr-1 inline"/> Home</Link>
+          <div className="flex items-center gap-5"><Link href="/compare" className="text-sm text-[var(--accent)] transition hover:text-[var(--foreground)]">Compare models</Link><Link href="/" className="text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"><ArrowLeft size={13} className="mr-1 inline"/> Home</Link></div>
         </div>
       </header>
 
