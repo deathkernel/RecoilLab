@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFirearm } from "@/lib/api/firearms";
 
@@ -121,7 +121,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             <p className="text-[.66rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">{firearm.category?.name ?? "Firearm"} <span className="mx-2 text-[var(--line)]">/</span> Archive record</p>
             <h1 className="editorial-serif mt-6 max-w-2xl text-5xl leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-7xl">{firearm.name}</h1>
             {firearm.summary ? <p className="mt-7 max-w-xl text-base leading-8 text-[var(--muted)]">{firearm.summary}</p> : null}
-            <div className="mt-9 flex items-center gap-3 text-xs text-[var(--muted)]"><span className="h-px w-8 bg-[var(--accent)]"/><span>RECOILLAB FIREARM DOSSIER</span></div>
+            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs"><span className="inline-flex items-center gap-3 text-[var(--muted)]"><span className="h-px w-8 bg-[var(--accent)]"/>RECOILLAB FIREARM DOSSIER</span><Link href={"/compare?left=" + encodeURIComponent(firearm.slug)} className="inline-flex items-center gap-2 text-[var(--accent)] transition hover:text-white">Compare this model <ArrowRightLeft size={13}/></Link></div>
           </div>
 
           <figure className="min-w-0">
