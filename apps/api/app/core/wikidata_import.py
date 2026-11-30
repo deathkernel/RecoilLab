@@ -38,7 +38,7 @@ USER_AGENT = (
     "RecoilLab-Wikidata-Importer/1.0 "
     "(https://github.com/deathkernel/RecoilLab; educational research archive)"
 )
-DEFAULT_LIMIT = 1200
+DEFAULT_LIMIT = 2500
 MAX_LIMIT = 2500
 DEFAULT_PAGE_SIZE = 200
 
