@@ -25,6 +25,9 @@ def test_production_accepts_unique_secret():
     assert settings.app_env == "production"
 
 
-def test_development_keeps_local_default_secret():
-    settings = Settings(app_env="development")
+def test_development_keeps_local_default_secret(monkeypatch):
+    # Ignore machine-level environment and the repository .env so this test
+    # verifies the class default rather than a developer's configured secret.
+    monkeypatch.delenv("SECRET_KEY", raising=False)
+    settings = Settings(app_env="development", _env_file=None)
     assert settings.secret_key == "development-only-change-this-secret-key"
