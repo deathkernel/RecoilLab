@@ -73,6 +73,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
   const dimensions = (firearm.dimensions ?? []) as DimensionItem[];
   const dimensionDiagramUrl = safeHttpUrl(firearm.dimension_diagram_url);
   const heroMedia = firearm.media_assets[0] ?? null;
+  const archiveMedia = firearm.media_assets.slice(heroMedia ? 1 : 0);
 
   const technicalGroups = new Map<string, TechnicalItem[]>();
   for (const item of technicalItems) {
@@ -102,7 +103,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
     { id: "timeline", label: "Timeline", visible: firearm.historical_events.length > 0 },
     { id: "cartridges", label: "Cartridges", visible: firearm.cartridges.length > 0 },
     { id: "references", label: "Sources", visible: firearm.assertions.length > 0 },
-    { id: "photographs", label: "Photographs", visible: firearm.media_assets.length > 0 },
+    { id: "photographs", label: "Photographs", visible: archiveMedia.length > 0 },
   ].filter((item) => item.visible);
 
   return (
@@ -322,14 +323,14 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           ) : null}
         </div>
 
-        {firearm.media_assets.length ? (
+        {archiveMedia.length ? (
           <section id="photographs" className="border-t border-[var(--line)] py-14 sm:py-20">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
               <div><p className="text-[.65rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">Archive imagery</p><h2 className="editorial-serif mt-2 text-3xl sm:text-4xl">Photographs & records</h2></div>
-              <span className="text-xs text-[var(--muted)]">{firearm.media_assets.length} {firearm.media_assets.length === 1 ? "image" : "images"}</span>
+              <span className="text-xs text-[var(--muted)]">{archiveMedia.length} {archiveMedia.length === 1 ? "image" : "images"}</span>
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {firearm.media_assets.map((media,index)=>(
+              {archiveMedia.map((media,index)=>(
                 <figure key={media.id} className={index === 0 ? "sm:col-span-2" : ""}>
                   <div className={index === 0 ? "flex aspect-[16/9] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4" : "flex aspect-[4/3] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4"}>
                     <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
