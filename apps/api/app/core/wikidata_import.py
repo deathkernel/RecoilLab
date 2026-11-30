@@ -156,6 +156,17 @@ def parse_bindings(bindings: list[dict[str, Any]]) -> list[WikidataFirearm]:
             country=_first_value(_binding_value(binding, "countryLabels")),
             inception=_binding_value(binding, "inception"),
         )
+        previous = records.get(qid)
+        if previous is not None:
+            record = WikidataFirearm(
+                qid=qid,
+                name=previous.name or record.name,
+                description=previous.description or record.description,
+                type_labels=tuple(dict.fromkeys((*previous.type_labels, *record.type_labels))),
+                manufacturer=previous.manufacturer or record.manufacturer,
+                country=previous.country or record.country,
+                inception=previous.inception or record.inception,
+            )
         records[qid] = record
     return list(records.values())
 
@@ -195,7 +206,7 @@ def choose_category_slug(record: WikidataFirearm) -> str:
 
 def _request_page(offset: int, limit: int, attempts: int = 4) -> list[dict[str, Any]]:
     query = SPARQL_TEMPLATE.format(limit=limit, offset=offset)
-    url = WIKIDATA_ENDPOINT + "?" + urlencode({"query": query, "format": "json", "timeout": "45s"})
+    url = WIKIDATA_ENDPOINT + "?" + urlencode({"query": query, "timeout": "45s"})
     request = Request(
         url,
         headers={
@@ -398,7 +409,6 @@ def import_records(session: Session, records: list[WikidataFirearm], *, dry_run:
         firearm = session.scalar(
             select(Firearm).where(func.lower(Firearm.name) == record.name.casefold())
         )
-        is_new = firearm is None
         if firearm is None:
             firearm = Firearm(
                 name=record.name,
