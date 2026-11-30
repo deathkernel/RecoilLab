@@ -81,8 +81,8 @@ WHERE {
 }
 GROUP BY ?item
 ORDER BY ?item
-LIMIT {limit}
-OFFSET {offset}
+LIMIT __LIMIT__
+OFFSET __OFFSET__
 """
 
 CATEGORY_DEFINITIONS: dict[str, tuple[str, str, str | None]] = {
@@ -204,8 +204,13 @@ def choose_category_slug(record: WikidataFirearm) -> str:
     return "other-firearms"
 
 
+def build_sparql_query(limit: int, offset: int) -> str:
+    """Insert paging values without interpreting SPARQL's own braces."""
+    return SPARQL_TEMPLATE.replace("__LIMIT__", str(limit)).replace("__OFFSET__", str(offset))
+
+
 def _request_page(offset: int, limit: int, attempts: int = 4) -> list[dict[str, Any]]:
-    query = SPARQL_TEMPLATE.format(limit=limit, offset=offset)
+    query = build_sparql_query(limit=limit, offset=offset)
     url = WIKIDATA_ENDPOINT + "?" + urlencode({"query": query, "timeout": "45s"})
     request = Request(
         url,
