@@ -163,3 +163,23 @@ export async function getFirearm(slug: string): Promise<FirearmDetail | null> {
     return null;
   }
 }
+
+
+export interface TimelineEvent {
+  id: number;
+  title: string;
+  event_date?: string | null;
+  year?: number | null;
+  description?: string | null;
+  firearms: Array<{ id: number; name: string; slug: string }>;
+}
+
+export async function getTimelineEvents(): Promise<TimelineEvent[] | null> {
+  try {
+    const response = await fetch(`${API_BASE}/timeline/?limit=100`, { cache: "no-store" });
+    if (!response.ok) return null;
+    return (await response.json()) as TimelineEvent[];
+  } catch {
+    return null;
+  }
+}
