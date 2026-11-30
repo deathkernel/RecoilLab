@@ -182,6 +182,55 @@ def parse_bindings(bindings: list[dict[str, Any]]) -> list[WikidataFirearm]:
     return list(records.values())
 
 
+
+# Exclude items that Wikidata may classify under firearms but that are not
+# actual functional firearms. Keep this deliberately explicit: terms such as
+# "model" alone are not excluded because they are part of real model names.
+EXCLUDED_ITEM_PATTERNS = (
+    re.compile(r"\\btoy\\b", re.IGNORECASE),
+    re.compile(r"\\bairsoft\\b", re.IGNORECASE),
+    re.compile(r"\\bpaintball\\b", re.IGNORECASE),
+    re.compile(r"\\breplica\\b", re.IGNORECASE),
+    re.compile(r"\\bnon[- ]?functional\\b", re.IGNORECASE),
+    re.compile(r"\\binert\\b", re.IGNORECASE),
+    re.compile(r"\\bdummy\\b", re.IGNORECASE),
+    re.compile(r"\\bcutaway\\b", re.IGNORECASE),
+    re.compile(r"\\btraining model\\b", re.IGNORECASE),
+    re.compile(r"\\b(?:film|movie|theatrical) prop\\b", re.IGNORECASE),
+    re.compile(r"\\bprop gun\\b", re.IGNORECASE),
+    re.compile(r"\\bwater gun\\b", re.IGNORECASE),
+    re.compile(r"\\bcap gun\\b", re.IGNORECASE),
+    re.compile(r"\\bbb gun\\b", re.IGNORECASE),
+)
+
+
+def exclusion_reason(record: WikidataFirearm) -> str | None:
+    """Return the matching exclusion term for toys, replicas, and non-firearms."""
+    searchable_text = " ".join(
+        (record.name, record.description or "", *record.type_labels)
+    )
+    for pattern in EXCLUDED_ITEM_PATTERNS:
+        match = pattern.search(searchable_text)
+        if match:
+            return match.group(0)
+    return None
+
+
+def filter_firearm_records(
+    records: list[WikidataFirearm],
+) -> tuple[list[WikidataFirearm], list[tuple[WikidataFirearm, str]]]:
+    """Split fetched Wikidata items into eligible firearms and excluded items."""
+    included: list[WikidataFirearm] = []
+    excluded: list[tuple[WikidataFirearm, str]] = []
+    for record in records:
+        reason = exclusion_reason(record)
+        if reason:
+            excluded.append((record, reason))
+        else:
+            included.append(record)
+    return included, excluded
+
+
 def choose_category_slug(record: WikidataFirearm) -> str:
     """Classify conservatively from the imported label/description/type labels."""
     text = " ".join((record.name, record.description or "", *record.type_labels)).casefold()
@@ -405,8 +454,11 @@ def _unique_firearm_slug(session: Session, name: str, qid: str) -> str:
 
 
 def import_records(session: Session, records: list[WikidataFirearm], *, dry_run: bool = False) -> dict[str, int]:
+    eligible_records, excluded_records = filter_firearm_records(records)
     stats = {
         "fetched": len(records),
+        "excluded": len(excluded_records),
+        "eligible": len(eligible_records),
         "created": 0,
         "enriched_existing": 0,
         "already_imported": 0,
@@ -419,7 +471,7 @@ def import_records(session: Session, records: list[WikidataFirearm], *, dry_run:
     manufacturer_cache: dict[str, Manufacturer] = {}
     source_cache: dict[str, Source] = {}
 
-    for record in records:
+    for record in eligible_records:
         category = _get_or_create_category(session, choose_category_slug(record), category_cache)
         country = _get_or_create_country(session, record.country, country_cache)
         manufacturer = _get_or_create_manufacturer(session, record.manufacturer, record.qid, manufacturer_cache)
@@ -523,11 +575,20 @@ def main() -> int:
 
     try:
         records = fetch_wikidata_records(limit=args.limit, page_size=args.page_size)
-        print(f"Unique Wikidata firearm items retrieved: {len(records)}")
-        for item in records[:20]:
+        eligible_records, excluded_records = filter_firearm_records(records)
+        print(f"Unique Wikidata items retrieved: {len(records)}")
+        print(f"Eligible actual/historical firearms: {len(eligible_records)}")
+        print(f"Excluded toys, replicas, airsoft and non-functional items: {len(excluded_records)}")
+        for item in eligible_records[:20]:
             print(f"  {item.qid}  {item.name}  [{choose_category_slug(item)}]")
-        if len(records) > 20:
-            print(f"  ... and {len(records) - 20} more")
+        if len(eligible_records) > 20:
+            print(f"  ... and {len(eligible_records) - 20} more")
+        if excluded_records:
+            print("Excluded examples:")
+            for item, reason in excluded_records[:10]:
+                print(f"  {item.qid}  {item.name}  [excluded: {reason}]")
+            if len(excluded_records) > 10:
+                print(f"  ... and {len(excluded_records) - 10} more")
 
         if args.dry_run:
             print("Dry run complete; no database changes made.")
@@ -540,6 +601,8 @@ def main() -> int:
             f"created: {stats['created']}, "
             f"enriched existing: {stats['enriched_existing']}, "
             f"already imported: {stats['already_imported']}, "
+            f"eligible: {stats['eligible']}, "
+            f"excluded: {stats['excluded']}, "
             f"fetched: {stats['fetched']}."
         )
         print("All newly created firearm records remain DRAFT; every imported claim remains UNVERIFIED.")
