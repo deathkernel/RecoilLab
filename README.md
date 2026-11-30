@@ -67,7 +67,7 @@ OpenAPI docs: http://127.0.0.1:8000/docs
 
 For PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` after entering `apps/api`.
 
-### 4. Run the frontend
+### 4. Bulk-import firearm discovery records (optional)\n\nAfter the API dependencies are installed and PostgreSQL is running, open a terminal in `apps/api`. Preview the Wikidata import first, then run it:\n\n```cmd\npython ..\\..\\scripts\\import_wikidata_firearms.py --limit 1200 --dry-run\npython ..\\..\\scripts\\import_wikidata_firearms.py --limit 1200\n```\n\nThe importer queries Wikidata's public SPARQL service and adds up to 1,200 deduplicated discovery records. It is safe to rerun: records are matched by their Wikidata source and exact model name. New records stay **draft**, imported claims stay **unverified**, and no photos or technical specifications are copied. Drafts do not appear in the public archive until an editor verifies claims and publishes each record.\n\n### 5. Run the frontend
 
 Open a second terminal at the repository root:
 
@@ -78,7 +78,7 @@ pnpm --filter @recoillab/web dev
 
 Frontend: http://localhost:3000
 
-### 5. Run backend tests
+### 6. Run backend tests
 
 From `apps/api` with the virtual environment activated:
 
