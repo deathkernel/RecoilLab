@@ -493,7 +493,8 @@ def review_claim(
     if assertion is None:
         raise HTTPException(status_code=404, detail="Source claim not found")
     firearm = assertion.firearm
-    if firearm.publication_status == "published":
+    previous_publication_status = firearm.publication_status
+    if previous_publication_status in {"published", "under_review"}:
         firearm.publication_status = "draft"
     previous = assertion.verification_status
     changes = payload.model_dump(exclude_unset=True)
@@ -505,6 +506,8 @@ def review_claim(
         firearm=assertion.firearm,
         actor=actor,
         action="claim_reviewed",
+        from_status=previous_publication_status if previous_publication_status != firearm.publication_status else None,
+        to_status=firearm.publication_status if previous_publication_status != firearm.publication_status else None,
         changes={"assertion_id": assertion.id, "from": previous, "to": assertion.verification_status},
     )
     db.commit()
@@ -546,7 +549,8 @@ def review_media(
     if asset is None:
         raise HTTPException(status_code=404, detail="Media asset not found")
     firearm = asset.firearm
-    if firearm.publication_status == "published":
+    previous_publication_status = firearm.publication_status
+    if previous_publication_status in {"published", "under_review"}:
         firearm.publication_status = "draft"
     if payload.review_status == "approved":
         has_creator_or_rights_holder = bool(asset.creator or asset.rights_holder)
@@ -565,6 +569,8 @@ def review_media(
         firearm=asset.firearm,
         actor=actor,
         action="media_reviewed",
+        from_status=previous_publication_status if previous_publication_status != firearm.publication_status else None,
+        to_status=firearm.publication_status if previous_publication_status != firearm.publication_status else None,
         changes={"media_asset_id": asset.id, "from": previous, "to": asset.review_status},
     )
     db.commit()
@@ -805,7 +811,7 @@ def admin_create_variant(
     variant = FirearmVariant(firearm=firearm, **payload.model_dump(exclude={"source_ids"}))
     variant.sources = sources
     db.add(variant)
-    if firearm.publication_status == "published":
+    if firearm.publication_status in {"published", "under_review"}:
         previous_status = firearm.publication_status
         firearm.publication_status = "draft"
         record_revision(db, firearm=firearm, actor=actor, action="variant_added_requires_review",
@@ -861,7 +867,7 @@ def admin_update_variant(
         variant.sources = sources
         audit["source_ids"] = {"from": before_sources, "to": [source.id for source in sources]}
     previous_status = firearm.publication_status
-    if previous_status == "published":
+    if previous_status in {"published", "under_review"}:
         firearm.publication_status = "draft"
     record_revision(db, firearm=firearm, actor=actor, action="variant_updated",
         from_status=previous_status if previous_status != firearm.publication_status else None,
