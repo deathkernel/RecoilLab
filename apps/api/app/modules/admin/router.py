@@ -187,7 +187,7 @@ def who_am_i(user: AdminUser = Depends(get_current_admin)) -> AdminUserRead:
 def admin_list_firearms(
     publication_status: str | None = Query(default=None, max_length=24),
     q: str | None = Query(default=None, min_length=1, max_length=120),
-    limit: int = Query(default=100, ge=1, le=250),
+    limit: int = Query(default=100, ge=1, le=2500),
     db: Session = Depends(get_db),
     _: AdminUser = Depends(require_contributor),
 ) -> list[FirearmAdminListItem]:
