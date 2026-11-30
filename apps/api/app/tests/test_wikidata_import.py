@@ -50,6 +50,7 @@ def test_category_classifier_prefers_specific_subtypes():
     assert choose_category_slug(early) == "early-firearms"
     assert choose_category_slug(rifle) == "rifles"
 
+
 def test_sparql_builder_keeps_query_braces_and_sets_page_window():
     query = build_sparql_query(limit=200, offset=400)
     assert "{\n" in query
