@@ -244,7 +244,7 @@ def _request_page(offset: int, limit: int, attempts: int = 4) -> list[dict[str, 
                 except Exception:
                     detail = ""
                 if detail:
-                    detail = re.sub(r"\\s+", " ", detail)[:1200]
+                    detail = " ".join(detail.split())[:1200]
                 suffix = f": {detail}" if detail else ""
                 raise RuntimeError(
                     f"Wikidata API request failed with HTTP {exc.code}{suffix}"
