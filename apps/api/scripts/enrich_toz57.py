@@ -394,10 +394,12 @@ def enrich() -> dict[str, int | str]:
                 "TOZ-57 draft was not found. This script will not create a second firearm record."
             )
 
-        # Never change publication state.
-        if firearm.publication_status != "draft":
+        # Enrichment may be rerun while the record is in editorial review.
+        # Never edit a published/archived record, and never change its status.
+        if firearm.publication_status not in {"draft", "under_review"}:
             raise RuntimeError(
-                f"TOZ-57 is {firearm.publication_status!r}, not draft; refusing to edit it."
+                f"TOZ-57 is {firearm.publication_status!r}; only draft or under-review "
+                "records can be enriched by this script."
             )
 
         country, country_created = find_or_create_country(session)
