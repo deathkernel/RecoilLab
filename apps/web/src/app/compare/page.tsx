@@ -299,10 +299,10 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   { label: "Operating mechanism", left: left.operating_mechanism, right: right.operating_mechanism },
                   { label: "Action type", left: left.action_type, right: right.action_type },
                 ].map((row) => (
-                  <div key={row.label} className="grid gap-2 border-b border-[var(--line)] py-4 sm:grid-cols-[180px_1fr_1fr] sm:gap-6">
-                    <span className="text-sm text-[var(--muted)]">{row.label}</span>
-                    <span className="text-sm">{valueText(row.left)}</span>
-                    <span className="text-sm">{valueText(row.right)}</span>
+                  <div key={row.label} className="grid grid-cols-2 gap-x-4 gap-y-2 border-b border-[var(--line)] py-4 sm:grid-cols-[180px_1fr_1fr] sm:gap-6">
+                    <span className="col-span-2 text-sm text-[var(--muted)] sm:col-span-1">{row.label}</span>
+                    <span className="min-w-0 text-sm"><span className="mb-1 block text-[.6rem] font-semibold uppercase tracking-[.13em] text-[var(--accent-2)] sm:hidden">{left.name}</span>{valueText(row.left)}</span>
+                    <span className="min-w-0 text-sm"><span className="mb-1 block text-[.6rem] font-semibold uppercase tracking-[.13em] text-[var(--accent-2)] sm:hidden">{right.name}</span>{valueText(row.right)}</span>
                   </div>
                 ))}
               </div>
