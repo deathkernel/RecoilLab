@@ -57,6 +57,8 @@ jobs:
         run: alembic upgrade head
       - name: Verify model and migration parity
         run: alembic check
+      - name: Compile API modules and admin scripts
+        run: python -m compileall -q app scripts
       - name: Run API tests
         run: pytest -q
 
