@@ -1,7 +1,7 @@
 from datetime import date
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import exists, select
 from sqlalchemy.orm import Session, joinedload, selectinload
 
@@ -23,7 +23,7 @@ class TimelineEventRead(BaseModel):
     event_date: date | None = None
     year: int | None = None
     description: str | None = None
-    firearms: list[TimelineFirearmRead] = []
+    firearms: list[TimelineFirearmRead] = Field(default_factory=list)
 
 
 @router.get("/", response_model=list[TimelineEventRead], summary="List historical events linked to published records")
