@@ -137,6 +137,21 @@ def _first_value(value: str | None) -> str | None:
     return values[0] if values else None
 
 
+def _merge_records(
+    existing: WikidataFirearm, incoming: WikidataFirearm
+) -> WikidataFirearm:
+    """Merge duplicate QIDs without discarding metadata split across result pages."""
+    return WikidataFirearm(
+        qid=existing.qid,
+        name=existing.name or incoming.name,
+        description=existing.description or incoming.description,
+        type_labels=tuple(dict.fromkeys((*existing.type_labels, *incoming.type_labels))),
+        manufacturer=existing.manufacturer or incoming.manufacturer,
+        country=existing.country or incoming.country,
+        inception=existing.inception or incoming.inception,
+    )
+
+
 def parse_bindings(bindings: list[dict[str, Any]]) -> list[WikidataFirearm]:
     """Convert raw SPARQL bindings to unique, validated QID records."""
     records: dict[str, WikidataFirearm] = {}
@@ -163,17 +178,7 @@ def parse_bindings(bindings: list[dict[str, Any]]) -> list[WikidataFirearm]:
             inception=_binding_value(binding, "inception"),
         )
         previous = records.get(qid)
-        if previous is not None:
-            record = WikidataFirearm(
-                qid=qid,
-                name=previous.name or record.name,
-                description=previous.description or record.description,
-                type_labels=tuple(dict.fromkeys((*previous.type_labels, *record.type_labels))),
-                manufacturer=previous.manufacturer or record.manufacturer,
-                country=previous.country or record.country,
-                inception=previous.inception or record.inception,
-            )
-        records[qid] = record
+        records[qid] = _merge_records(previous, record) if previous else record
     return list(records.values())
 
 
@@ -273,7 +278,8 @@ def fetch_wikidata_records(limit: int = DEFAULT_LIMIT, page_size: int = DEFAULT_
         bindings = _request_page(offset, current_size)
         page_records = parse_bindings(bindings)
         for item in page_records:
-            records[item.qid] = item
+            previous = records.get(item.qid)
+            records[item.qid] = _merge_records(previous, item) if previous else item
         if len(bindings) < current_size:
             break
         offset += current_size
