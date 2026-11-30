@@ -47,7 +47,7 @@ DEFAULT_PAGE_SIZE = 200
 SPARQL_TEMPLATE = r"""
 SELECT DISTINCT
   ?item
-  ?label
+  ?itemLabel
   ?description
   ?typeLabel
   ?manufacturerLabel
@@ -55,8 +55,8 @@ SELECT DISTINCT
   ?inception
 WHERE {
   ?item wdt:P31/wdt:P279* wd:Q12796 ;
-        rdfs:label ?label .
-  FILTER(LANG(?label) = "en")
+        rdfs:label ?itemLabel .
+  FILTER(LANG(?itemLabel) = "en")
 
   OPTIONAL {
     ?item schema:description ?description .
