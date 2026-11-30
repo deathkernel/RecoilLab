@@ -133,6 +133,24 @@ export async function getFirearms(
   }
 }
 
+export async function getAllFirearms(): Promise<FirearmSummary[] | null> {
+  const pageSize = 100;
+  const records: FirearmSummary[] = [];
+
+  try {
+    for (let offset = 0; ; offset += pageSize) {
+      const params = new URLSearchParams({ offset: String(offset), limit: String(pageSize) });
+      const response = await fetch(`${API_BASE}/firearms/?${params.toString()}`, { cache: "no-store" });
+      if (!response.ok) return null;
+      const page = (await response.json()) as FirearmSummary[];
+      records.push(...page);
+      if (page.length < pageSize) return records;
+    }
+  } catch {
+    return null;
+  }
+}
+
 export async function getFirearm(slug: string): Promise<FirearmDetail | null> {
   try {
     const response = await fetch(
