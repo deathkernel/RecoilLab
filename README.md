@@ -72,11 +72,11 @@ For PowerShell, activate the environment with `.\.venv\Scripts\Activate.ps1` aft
 After the API dependencies are installed and PostgreSQL is running, open a terminal in `apps/api`. Preview the Wikidata import first, then run it:
 
 ```cmd
-python ..\..\scripts\import_wikidata_firearms.py --limit 1200 --dry-run
-python ..\..\scripts\import_wikidata_firearms.py --limit 1200
+python ..\..\scripts\import_wikidata_firearms.py --limit 2500 --dry-run
+python ..\..\scripts\import_wikidata_firearms.py --limit 2500
 ```
 
-The importer queries Wikidata's public SPARQL service and adds up to 1,200 deduplicated discovery records. It is safe to rerun: records are matched by their Wikidata source and exact model name. New records stay **draft**, imported claims stay **unverified**, and no photos or technical specifications are copied. Drafts do not appear in the public archive until an editor verifies claims and publishes each record.
+The importer queries Wikidata's public SPARQL service and adds up to 2,500 deduplicated discovery records. It is safe to rerun: records are matched by their Wikidata source and exact model name. New records stay **draft**, imported claims stay **unverified**, and no photos or technical specifications are copied. Drafts do not appear in the public archive until an editor verifies claims and publishes each record.
 
 ### 5. Run the frontend
 
