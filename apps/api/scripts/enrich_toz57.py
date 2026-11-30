@@ -45,7 +45,10 @@ ARTEFACT_URL = (
     "https://ar.culture.ru/ru/subject/"
     "eskiz-hudozhestvennogo-oformleniya-ruzhya-toz-57"
 )
-MAKSIMOV_IMAGE_URL = "https://maksimov.su/gallery/glad/toz57/1.jpg"
+MAKSIMOV_IMAGE_URL = "https://maksimov.su/gallery/glad/toz57/1.jpg"  # copyrighted; never republish without permission
+TOZ34E_IMAGE_URL = "https://upload.wikimedia.org/wikipedia/commons/6/64/Toz-34e.jpg"
+TOZ34E_COMMONS_URL = "https://commons.wikimedia.org/wiki/File:Toz-34e.jpg"
+CC_BY_SA_URL = "https://creativecommons.org/licenses/by-sa/4.0/"
 
 SUMMARY = (
     "TOZ-57 is a Soviet family of over-and-under sporting shotguns manufactured "
@@ -481,39 +484,51 @@ def enrich() -> dict[str, int | str]:
             ):
                 counts["claims_created"] += 1
 
-        # Register the actual TOZ-57 photograph as an external reference only.
-        # The source site says all rights are reserved; keep it pending until
-        # separate image permission is obtained. No file is copied or uploaded.
+        # Attach the available CC BY-SA 4.0 image as a RELATED-MODEL reference.
+        # Commons identifies this image as the TOZ-34E, not the TOZ-57. The
+        # public profile UI must keep related-model references out of the hero.
+        # The image stays hosted at Wikimedia Commons; no copyrighted MAKSIMOV
+        # photograph is copied or republished.
         existing_media = session.scalar(
-            select(MediaAsset.id).where(
+            select(MediaAsset)
+            .where(
                 MediaAsset.firearm_id == firearm.id,
-                MediaAsset.asset_url == MAKSIMOV_IMAGE_URL,
+                MediaAsset.asset_url.in_([MAKSIMOV_IMAGE_URL, TOZ34E_IMAGE_URL]),
             )
+            .order_by(MediaAsset.id.asc())
         )
+        media_values = {
+            "title": "Related model reference: TOZ-34E (predecessor; not TOZ-57)",
+            "asset_url": TOZ34E_IMAGE_URL,
+            "alt_text": (
+                "TOZ-34E Soviet shotgun, shown as a related predecessor reference. "
+                "This is not a photograph of the TOZ-57."
+            ),
+            "creator": "Aka sektor; current crop by Трифонов Андрей",
+            "rights_holder": "Aka sektor (Wikimedia Commons contributor)",
+            "license_name": "CC BY-SA 4.0",
+            "source_url": TOZ34E_COMMONS_URL,
+            "attribution": (
+                "Aka sektor, TOZ-34E image (current crop by Трифонов Андрей), "
+                "via Wikimedia Commons; CC BY-SA 4.0; unmodified in RecoilLab. "
+                f"Licence: {CC_BY_SA_URL}"
+            ),
+            "usage_notes": (
+                "Related-model reference only: the Commons file depicts the TOZ-34E, "
+                "not the TOZ-57. Do not use as the TOZ-57 primary photograph. "
+                "Image remains hosted by Wikimedia Commons and is displayed unmodified. "
+                "Credit: Aka sektor; current crop by Трифонов Андрей. "
+                f"Licence: CC BY-SA 4.0 ({CC_BY_SA_URL})."
+            ),
+            "review_status": "approved",
+        }
         if existing_media is None:
-            session.add(
-                MediaAsset(
-                    firearm=firearm,
-                    title="TOZ-57 — receiver and stock detail (external reference)",
-                    asset_url=MAKSIMOV_IMAGE_URL,
-                    alt_text="TOZ-57 sporting shotgun, receiver and stock detail.",
-                    creator="Yuri Maksimov (photo credit on the article; confirm image-specific credit)",
-                    rights_holder="Yuri Maksimov / MAKSIMOV.SU (exact rights holder to confirm)",
-                    license_name="All rights reserved — separate permission required",
-                    source_url=MAKSIMOV_URL,
-                    attribution="Photograph credited to Yuri Maksimov on MAKSIMOV.SU.",
-                    usage_notes=(
-                        "External image reference only; this script does not download or "
-                        "copy the photograph. MAKSIMOV.SU states that all rights are "
-                        "reserved and that copying information requires a hyperlink; "
-                        "that statement does not establish a licence for the photograph. "
-                        "Keep pending and do not publish or mirror unless separate written "
-                        "permission for image reuse is obtained."
-                    ),
-                    review_status="pending",
-                )
-            )
+            session.add(MediaAsset(firearm=firearm, **media_values))
             counts["media_registered"] += 1
+        else:
+            for key, value in media_values.items():
+                setattr(existing_media, key, value)
+            counts["media_replaced"] = 1
 
         counts["country_created"] = int(country_created)
         counts["manufacturer_created"] = int(manufacturer_created)
@@ -534,8 +549,9 @@ def main() -> int:
     for key, value in results.items():
         print(f"{key}: {value}")
     print("Publication status was not changed.")
-    print("New claims remain UNVERIFIED; image reference remains PENDING.")
-    print("No image file was downloaded or copied.")
+    print("New claims remain UNVERIFIED; related-model image is licensed CC BY-SA 4.0.")
+    print("The TOZ-34E image is labelled as a predecessor reference, not as a TOZ-57 photograph.")
+    print("The image remains hosted on Wikimedia Commons; no local image file was copied.")
     return 0
 
 
