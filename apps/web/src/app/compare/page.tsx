@@ -89,7 +89,7 @@ function ModelColumn({ firearm }: { firearm: FirearmDetail }) {
       <p className="mt-4 text-[.62rem] font-semibold uppercase tracking-[.17em] text-[var(--accent-2)]">{firearm.category?.name ?? "Firearm"}</p>
       <h3 className="editorial-serif mt-2 text-2xl leading-tight sm:text-3xl">{firearm.name}</h3>
       {firearm.summary ? <p className="mt-3 text-sm leading-7 text-[var(--muted)]">{firearm.summary}</p> : null}
-      <Link href={\`/firearms/\${firearm.slug}\`} className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--accent)] hover:text-white">Open full dossier <ArrowUpRight size={13}/></Link>
+      <Link href={`/firearms/${firearm.slug}`} className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--accent)] hover:text-white">Open full dossier <ArrowUpRight size={13}/></Link>
     </div>
   );
 }
