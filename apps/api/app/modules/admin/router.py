@@ -492,6 +492,9 @@ def review_claim(
     assertion = db.get(SourceAssertion, assertion_id)
     if assertion is None:
         raise HTTPException(status_code=404, detail="Source claim not found")
+    firearm = assertion.firearm
+    if firearm.publication_status == "published":
+        firearm.publication_status = "draft"
     previous = assertion.verification_status
     changes = payload.model_dump(exclude_unset=True)
     for key, value in changes.items():
@@ -542,6 +545,9 @@ def review_media(
     asset = db.get(MediaAsset, media_id)
     if asset is None:
         raise HTTPException(status_code=404, detail="Media asset not found")
+    firearm = asset.firearm
+    if firearm.publication_status == "published":
+        firearm.publication_status = "draft"
     if payload.review_status == "approved":
         has_creator_or_rights_holder = bool(asset.creator or asset.rights_holder)
         has_rights_record = bool(asset.license_name and asset.source_url and asset.attribution)
@@ -793,6 +799,8 @@ def admin_create_variant(
     actor: AdminUser = Depends(require_contributor),
 ) -> VariantAdminRead:
     firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status in {"published", "archived"} and actor.role not in {"editor", "admin"}:
+        raise HTTPException(status_code=403, detail="Only editors can revise a published or archived entry")
     sources = resolve_source_records(db, payload.source_ids)
     variant = FirearmVariant(firearm=firearm, **payload.model_dump(exclude={"source_ids"}))
     variant.sources = sources
@@ -826,6 +834,8 @@ def admin_update_variant(
     actor: AdminUser = Depends(require_contributor),
 ) -> VariantAdminRead:
     firearm = get_firearm_or_404(db, firearm_id)
+    if firearm.publication_status in {"published", "archived"} and actor.role not in {"editor", "admin"}:
+        raise HTTPException(status_code=403, detail="Only editors can revise a published or archived entry")
     statement = (
         select(FirearmVariant)
         .where(FirearmVariant.id == variant_id, FirearmVariant.firearm_id == firearm_id)
