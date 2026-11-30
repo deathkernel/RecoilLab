@@ -191,6 +191,7 @@ EXCLUDED_ITEM_PATTERNS = (
     re.compile(r"\bairsoft\b", re.IGNORECASE),
     re.compile(r"\bpaintball\b", re.IGNORECASE),
     re.compile(r"\b(?:non[- ]?functional|inert|display|decorative)\s+(?:firearm\s+)?replica\b", re.IGNORECASE),
+    re.compile(r"\b(?:decorative|ornamental)\s+(?:firearm\s+)?(?:model|replica|gun)\b", re.IGNORECASE),
     re.compile(r"\bnon[- ]?functional\b", re.IGNORECASE),
     re.compile(r"\binert\b", re.IGNORECASE),
     re.compile(r"\bdummy\b", re.IGNORECASE),
