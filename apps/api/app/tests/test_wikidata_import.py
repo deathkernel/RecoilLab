@@ -53,6 +53,34 @@ def test_category_classifier_prefers_specific_subtypes():
     assert choose_category_slug(rifle) == "rifles"
 
 
+
+def test_filter_excludes_toys_replicas_airsoft_and_nonfunctional_items():
+    records = [
+        WikidataFirearm("Q20", "Toy pistol", None, ("pistol",), None, None, None),
+        WikidataFirearm("Q21", "Airsoft rifle", None, ("rifle",), None, None, None),
+        WikidataFirearm("Q22", "Replica revolver", None, ("revolver",), None, None, None),
+        WikidataFirearm("Q23", "Naval gun display cutaway", "A non-functional cutaway", ("naval gun",), None, None, None),
+        WikidataFirearm("Q24", "Springfield Model 1812", "Historical flintlock musket", ("musket",), None, None, None),
+        WikidataFirearm("Q25", "Naval gun model 1885", "A functional naval gun", ("naval gun",), None, None, None),
+    ]
+
+    included, excluded = wikidata_import.filter_firearm_records(records)
+
+    assert {record.qid for record in included} == {"Q24", "Q25"}
+    assert {record.qid for record, _reason in excluded} == {"Q20", "Q21", "Q22", "Q23"}
+
+
+def test_filter_does_not_exclude_real_firearms_with_model_in_name():
+    record = WikidataFirearm(
+        "Q26", "Smith & Wesson Model 10", "A revolver", ("revolver",), None, None, None
+    )
+
+    included, excluded = wikidata_import.filter_firearm_records([record])
+
+    assert included == [record]
+    assert excluded == []
+
+
 def test_sparql_builder_keeps_query_braces_and_sets_page_window():
     query = build_sparql_query(limit=200, offset=400)
     assert "{\n" in query
