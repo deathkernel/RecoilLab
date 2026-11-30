@@ -190,7 +190,7 @@ EXCLUDED_ITEM_PATTERNS = (
     re.compile(r"\\btoy\\b", re.IGNORECASE),
     re.compile(r"\\bairsoft\\b", re.IGNORECASE),
     re.compile(r"\\bpaintball\\b", re.IGNORECASE),
-    re.compile(r"\\breplica\\b", re.IGNORECASE),
+    re.compile(r"\\b(?:non[- ]?functional|inert|display|decorative)\\s+(?:firearm\\s+)?replica\\b", re.IGNORECASE),
     re.compile(r"\\bnon[- ]?functional\\b", re.IGNORECASE),
     re.compile(r"\\binert\\b", re.IGNORECASE),
     re.compile(r"\\bdummy\\b", re.IGNORECASE),
