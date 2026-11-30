@@ -39,7 +39,20 @@ python ../../scripts/seed_database.py
 
 The seed script inserts the initial category tree and is safe to run repeatedly. It deliberately does not invent firearm records; public entries require research and citations.
 
-## Bulk Wikidata discovery import\n\nRun from `apps/api` after migrations and database setup:\n\n```bash\npython ../../scripts/import_wikidata_firearms.py --limit 1200 --dry-run\npython ../../scripts/import_wikidata_firearms.py --limit 1200\n```\n\nThe importer queries the public Wikidata SPARQL endpoint for items in the firearm class hierarchy. It stores the Wikidata item page as a source and adds the model name, available short description, manufacturer and country labels where present. Inception dates are stored as unverified source claims rather than being silently mapped to an introduction year. All new records remain `draft`; all imported assertions remain `unverified`. It does not import images, dimensions, operating details or technical specifications. Re-running is idempotent for records already linked to their Wikidata item source.\n\nWikidata structured data is CC0, but it is a community-maintained discovery source—not a substitute for the primary and specialist references required by RecoilLab's editorial policy.\n\n## Normalized entities
+## Bulk Wikidata discovery import
+
+Run from `apps/api` after migrations and database setup:
+
+```bash
+python ../../scripts/import_wikidata_firearms.py --limit 1200 --dry-run
+python ../../scripts/import_wikidata_firearms.py --limit 1200
+```
+
+The importer queries the public Wikidata SPARQL endpoint for items in the firearm class hierarchy. It stores the Wikidata item page as a source and adds the model name, available short description, manufacturer and country labels where present. Inception dates are stored as unverified source claims rather than being silently mapped to an introduction year. All new records remain `draft`; all imported assertions remain `unverified`. It does not import images, dimensions, operating details or technical specifications. Re-running is idempotent for records already linked to their Wikidata item source.
+
+Wikidata structured data is CC0, but it is a community-maintained discovery source—not a substitute for the primary and specialist references required by RecoilLab's editorial policy.
+
+## Normalized entities
 
 | Entity | Purpose |
 | --- | --- |
