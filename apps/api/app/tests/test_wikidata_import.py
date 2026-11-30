@@ -1,0 +1,50 @@
+from app.core.wikidata_import import (
+    WikidataFirearm,
+    choose_category_slug,
+    extract_qid,
+    parse_bindings,
+    slugify,
+)
+
+
+def test_extract_qid_accepts_wikidata_entity_uri():
+    assert extract_qid("http://www.wikidata.org/entity/Q12345") == "Q12345"
+    assert extract_qid("https://example.com/Q12345") is None
+
+
+def test_slugify_normalizes_spaces_and_punctuation():
+    assert slugify("FN FAL (L1A1)") == "fn-fal-l1a1"
+
+
+def test_parse_bindings_deduplicates_by_qid():
+    bindings = [
+        {
+            "item": {"value": "http://www.wikidata.org/entity/Q1"},
+            "itemLabel": {"value": "Example rifle"},
+            "description": {"value": "A rifle model"},
+            "typeLabels": {"value": "rifle|military rifle"},
+            "manufacturerLabels": {"value": "Example Arms"},
+            "countryLabels": {"value": "Exampleland"},
+            "inception": {"value": "+1980-01-01T00:00:00Z"},
+        },
+        {
+            "item": {"value": "http://www.wikidata.org/entity/Q1"},
+            "itemLabel": {"value": "Example rifle"},
+        },
+    ]
+    records = parse_bindings(bindings)
+    assert len(records) == 1
+    assert records[0].qid == "Q1"
+    assert records[0].manufacturer == "Example Arms"
+    assert records[0].country == "Exampleland"
+
+
+def test_category_classifier_prefers_specific_subtypes():
+    pistol = WikidataFirearm("Q1", "Example pistol", None, ("semi-automatic pistol",), None, None, None)
+    smg = WikidataFirearm("Q2", "Example machine pistol", None, ("machine pistol",), None, None, None)
+    early = WikidataFirearm("Q3", "Example musket", None, ("musket",), None, None, None)
+    rifle = WikidataFirearm("Q4", "Example rifle", None, ("rifle",), None, None, None)
+    assert choose_category_slug(pistol) == "pistols"
+    assert choose_category_slug(smg) == "submachine-guns"
+    assert choose_category_slug(early) == "early-firearms"
+    assert choose_category_slug(rifle) == "rifles"
