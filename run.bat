@@ -7,6 +7,7 @@ set "ROOT=%~dp0"
 set "FEATURE_BRANCH=chore/initial-recoillab-scaffold"
 set "PYTHON_CMD="
 set "PNPM_VERSION="
+set "JS_DEPENDENCY_MODE="
 set "ADMIN_SETUP=not requested"
 set "GIT_PREFIX="
 set "LOCAL_SHA="
@@ -173,12 +174,15 @@ if not "%PNPM_VERSION%"=="9.15.0" (
   echo ERROR: Could not activate pnpm 9.15.0.
   goto :fail
 )
-if exist "pnpm-lock.yaml" (
-  echo Lockfile found. Installing the exact locked JavaScript dependency versions...
+git ls-files --error-unmatch pnpm-lock.yaml >nul 2>&1
+if not errorlevel 1 (
+  echo Tracked lockfile found. Installing exact locked JavaScript dependency versions...
+  set "JS_DEPENDENCY_MODE=tracked lockfile"
   call pnpm install --frozen-lockfile
 ) else (
-  echo WARNING: This repository does not contain pnpm-lock.yaml.
-  echo Resolving JavaScript dependencies from package.json and creating a local lockfile...
+  echo WARNING: This repository has no committed pnpm-lock.yaml.
+  echo Resolving JavaScript dependencies from package.json. pnpm may create a local lockfile.
+  set "JS_DEPENDENCY_MODE=package manifests; no committed lockfile"
   call pnpm install
 )
 if errorlevel 1 (
@@ -372,6 +376,7 @@ echo =========================================================
 echo Repository: %FEATURE_BRANCH%
 echo Synced commit: %LOCAL_SHA%
 echo JavaScript package manager: pnpm %PNPM_VERSION%
+echo Dependency mode: %JS_DEPENDENCY_MODE%
 echo Python environment:
 cd /d "%ROOT%apps\api"
 .venv\Scripts\python.exe --version
@@ -386,7 +391,7 @@ echo Admin:    http://localhost:3000/admin
 echo Catalog:  http://localhost:3000/admin/catalog
 echo.
 echo Both API and frontend returned HTTP 200.
-echo GitHub source sync and locked frontend dependencies were verified.
+echo GitHub source sync and frontend dependency installation were verified.
 echo Database migrations, schema check, seed and API tests passed.
 echo =========================================================
 echo.
