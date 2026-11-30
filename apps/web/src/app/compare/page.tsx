@@ -268,8 +268,18 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
               {available.map((item: FirearmSummary) => <option key={item.id} value={item.slug}>{item.name}</option>)}
             </select>
           </label>
-          <button type="submit" className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[#10140f] transition hover:brightness-110">Compare <Scale size={16}/></button>
+          <button type="submit" disabled={available.length < 2} className="inline-flex items-center justify-center gap-2 bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-[#10140f] transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40">Compare <Scale size={16}/></button>
         </form>
+
+        {firearms !== null && available.length < 2 ? (
+          <div className="mt-8 border-l-2 border-[var(--accent-2)] py-2 pl-4">
+            <p className="text-sm font-medium">Two published records are needed.</p>
+            <p className="mt-2 text-sm leading-7 text-[var(--muted)]">The comparison tool uses only published archive entries. Add and publish another model to compare it here.</p>
+            <Link href="/firearms" className="mt-3 inline-flex items-center gap-2 text-xs text-[var(--accent)] hover:text-white">Browse archive <ArrowUpRight size={13}/></Link>
+          </div>
+        ) : !leftSlug && !rightSlug ? (
+          <p className="mt-8 text-sm text-[var(--muted)]">Choose two different models to see their documented details side by side.</p>
+        ) : null}
 
         {firearms === null ? (
           <p className="py-10 text-sm text-[var(--muted)]">The archive is unavailable. Start the API and refresh this page.</p>
