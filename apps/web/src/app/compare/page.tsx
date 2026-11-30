@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ArrowRightLeft, ArrowUpRight, Scale } from "lucide-react";
 
-import { getFirearm, getFirearms } from "@/lib/api/firearms";
+import { getAllFirearms, getFirearm } from "@/lib/api/firearms";
 import type { FirearmDetail, FirearmSummary } from "@/lib/api/firearms";
 
 type SearchParams = { left?: string; right?: string };
@@ -225,7 +225,7 @@ function VariantColumn({ firearm }: { firearm: FirearmDetail }) {
 
 export default async function ComparePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const { left: leftSlug = "", right: rightSlug = "" } = await searchParams;
-  const firearms = await getFirearms();
+  const firearms = await getAllFirearms();
   const available = firearms ?? [];
   const validLeft = available.some((item) => item.slug === leftSlug);
   const validRight = available.some((item) => item.slug === rightSlug);
