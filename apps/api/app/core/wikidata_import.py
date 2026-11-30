@@ -187,20 +187,20 @@ def parse_bindings(bindings: list[dict[str, Any]]) -> list[WikidataFirearm]:
 # actual functional firearms. Keep this deliberately explicit: terms such as
 # "model" alone are not excluded because they are part of real model names.
 EXCLUDED_ITEM_PATTERNS = (
-    re.compile(r"\btoy\\b", re.IGNORECASE),
-    re.compile(r"\bairsoft\\b", re.IGNORECASE),
-    re.compile(r"\bpaintball\\b", re.IGNORECASE),
-    re.compile(r"\b(?:non[- ]?functional|inert|display|decorative)\\s+(?:firearm\\s+)?replica\\b", re.IGNORECASE),
-    re.compile(r"\bnon[- ]?functional\\b", re.IGNORECASE),
-    re.compile(r"\binert\\b", re.IGNORECASE),
-    re.compile(r"\bdummy\\b", re.IGNORECASE),
-    re.compile(r"\bcutaway\\b", re.IGNORECASE),
-    re.compile(r"\btraining model\\b", re.IGNORECASE),
-    re.compile(r"\b(?:film|movie|theatrical) prop\\b", re.IGNORECASE),
-    re.compile(r"\bprop gun\\b", re.IGNORECASE),
-    re.compile(r"\bwater gun\\b", re.IGNORECASE),
-    re.compile(r"\bcap gun\\b", re.IGNORECASE),
-    re.compile(r"\bbb gun\\b", re.IGNORECASE),
+    re.compile(r"\btoy\b", re.IGNORECASE),
+    re.compile(r"\bairsoft\b", re.IGNORECASE),
+    re.compile(r"\bpaintball\b", re.IGNORECASE),
+    re.compile(r"\b(?:non[- ]?functional|inert|display|decorative)\s+(?:firearm\s+)?replica\b", re.IGNORECASE),
+    re.compile(r"\bnon[- ]?functional\b", re.IGNORECASE),
+    re.compile(r"\binert\b", re.IGNORECASE),
+    re.compile(r"\bdummy\b", re.IGNORECASE),
+    re.compile(r"\bcutaway\b", re.IGNORECASE),
+    re.compile(r"\btraining model\b", re.IGNORECASE),
+    re.compile(r"\b(?:film|movie|theatrical) prop\b", re.IGNORECASE),
+    re.compile(r"\bprop gun\b", re.IGNORECASE),
+    re.compile(r"\bwater gun\b", re.IGNORECASE),
+    re.compile(r"\bcap gun\b", re.IGNORECASE),
+    re.compile(r"\bbb gun\b", re.IGNORECASE),
 )
 
 
