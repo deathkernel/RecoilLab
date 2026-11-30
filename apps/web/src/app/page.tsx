@@ -16,6 +16,7 @@ export default function HomePage() {
           <Link href="/" className="text-lg font-semibold tracking-[.18em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
           <nav className="hidden items-center gap-8 text-xs tracking-[.12em] text-[var(--muted)] md:flex">
             <Link className="transition hover:text-white" href="/firearms">THE ARCHIVE</Link>
+            <Link className="transition hover:text-white" href="/compare">COMPARE</Link>
             <Link className="transition hover:text-white" href="/timeline">TIMELINE</Link>
             <Link className="transition hover:text-white" href="/manufacturers">MAKERS</Link>
             <Link className="transition hover:text-white" href="/about">ABOUT</Link>
