@@ -22,7 +22,7 @@ The success measure is educational quality: accuracy, depth, clarity, source qua
 - Use secondary sources for context and corroboration.
 - Record publication date, author or institution, URL or identifier, access date and relevant pages.
 
-## Uncertainty
+## Bulk discovery imports\n- Wikidata structured data may be used as CC0 discovery metadata. Keep the source item URL and treat each imported fact as unverified until reviewed.\n- Do not publish a model solely because it appears in Wikidata. Corroborate identity, manufacturer, country and dates with primary or specialist sources.\n- Do not bulk-copy images from a model record. Review each image's original file page, creator, license and attribution requirements before adding it to RecoilLab.\n\n## Uncertainty
 Use explicit labels: confirmed, probable, estimated, disputed and unknown. Explain conflicts between sources instead of silently selecting an account.
 
 ## Separation of facts
