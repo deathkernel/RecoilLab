@@ -76,7 +76,9 @@ function CompareSectionHeading({ eyebrow, title, description }: { eyebrow: strin
 }
 
 function ModelColumn({ firearm }: { firearm: FirearmDetail }) {
-  const media = firearm.media_assets[0];
+  const media = firearm.media_assets.find(
+    (item) => !item.title.toLowerCase().startsWith("related model reference:")
+  );
   return (
     <div className="min-w-0">
       <div className="flex min-h-48 items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4">
