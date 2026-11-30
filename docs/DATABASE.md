@@ -44,8 +44,8 @@ The seed script inserts the initial category tree and is safe to run repeatedly.
 Run from `apps/api` after migrations and database setup:
 
 ```bash
-python ../../scripts/import_wikidata_firearms.py --limit 1200 --dry-run
-python ../../scripts/import_wikidata_firearms.py --limit 1200
+python ../../scripts/import_wikidata_firearms.py --limit 2500 --dry-run
+python ../../scripts/import_wikidata_firearms.py --limit 2500
 ```
 
 The importer queries the public Wikidata SPARQL endpoint for items in the firearm class hierarchy. It stores the Wikidata item page as a source and adds the model name, available short description, manufacturer and country labels where present. Inception dates are stored as unverified source claims rather than being silently mapped to an introduction year. All new records remain `draft`; all imported assertions remain `unverified`. It does not import images, dimensions, operating details or technical specifications. Re-running is idempotent for records already linked to their Wikidata item source.
