@@ -63,12 +63,13 @@ def test_filter_excludes_toys_replicas_airsoft_and_nonfunctional_items():
         WikidataFirearm("Q24", "Springfield Model 1812", "Historical flintlock musket", ("musket",), None, None, None),
         WikidataFirearm("Q25", "Naval gun model 1885", "A functional naval gun", ("naval gun",), None, None, None),
         WikidataFirearm("Q27", "Functional replica revolver", "A functional reproduction firearm", ("revolver",), None, None, None),
+        WikidataFirearm("Q28", "Decorative firearm model", "An ornamental display model", ("pistol",), None, None, None),
     ]
 
     included, excluded = wikidata_import.filter_firearm_records(records)
 
     assert {record.qid for record in included} == {"Q24", "Q25", "Q27"}
-    assert {record.qid for record, _reason in excluded} == {"Q20", "Q21", "Q22", "Q23"}
+    assert {record.qid for record, _reason in excluded} == {"Q20", "Q21", "Q22", "Q23", "Q28"}
 
 
 def test_filter_does_not_exclude_real_firearms_with_model_in_name():
