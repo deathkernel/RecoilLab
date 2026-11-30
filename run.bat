@@ -155,10 +155,6 @@ echo Frontend API target: %NEXT_PUBLIC_API_BASE_URL%
 
 echo.
 echo [2/8] Checking and synchronizing JavaScript dependencies...
-if not exist "pnpm-lock.yaml" (
-  echo ERROR: pnpm-lock.yaml is missing. Refusing an unlocked dependency install.
-  goto :fail
-)
 where pnpm >nul 2>&1
 if errorlevel 1 (
   echo pnpm not found. Installing repository-pinned pnpm 9.15.0...
@@ -177,7 +173,14 @@ if not "%PNPM_VERSION%"=="9.15.0" (
   echo ERROR: Could not activate pnpm 9.15.0.
   goto :fail
 )
-call pnpm install --frozen-lockfile
+if exist "pnpm-lock.yaml" (
+  echo Lockfile found. Installing the exact locked JavaScript dependency versions...
+  call pnpm install --frozen-lockfile
+) else (
+  echo WARNING: This repository does not contain pnpm-lock.yaml.
+  echo Resolving JavaScript dependencies from package.json and creating a local lockfile...
+  call pnpm install
+)
 if errorlevel 1 (
   echo ERROR: JavaScript dependency synchronization failed.
   goto :fail
