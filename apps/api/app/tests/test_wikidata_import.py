@@ -1,8 +1,10 @@
+import app.core.wikidata_import as wikidata_import
 from app.core.wikidata_import import (
     WikidataFirearm,
     build_sparql_query,
     choose_category_slug,
     extract_qid,
+    fetch_wikidata_records,
     parse_bindings,
     slugify,
 )
@@ -80,3 +82,44 @@ def test_parse_bindings_merges_the_flat_query_fields():
     assert records[0].type_labels == ("pistol", "semi-automatic pistol")
     assert records[0].manufacturer == "Example Arms"
     assert records[0].country == "Exampleland"
+
+
+def test_fetch_merges_duplicate_qid_metadata_across_pages(monkeypatch):
+    pages = {
+        0: [
+            {
+                "item": {"value": "http://www.wikidata.org/entity/Q10"},
+                "itemLabel": {"value": "Example rifle"},
+                "typeLabel": {"value": "rifle"},
+            },
+            {
+                "item": {"value": "http://www.wikidata.org/entity/Q11"},
+                "itemLabel": {"value": "Example pistol"},
+            },
+        ],
+        2: [
+            {
+                "item": {"value": "http://www.wikidata.org/entity/Q10"},
+                "itemLabel": {"value": "Example rifle"},
+                "manufacturerLabel": {"value": "Example Arms"},
+                "countryLabel": {"value": "Exampleland"},
+            },
+            {
+                "item": {"value": "http://www.wikidata.org/entity/Q12"},
+                "itemLabel": {"value": "Example shotgun"},
+            },
+        ],
+    }
+
+    monkeypatch.setattr(
+        wikidata_import, "_request_page", lambda offset, limit: pages[offset]
+    )
+    monkeypatch.setattr(wikidata_import.time, "sleep", lambda _seconds: None)
+
+    records = fetch_wikidata_records(limit=4, page_size=2)
+    by_qid = {record.qid: record for record in records}
+
+    assert set(by_qid) == {"Q10", "Q11", "Q12"}
+    assert by_qid["Q10"].type_labels == ("rifle",)
+    assert by_qid["Q10"].manufacturer == "Example Arms"
+    assert by_qid["Q10"].country == "Exampleland"
