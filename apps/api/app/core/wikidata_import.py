@@ -45,14 +45,14 @@ DEFAULT_PAGE_SIZE = 200
 # Q12796 is Wikidata's firearm class. The P31/P279* path follows direct
 # instances and instances of subclasses, matching Wikidata's own tutorial.
 SPARQL_TEMPLATE = r"""
-SELECT
+SELECT DISTINCT
   ?item
-  (SAMPLE(?label) AS ?itemLabel)
-  (SAMPLE(?description) AS ?description)
-  (GROUP_CONCAT(DISTINCT ?typeLabel; SEPARATOR="|") AS ?typeLabels)
-  (GROUP_CONCAT(DISTINCT ?manufacturerLabel; SEPARATOR="|") AS ?manufacturerLabels)
-  (GROUP_CONCAT(DISTINCT ?countryLabel; SEPARATOR="|") AS ?countryLabels)
-  (SAMPLE(?inception) AS ?inception)
+  ?label
+  ?description
+  ?typeLabel
+  ?manufacturerLabel
+  ?countryLabel
+  ?inception
 WHERE {
   ?item wdt:P31/wdt:P279* wd:Q12796 ;
         rdfs:label ?label .
@@ -79,11 +79,9 @@ WHERE {
   }
   OPTIONAL { ?item wdt:P571 ?inception . }
 }
-GROUP BY ?item
 ORDER BY ?item
 LIMIT __LIMIT__
-OFFSET __OFFSET__
-"""
+OFFSET __OFFSET__"""
 
 CATEGORY_DEFINITIONS: dict[str, tuple[str, str, str | None]] = {
     "handguns": ("Handguns", "Handheld firearm records.", None),
@@ -151,9 +149,17 @@ def parse_bindings(bindings: list[dict[str, Any]]) -> list[WikidataFirearm]:
             qid=qid,
             name=name[:200],
             description=(_binding_value(binding, "description") or "")[:4000] or None,
-            type_labels=_split_values(_binding_value(binding, "typeLabels")),
-            manufacturer=_first_value(_binding_value(binding, "manufacturerLabels")),
-            country=_first_value(_binding_value(binding, "countryLabels")),
+            type_labels=_split_values(
+                _binding_value(binding, "typeLabels") or _binding_value(binding, "typeLabel")
+            ),
+            manufacturer=(
+                _first_value(_binding_value(binding, "manufacturerLabels"))
+                or _binding_value(binding, "manufacturerLabel")
+            ),
+            country=(
+                _first_value(_binding_value(binding, "countryLabels"))
+                or _binding_value(binding, "countryLabel")
+            ),
             inception=_binding_value(binding, "inception"),
         )
         previous = records.get(qid)
@@ -231,7 +237,18 @@ def _request_page(offset: int, limit: int, attempts: int = 4) -> list[dict[str, 
         except HTTPError as exc:
             retry_after = exc.headers.get("Retry-After")
             if exc.code not in {429, 500, 502, 503, 504} or attempt == attempts - 1:
-                raise RuntimeError(f"Wikidata API request failed with HTTP {exc.code}") from exc
+                # Preserve the endpoint's short error response so malformed-query
+                # and service errors can be diagnosed from the user's console.
+                try:
+                    detail = exc.read(2000).decode("utf-8", errors="replace").strip()
+                except Exception:
+                    detail = ""
+                if detail:
+                    detail = re.sub(r"\\s+", " ", detail)[:1200]
+                suffix = f": {detail}" if detail else ""
+                raise RuntimeError(
+                    f"Wikidata API request failed with HTTP {exc.code}{suffix}"
+                ) from exc
             delay = int(retry_after) if retry_after and retry_after.isdigit() else min(5 * (2 ** attempt), 30)
             print(f"Wikidata throttled the request; retrying in {delay}s.", file=sys.stderr)
             time.sleep(delay)
