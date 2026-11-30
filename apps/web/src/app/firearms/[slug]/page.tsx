@@ -72,8 +72,13 @@ export default async function FirearmProfilePage({ params }: PageParams) {
   const technicalFeatures = (firearm.technical_features ?? []) as FeatureItem[];
   const dimensions = (firearm.dimensions ?? []) as DimensionItem[];
   const dimensionDiagramUrl = safeHttpUrl(firearm.dimension_diagram_url);
-  const heroMedia = firearm.media_assets[0] ?? null;
-  const archiveMedia = firearm.media_assets.slice(heroMedia ? 1 : 0);
+  // Related-model references (for example, a TOZ-34 predecessor image on
+  // a TOZ-57 dossier) belong in the archive gallery, never the primary hero.
+  const heroMedia =
+    firearm.media_assets.find(
+      (media) => !media.title.toLowerCase().startsWith("related model reference:"),
+    ) ?? null;
+  const archiveMedia = firearm.media_assets.filter((media) => media.id !== heroMedia?.id);
 
   const technicalGroups = new Map<string, TechnicalItem[]>();
   for (const item of technicalItems) {
