@@ -4,7 +4,7 @@ title RecoilLab - Sync, Setup and Run
 
 REM Keep this script in the RecoilLab repository root.
 set "ROOT=%~dp0"
-set "FEATURE_BRANCH=chore/initial-recoillab-scaffold"
+set "FEATURE_BRANCH="
 set "PYTHON_CMD="
 set "PNPM_VERSION="
 set "JS_DEPENDENCY_MODE="
@@ -104,14 +104,18 @@ if errorlevel 1 (
   goto :fail
 )
 
-for /f "delims=" %%B in ('git branch --show-current') do set "CURRENT_BRANCH=%%B"
-if not "%CURRENT_BRANCH%"=="%FEATURE_BRANCH%" (
-  echo Switching to %FEATURE_BRANCH%...
-  git switch "%FEATURE_BRANCH%" 2>nul
-  if errorlevel 1 (
-    git switch --track "origin/%FEATURE_BRANCH%"
-    if errorlevel 1 goto :fail
-  )
+for /f "delims=" %%B in ('git branch --show-current') do set "FEATURE_BRANCH=%%B"
+if not defined FEATURE_BRANCH (
+  echo ERROR: No active Git branch was detected. Check out a branch before running this file.
+  goto :fail
+)
+echo Using the current branch; run.bat will not switch branches.
+echo Current branch: %FEATURE_BRANCH%
+git show-ref --verify --quiet "refs/remotes/origin/%FEATURE_BRANCH%"
+if errorlevel 1 (
+  echo ERROR: origin/%FEATURE_BRANCH% does not exist.
+  echo Push or configure the upstream branch before running this file.
+  goto :fail
 )
 
 git pull --ff-only origin "%FEATURE_BRANCH%"
