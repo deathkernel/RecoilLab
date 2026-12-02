@@ -334,6 +334,8 @@ class HistoricalEventAdminCreate(BaseModel):
             raise ValueError("Approximate or disputed events require date_display")
         if self.event_date and self.year and self.event_date.year != self.year:
             raise ValueError("event_date and year must refer to the same year")
+        if self.event_date and self.year is None:
+            self.year = self.event_date.year
         return self
 
 
