@@ -58,6 +58,7 @@ class ImportPreviewResponse(BaseModel):
     duplicates: int
     invalid: int
     rows: list[ImportRowResult]
+    warnings: list[str] = Field(default_factory=list)
     can_import: bool
 
 
