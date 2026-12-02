@@ -68,23 +68,20 @@ def list_cleanup_batches(db: Session) -> list[CleanupBatchRead]:
 def preview_seed_cleanup(db: Session, dataset_id: str) -> CleanupPreviewResponse:
     """Return exact records tagged by a JSON import batch; never delete in preview."""
     rows = db.execute(
-        select(Firearm.id, Firearm.name, Firearm.slug, Firearm.publication_status)
+        select(
+            Firearm.id,
+            Firearm.name,
+            Firearm.slug,
+            Firearm.publication_status,
+            EditorialRevision.changes,
+        )
         .join(EditorialRevision, EditorialRevision.firearm_id == Firearm.id)
         .where(EditorialRevision.action == "json_imported")
         .order_by(Firearm.id.asc())
     ).all()
     matched: dict[int, CleanupRecordRead] = {}
-    for firearm_id, name, slug, status in rows:
-        revision_changes = db.scalars(
-            select(EditorialRevision.changes).where(
-                EditorialRevision.firearm_id == firearm_id,
-                EditorialRevision.action == "json_imported",
-            )
-        ).all()
-        if any(
-            isinstance(changes, dict) and changes.get("dataset_id") == dataset_id
-            for changes in revision_changes
-        ):
+    for firearm_id, name, slug, status, changes in rows:
+        if isinstance(changes, dict) and changes.get("dataset_id") == dataset_id:
             matched[firearm_id] = CleanupRecordRead(
                 id=firearm_id, name=name, slug=slug, publication_status=status
             )
