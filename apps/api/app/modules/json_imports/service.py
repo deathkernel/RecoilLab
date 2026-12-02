@@ -18,6 +18,9 @@ from app.models.entities import (
     SourceAssertion,
 )
 from app.modules.json_imports.schemas import (
+    CleanupBatchRead,
+    CleanupPreviewResponse,
+    CleanupRecordRead,
     EnrichmentPreviewResponse,
     EnrichmentRowResult,
     FirearmJsonFile,
@@ -36,6 +39,71 @@ def _source_value(reference, field: str):
     if isinstance(reference, dict):
         return reference.get(field)
     return getattr(reference, field, None)
+
+
+def list_cleanup_batches(db: Session) -> list[CleanupBatchRead]:
+    """List JSON-import datasets and counts without changing catalogue data."""
+    rows = db.execute(
+        select(Firearm.id, Firearm.publication_status, EditorialRevision.changes)
+        .join(EditorialRevision, EditorialRevision.firearm_id == Firearm.id)
+        .where(EditorialRevision.action == "json_imported")
+    ).all()
+    batches: dict[str, dict[int, str]] = {}
+    for firearm_id, status, changes in rows:
+        dataset_id = changes.get("dataset_id") if isinstance(changes, dict) else None
+        if not isinstance(dataset_id, str) or not dataset_id:
+            continue
+        batches.setdefault(dataset_id, {})[firearm_id] = status
+    return [
+        CleanupBatchRead(
+            dataset_id=dataset_id,
+            record_count=len(records),
+            draft_count=sum(status == "draft" for status in records.values()),
+            non_draft_count=sum(status != "draft" for status in records.values()),
+        )
+        for dataset_id, records in sorted(batches.items())
+    ]
+
+
+def preview_seed_cleanup(db: Session, dataset_id: str) -> CleanupPreviewResponse:
+    """Return exact records tagged by a JSON import batch; never delete in preview."""
+    rows = db.execute(
+        select(Firearm.id, Firearm.name, Firearm.slug, Firearm.publication_status)
+        .join(EditorialRevision, EditorialRevision.firearm_id == Firearm.id)
+        .where(EditorialRevision.action == "json_imported")
+        .order_by(Firearm.id.asc())
+    ).all()
+    matched: dict[int, CleanupRecordRead] = {}
+    for firearm_id, name, slug, status in rows:
+        revision_changes = db.scalars(
+            select(EditorialRevision.changes).where(
+                EditorialRevision.firearm_id == firearm_id,
+                EditorialRevision.action == "json_imported",
+            )
+        ).all()
+        if any(
+            isinstance(changes, dict) and changes.get("dataset_id") == dataset_id
+            for changes in revision_changes
+        ):
+            matched[firearm_id] = CleanupRecordRead(
+                id=firearm_id, name=name, slug=slug, publication_status=status
+            )
+    records = sorted(matched.values(), key=lambda item: item.id)
+    deletable = sum(item.publication_status == "draft" for item in records)
+    blocked = len(records) - deletable
+    warnings = []
+    if blocked:
+        warnings.append("Non-draft records are excluded from cleanup and require manual review.")
+    if not records:
+        warnings.append("No firearm records were found for this import dataset ID.")
+    return CleanupPreviewResponse(
+        dataset_id=dataset_id,
+        total=len(records),
+        deletable=deletable,
+        blocked=blocked,
+        records=records,
+        warnings=warnings,
+    )
 
 
 def preview_import(db: Session, payload: FirearmJsonFile) -> ImportPreviewResponse:
