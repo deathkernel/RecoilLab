@@ -270,14 +270,14 @@ def _enrichment_values(firearm: Firearm, item) -> list[dict]:
         url = str(source.url) if source.url else None
         if not url:
             changes.append({
-                "field": "source:" + source.title,
+                "field": "source:missing:" + source.title,
                 "existing_value": None,
                 "incoming_value": source.title,
                 "action": "missing_source_url",
             })
             continue
         changes.append({
-            "field": "source:" + source.title,
+            "field": "source:" + url,
             "existing_value": url if url in linked_source_urls else None,
             "incoming_value": url,
             "action": "already_present" if url in linked_source_urls else "link_source",
@@ -374,7 +374,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                 elif change.action == "link_source":
                     reference = next(
                         source for source in item.sources
-                        if ("source:" + source.title) == change.field
+                        if ("source:" + str(source.url)) == change.field
                     )
                     source_url = str(reference.url)
                     source = db.scalar(select(Source).where(Source.url == source_url))
