@@ -52,7 +52,7 @@ export function MediaInspector({ media }: { media: InspectorMedia[] }) {
     <button
       key={item.id}
       type="button"
-      className={compact ? "media-inspector__archive-tile" : "media-inspector__tile"}
+      className={compact ? "media-inspector__archive-tile" : `media-inspector__tile media-inspector__tile--${index % 6}`}
       onClick={() => setActiveIndex(index)}
       aria-label={`Inspect image: ${item.title}`}
     >
