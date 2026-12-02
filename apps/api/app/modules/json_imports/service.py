@@ -247,7 +247,7 @@ def _enrichment_values(firearm: Firearm, item) -> list[dict]:
         if _is_empty(incoming):
             continue
         if _is_empty(existing):
-            action = "fill_missing"
+            action = "fill_missing" if firearm.publication_status == "draft" else "stage_for_review"
         elif existing == incoming or (
             isinstance(existing, str) and isinstance(incoming, str)
             and existing.strip().casefold() == incoming.strip().casefold()
@@ -302,7 +302,7 @@ def preview_enrichment(db: Session, payload: FirearmJsonFile) -> EnrichmentPrevi
 
         matched += 1
         changes = _enrichment_values(firearm, item)
-        additions = sum(change["action"] in {"fill_missing", "link_source"} for change in changes)
+        additions = sum(change["action"] in {"fill_missing", "link_source", "stage_for_review"} for change in changes)
         row_conflicts = sum(change["action"] == "preserve_conflict" for change in changes)
         fields_to_add += additions
         conflicts += row_conflicts
@@ -332,7 +332,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
     preview = preview_enrichment(db, payload)
     rows_by_slug = {row.slug: row for row in preview.rows}
     updated_records: list[dict] = []
-    fields_added = conflicts_preserved = sources_linked = unchanged_count = 0
+    fields_added = conflicts_preserved = sources_linked = unchanged_count = staged_for_review = 0
 
     try:
         for item in payload.firearms:
@@ -346,6 +346,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
 
             added_fields: list[str] = []
             preserved_conflicts: list[dict] = []
+            pending_proposals: list[dict] = []
             row_sources_linked = 0
             for change in preview_row.changes:
                 if change.action == "fill_missing":
@@ -364,6 +365,12 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                         setattr(firearm, field, incoming)
                     added_fields.append(field)
                     fields_added += 1
+                elif change.action == "stage_for_review":
+                    pending_proposals.append({
+                        "field": change.field,
+                        "incoming": change.incoming_value,
+                    })
+                    staged_for_review += 1
                 elif change.action == "preserve_conflict":
                     preserved_conflicts.append({
                         "field": change.field,
@@ -430,7 +437,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                     row_sources_linked += 1
                     sources_linked += 1
 
-            if added_fields or preserved_conflicts or row_sources_linked:
+            if added_fields or preserved_conflicts or pending_proposals or row_sources_linked:
                 db.add(EditorialRevision(
                     firearm_id=firearm.id,
                     actor_user_id=actor.id,
@@ -441,6 +448,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                         "dataset_id": payload.dataset_id,
                         "fields_added": added_fields,
                         "conflicts_preserved": preserved_conflicts,
+                        "pending_proposals": pending_proposals,
                         "sources_linked": row_sources_linked,
                         "publication_status_unchanged": True,
                     },
@@ -463,6 +471,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
         "unchanged_count": unchanged_count + preview.not_found,
         "fields_added": fields_added,
         "conflicts_preserved": conflicts_preserved,
+        "staged_for_review": staged_for_review,
         "sources_linked": sources_linked,
         "records": updated_records,
         "publication_status": "unchanged",
