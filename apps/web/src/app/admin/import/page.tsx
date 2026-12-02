@@ -23,6 +23,8 @@ export default function JsonImporterPage() {
   const [payload, setPayload] = useState<ParsedDataset | null>(null);
   const [preview, setPreview] = useState<API.JsonImportPreview | null>(null);
   const [result, setResult] = useState<API.JsonImportResult | null>(null);
+  const [enrichmentPreview, setEnrichmentPreview] = useState<API.JsonEnrichmentPreview | null>(null);
+  const [enrichmentResult, setEnrichmentResult] = useState<API.JsonEnrichmentResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [error, setError] = useState("");
@@ -74,6 +76,8 @@ export default function JsonImporterPage() {
     setPayload(null);
     setPreview(null);
     setResult(null);
+    setEnrichmentPreview(null);
+    setEnrichmentResult(null);
     setError("");
     setNotice("");
     if (fileRef.current) fileRef.current.value = "";
@@ -130,6 +134,48 @@ export default function JsonImporterPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function analyzeEnrichment() {
+    if (!payload) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    setEnrichmentPreview(null);
+    setEnrichmentResult(null);
+    try {
+      const checked = await API.previewJsonEnrichment(token, payload);
+      setEnrichmentPreview(checked);
+      setNotice("Enrichment analysis complete. Existing values are protected; review proposed additions and conflicts.");
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Unable to compare this dataset with the catalogue.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function applyEnrichment() {
+    if (!payload || !enrichmentPreview?.can_enrich) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const applied = await API.commitJsonEnrichment(token, payload);
+      setEnrichmentResult(applied);
+      setNotice("Enrichment saved. Existing populated values and publication statuses were preserved.");
+      const checked = await API.previewJsonEnrichment(token, payload);
+      setEnrichmentPreview(checked);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Enrichment failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function displayValue(value: unknown) {
+    if (value === null || value === undefined || value === "") return "—";
+    const text = typeof value === "string" ? value : JSON.stringify(value);
+    return text.length > 180 ? text.slice(0, 177) + "…" : text;
   }
 
   if (!token || !user) {
@@ -245,8 +291,57 @@ export default function JsonImporterPage() {
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <p className="text-[11px] text-[var(--muted)]">Only valid, non-duplicate rows will be imported. Existing records will not be overwritten.</p>
-            <button onClick={importDataset} disabled={busy || !preview.can_import || Boolean(result)} className={primary}><Database size={14} />{busy ? "IMPORTING…" : result ? "IMPORT COMPLETE" : "IMPORT VALID RECORDS"}</button>
+            <div className="flex flex-wrap gap-2">
+              {preview.duplicates > 0 && <button onClick={analyzeEnrichment} disabled={busy || !payload} className={button}><Fingerprint size={14} /> ANALYZE EXISTING RECORDS</button>}
+              <button onClick={importDataset} disabled={busy || !preview.can_import || Boolean(result)} className={primary}><Database size={14} />{busy ? "PROCESSING…" : result ? "IMPORT COMPLETE" : "IMPORT VALID RECORDS"}</button>
+            </div>
           </div>
+        </section>}
+
+        {enrichmentPreview && <section className="mt-10">
+          <div className="source-results-heading"><div><p className="source-eyebrow">04 / Existing catalogue analysis</p><h2 className="editorial-serif mt-2 text-3xl">Enrichment preview</h2><p className="mt-2 text-xs text-[var(--muted)]">Matched by exact firearm slug. No new firearm records will be created.</p></div><span className="source-scan-state"><ShieldCheck size={14} /> SAFE MERGE PLAN</span></div>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+            {[
+              ["MATCHED", enrichmentPreview.matched],
+              ["ENRICHABLE", enrichmentPreview.enrichable],
+              ["UNCHANGED", enrichmentPreview.unchanged],
+              ["FIELDS TO ADD", enrichmentPreview.fields_to_add],
+              ["CONFLICTS", enrichmentPreview.conflicts],
+            ].map(([label, value]) => <div key={label} className="border border-[var(--line)] bg-[#101721] p-4"><p className="source-eyebrow">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p></div>)}
+          </div>
+          {enrichmentPreview.not_found > 0 && <p className="mt-3 text-xs text-amber-200">{enrichmentPreview.not_found} records did not match an existing slug and will be skipped. Enrichment never creates firearms.</p>}
+          <div className="mt-5 space-y-3">
+            {enrichmentPreview.rows.map((row) => <article key={row.row + ":" + row.slug} className="border border-[var(--line)] bg-[#101721] p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-semibold">{row.name}</p><p className="mt-1 font-mono text-[9px] text-[var(--muted)]">{row.slug}</p></div><span className={"border px-2 py-1 text-[9px] uppercase tracking-wider " + (row.status === "enrichable" ? "border-emerald-400/30 text-emerald-300" : row.status === "unchanged" ? "border-[var(--line)] text-[var(--muted)]" : "border-amber-400/30 text-amber-200")}>{row.status.replace("_", " ")}</span></div>
+              {row.changes.length > 0 && <div className="mt-4 space-y-2">
+                {row.changes.map((change, index) => <div key={change.field + index} className="grid gap-2 border-t border-[var(--line)] pt-2 text-[10px] sm:grid-cols-[150px_1fr_1fr_120px]">
+                  <span className="font-mono text-[var(--accent-2)]">{change.field}</span>
+                  <span className="text-[var(--muted)]">Existing: {displayValue(change.existing_value)}</span>
+                  <span>Incoming: {displayValue(change.incoming_value)}</span>
+                  <span className={change.action === "fill_missing" || change.action === "link_source" ? "text-emerald-300" : change.action === "preserve_conflict" ? "text-amber-200" : "text-[var(--muted)]"}>{change.action.replaceAll("_", " ")}</span>
+                </div>)}
+              </div>}
+              {row.messages.map((message) => <p key={message} className="mt-2 text-[10px] text-amber-200">{message}</p>)}
+            </article>)}
+          </div>
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <p className="max-w-2xl text-[11px] leading-5 text-[var(--muted)]">Only empty catalogue fields are filled. Different incoming values are preserved as conflicts in the editorial revision. Sources are linked with unverified assertions. Publication status is never changed.</p>
+            <button onClick={applyEnrichment} disabled={busy || !enrichmentPreview.can_enrich || Boolean(enrichmentResult)} className={primary}><Database size={14} />{busy ? "APPLYING…" : enrichmentResult ? "ENRICHMENT SAVED" : "APPLY SAFE ENRICHMENT"}</button>
+          </div>
+        </section>}
+
+        {enrichmentResult && <section className="mt-8 border border-emerald-400/25 bg-emerald-400/5 p-5">
+          <div className="flex items-center gap-2 text-emerald-300"><Check size={18} /><strong className="text-sm">Enrichment complete</strong></div>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              ["RECORDS UPDATED", enrichmentResult.updated_count],
+              ["FIELDS ADDED", enrichmentResult.fields_added],
+              ["CONFLICTS PRESERVED", enrichmentResult.conflicts_preserved],
+              ["SOURCES LINKED", enrichmentResult.sources_linked],
+            ].map(([label, value]) => <div key={label}><p className="source-eyebrow">{label}</p><p className="mt-1 text-2xl tabular-nums">{value}</p></div>)}
+          </div>
+          <p className="mt-3 text-xs text-[var(--muted)]">Publication statuses remain unchanged. All source assertions remain unverified for editorial review.</p>
+          <Link href="/admin" className="mt-4 inline-flex items-center gap-2 text-xs text-[var(--accent-2)]">OPEN ADMIN CATALOGUE <ArrowLeft size={13} className="rotate-180" /></Link>
         </section>}
 
         {result && <section className="mt-8 border border-emerald-400/25 bg-emerald-400/5 p-5">
