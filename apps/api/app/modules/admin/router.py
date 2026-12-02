@@ -898,7 +898,9 @@ def resolve_event_firearms(db: Session, firearm_ids: list[int] | None) -> list[F
 
 
 def validate_event_date(data: dict, existing: HistoricalEvent | None = None) -> None:
-    precision = data.get("date_precision", existing.date_precision if existing else "year_only")
+    if "date_precision" in data and data["date_precision"] is None:
+        raise HTTPException(status_code=422, detail="date_precision cannot be null")
+    precision = data.get("date_precision") or (existing.date_precision if existing else "year_only")
     event_date = data.get("event_date", existing.event_date if existing else None)
     year = data.get("year", existing.year if existing else None)
     date_display = data.get("date_display", existing.date_display if existing else None)
