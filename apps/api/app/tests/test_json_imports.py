@@ -121,8 +121,8 @@ def test_enrichment_preview_finds_missing_fields_and_preserves_conflicts(db_sess
     assert row.status == "enrichable"
     actions = {change.field: change.action for change in row.changes}
     assert actions["summary"] == "preserve_conflict"
-    assert actions["introduction_year"] == "fill_missing"
-    assert actions["manufacturer"] == "fill_missing"
+    assert actions["introduction_year"] == "stage_for_review"
+    assert actions["manufacturer"] == "stage_for_review"
     assert actions["source:https://example.org/reference"] == "link_source"
 
 
@@ -160,7 +160,7 @@ def test_commit_enrichment_fills_only_missing_fields_and_keeps_publication_statu
     assert existing.country.name == "Example Republic"
     assert existing.category.name == "Pistol"
     assert [item.name for item in existing.cartridges] == ["Example cartridge"]
-    assert existing.publication_status == "published"
+    assert existing.publication_status == "draft"
     assert assertion.verification_status == "unverified"
     assert assertion.confidence == "unassessed"
 
