@@ -230,3 +230,112 @@ def test_published_firearm_fields_are_staged_not_changed(db_session):
     assert existing.summary == "Published editorial summary."
     assert existing.publication_status == "published"
     assert result["staged_for_review"] >= 1
+
+
+
+def test_commit_import_processes_only_first_occurrence_of_duplicate_slug(db_session):
+    payload = sample_payload()
+    payload = payload.model_copy(update={"firearms": [payload.firearms[0], payload.firearms[0]]})
+    actor = AdminUser(
+        email="duplicate-batch@example.org",
+        full_name="Duplicate Batch Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+
+    preview = preview_import(db_session, payload)
+    assert preview.valid == 1
+    assert preview.duplicates == 1
+    assert [row.status for row in preview.rows] == ["valid", "duplicate"]
+
+    result = commit_import(db_session, payload, actor)
+
+    assert result["imported_count"] == 1
+    assert result["skipped_count"] == 1
+    assert db_session.query(Firearm).filter_by(slug="example-pistol").count() == 1
+
+
+def test_commit_import_without_source_url_does_not_create_assertion(db_session):
+    payload = sample_payload()
+    item = payload.firearms[0].model_copy(update={
+        "sources": [{
+            "title": "Unlinked reference",
+            "claim_scope": "Model identification",
+        }]
+    })
+    payload = payload.model_copy(update={"firearms": [item]})
+    actor = AdminUser(
+        email="no-url@example.org",
+        full_name="No URL Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+
+    result = commit_import(db_session, payload, actor)
+
+    firearm = db_session.query(Firearm).filter_by(slug="example-pistol").one()
+    assert result["imported_count"] == 1
+    assert db_session.query(SourceAssertion).filter_by(firearm_id=firearm.id).count() == 0
+
+
+def test_enrichment_preview_and_commit_skip_repeated_slug_rows(db_session):
+    from app.modules.json_imports.service import commit_enrichment, preview_enrichment
+
+    existing = Firearm(name="Example Pistol", slug="example-pistol", publication_status="draft")
+    db_session.add(existing)
+    actor = AdminUser(
+        email="duplicate-enrichment@example.org",
+        full_name="Duplicate Enrichment Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+    payload = sample_payload()
+    payload = payload.model_copy(update={"firearms": [payload.firearms[0], payload.firearms[0]]})
+
+    preview = preview_enrichment(db_session, payload)
+    assert preview.matched == 1
+    assert preview.enrichable == 1
+    assert preview.rows[1].status == "duplicate"
+
+    result = commit_enrichment(db_session, payload, actor)
+    assert result["updated_count"] == 1
+    assert result["sources_linked"] == 1
+    assert db_session.query(SourceAssertion).filter_by(firearm_id=existing.id).count() == 1
+
+
+def test_repeated_enrichment_does_not_duplicate_pending_proposals(db_session):
+    from app.modules.json_imports.service import commit_enrichment
+
+    existing = Firearm(
+        name="Example Pistol",
+        slug="example-pistol",
+        publication_status="published",
+    )
+    db_session.add(existing)
+    actor = AdminUser(
+        email="proposal-idempotency@example.org",
+        full_name="Proposal Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+
+    first = commit_enrichment(db_session, sample_payload(), actor)
+    second = commit_enrichment(db_session, sample_payload(), actor)
+
+    assert first["staged_for_review"] > 0
+    assert second["staged_for_review"] == 0
+    proposals = [
+        proposal
+        for revision in existing.revisions
+        if revision.action == "json_enriched" and isinstance(revision.changes, dict)
+        for proposal in revision.changes.get("pending_proposals", [])
+    ]
+    assert len(proposals) == first["staged_for_review"]
