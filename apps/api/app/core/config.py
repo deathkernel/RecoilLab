@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:3000"
     secret_key: str = "development-only-change-this-secret-key"
     access_token_expire_minutes: int = 480
+    gunspec_api_key: str | None = None
 
     # Resolve the root .env regardless of whether commands run from the repo root
     # or from apps/api (the documented backend working directory).
