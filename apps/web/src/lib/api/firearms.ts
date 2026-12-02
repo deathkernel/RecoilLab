@@ -125,7 +125,7 @@ export async function getFirearms(
     : `${API_BASE}/firearms/`;
 
   try {
-    const response = await fetch(url, { cache: "no-store" });
+    const response = await fetch(url, { next: { revalidate: 30 } });
     if (!response.ok) return null;
     return (await response.json()) as FirearmSummary[];
   } catch {
@@ -140,7 +140,7 @@ export async function getAllFirearms(): Promise<FirearmSummary[] | null> {
   try {
     for (let offset = 0; ; offset += pageSize) {
       const params = new URLSearchParams({ offset: String(offset), limit: String(pageSize) });
-      const response = await fetch(`${API_BASE}/firearms/?${params.toString()}`, { cache: "no-store" });
+      const response = await fetch(`${API_BASE}/firearms/?${params.toString()}`, { next: { revalidate: 30 } });
       if (!response.ok) return null;
       const page = (await response.json()) as FirearmSummary[];
       records.push(...page);
@@ -155,7 +155,7 @@ export async function getFirearm(slug: string): Promise<FirearmDetail | null> {
   try {
     const response = await fetch(
       `${API_BASE}/firearms/${encodeURIComponent(slug)}`,
-      { cache: "no-store" },
+      { next: { revalidate: 30 } },
     );
     if (!response.ok) return null;
     return (await response.json()) as FirearmDetail;
@@ -178,7 +178,7 @@ export interface TimelineEvent {
 
 export async function getTimelineEvents(): Promise<TimelineEvent[] | null> {
   try {
-    const response = await fetch(`${API_BASE}/timeline/?limit=100`, { cache: "no-store" });
+    const response = await fetch(`${API_BASE}/timeline/?limit=100`, { next: { revalidate: 30 } });
     if (!response.ok) return null;
     return (await response.json()) as TimelineEvent[];
   } catch {
