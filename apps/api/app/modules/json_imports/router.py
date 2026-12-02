@@ -6,8 +6,8 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.entities import AdminUser
 from app.modules.admin.dependencies import require_contributor
-from app.modules.json_imports.schemas import FirearmJsonFile, ImportPreviewResponse
-from app.modules.json_imports.service import commit_import, preview_import
+from app.modules.json_imports.schemas import EnrichmentPreviewResponse, FirearmJsonFile, ImportPreviewResponse
+from app.modules.json_imports.service import commit_enrichment, commit_import, preview_enrichment, preview_import
 
 router = APIRouter(dependencies=[Depends(require_contributor)])
 
@@ -27,3 +27,20 @@ def commit_json_import(
     actor: Annotated[AdminUser, Depends(require_contributor)],
 ) -> dict:
     return commit_import(db, payload, actor)
+
+
+@router.post("/enrichment/preview", response_model=EnrichmentPreviewResponse)
+def preview_json_enrichment(
+    payload: FirearmJsonFile,
+    db: Annotated[Session, Depends(get_db)],
+) -> EnrichmentPreviewResponse:
+    return preview_enrichment(db, payload)
+
+
+@router.post("/enrichment/commit")
+def commit_json_enrichment(
+    payload: FirearmJsonFile,
+    db: Annotated[Session, Depends(get_db)],
+    actor: Annotated[AdminUser, Depends(require_contributor)],
+) -> dict:
+    return commit_enrichment(db, payload, actor)
