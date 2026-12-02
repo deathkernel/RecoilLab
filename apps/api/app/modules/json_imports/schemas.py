@@ -59,3 +59,43 @@ class ImportPreviewResponse(BaseModel):
     invalid: int
     rows: list[ImportRowResult]
     can_import: bool
+
+
+class EnrichmentFieldChange(BaseModel):
+    field: str
+    existing_value: Any = None
+    incoming_value: Any = None
+    action: str
+
+
+class EnrichmentRowResult(BaseModel):
+    row: int
+    name: str
+    slug: str
+    status: str
+    changes: list[EnrichmentFieldChange] = Field(default_factory=list)
+    messages: list[str] = Field(default_factory=list)
+
+
+class EnrichmentPreviewResponse(BaseModel):
+    dataset_id: str
+    total: int
+    matched: int
+    enrichable: int
+    unchanged: int
+    not_found: int
+    fields_to_add: int
+    conflicts: int
+    rows: list[EnrichmentRowResult]
+    can_enrich: bool
+
+
+class EnrichmentCommitResult(BaseModel):
+    dataset_id: str
+    updated_count: int
+    unchanged_count: int
+    fields_added: int
+    conflicts_preserved: int
+    sources_linked: int
+    records: list[dict[str, Any]]
+    publication_status: str = "unchanged"
