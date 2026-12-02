@@ -340,12 +340,16 @@ def preview_enrichment(db: Session, payload: FirearmJsonFile) -> EnrichmentPrevi
     )
 
 
-def _proposal_already_pending(firearm: Firearm, proposal: dict) -> bool:
+def _proposal_already_pending(db: Session, firearm_id: int, proposal: dict) -> bool:
     """Avoid creating the same unreviewed proposal in repeated enrichment runs."""
-    for revision in firearm.revisions:
-        if revision.action != "json_enriched" or not isinstance(revision.changes, dict):
+    revisions = db.scalars(select(EditorialRevision.changes).where(
+        EditorialRevision.firearm_id == firearm_id,
+        EditorialRevision.action == "json_enriched",
+    )).all()
+    for changes in revisions:
+        if not isinstance(changes, dict):
             continue
-        for existing in revision.changes.get("pending_proposals", []):
+        for existing in changes.get("pending_proposals", []):
             if (
                 isinstance(existing, dict)
                 and existing.get("field") == proposal.get("field")
@@ -397,7 +401,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                         "field": change.field,
                         "incoming": change.incoming_value,
                     }
-                    if not _proposal_already_pending(firearm, proposal):
+                    if not _proposal_already_pending(db, firearm.id, proposal):
                         pending_proposals.append(proposal)
                         staged_for_review += 1
                 elif change.action == "preserve_conflict":
