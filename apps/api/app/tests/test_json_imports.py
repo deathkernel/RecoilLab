@@ -123,7 +123,7 @@ def test_enrichment_preview_finds_missing_fields_and_preserves_conflicts(db_sess
     assert actions["summary"] == "preserve_conflict"
     assert actions["introduction_year"] == "fill_missing"
     assert actions["manufacturer"] == "fill_missing"
-    assert actions["source:Example reference"] == "link_source"
+    assert actions["source:https://example.org/reference"] == "link_source"
 
 
 def test_commit_enrichment_fills_only_missing_fields_and_keeps_publication_status(db_session):
