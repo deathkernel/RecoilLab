@@ -12,7 +12,12 @@ from app.modules.json_imports.schemas import (
     FirearmJsonFile,
     ImportPreviewResponse,
 )
-from app.modules.json_imports.service import commit_enrichment, commit_import, preview_enrichment, preview_import
+from app.modules.json_imports.service import (
+    commit_enrichment,
+    commit_import,
+    preview_enrichment,
+    preview_import,
+)
 
 router = APIRouter(dependencies=[Depends(require_contributor)])
 
