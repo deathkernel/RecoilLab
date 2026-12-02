@@ -1,3 +1,5 @@
+from typing import Annotated
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -13,7 +15,7 @@ router = APIRouter(dependencies=[Depends(require_contributor)])
 @router.post("/preview", response_model=ImportPreviewResponse)
 def preview_json_import(
     payload: FirearmJsonFile,
-    db: Session = Depends(get_db),
+    db: Annotated[Session, Depends(get_db)],
 ) -> ImportPreviewResponse:
     return preview_import(db, payload)
 
@@ -21,7 +23,7 @@ def preview_json_import(
 @router.post("/commit")
 def commit_json_import(
     payload: FirearmJsonFile,
-    db: Session = Depends(get_db),
-    actor: AdminUser = Depends(require_contributor),
+    db: Annotated[Session, Depends(get_db)],
+    actor: Annotated[AdminUser, Depends(require_contributor)],
 ) -> dict:
     return commit_import(db, payload, actor)
