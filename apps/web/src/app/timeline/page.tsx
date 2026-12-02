@@ -5,7 +5,8 @@ import { getTimelineEvents } from "@/lib/api/firearms";
 
 export const metadata = { title: "Chronology Database" };
 
-function eventLabel(eventDate?: string | null, year?: number | null) {
+function eventLabel(eventDate?: string | null, year?: number | null, dateDisplay?: string | null) {
+  if (dateDisplay) return dateDisplay;
   if (eventDate) {
     const parsed = new Date(`${eventDate}T00:00:00`);
     if (!Number.isNaN(parsed.getTime())) {
@@ -54,7 +55,7 @@ export default async function TimelinePage() {
             {events.map((event) => (
               <article key={event.id} className="relative border-b border-[var(--line)] py-7 first:pt-0">
                 <span className="absolute -left-[calc(1.5rem+5px)] top-2 h-2.5 w-2.5 rounded-full border border-[var(--accent)] bg-[var(--background)] sm:-left-[calc(2.5rem+5px)]"/>
-                <p className="font-mono text-xs tracking-[.12em] text-[var(--accent-2)]">{eventLabel(event.event_date, event.year)}</p>
+                <p className="font-mono text-xs tracking-[.12em] text-[var(--accent-2)]">{eventLabel(event.event_date, event.year, event.date_display)}</p>
                 <h2 className="mt-2 text-xl font-semibold tracking-tight sm:text-2xl">{event.title}</h2>
                 {event.description ? <p className="mt-3 max-w-3xl whitespace-pre-line text-sm leading-7 text-[var(--muted)]">{event.description}</p> : null}
                 {event.firearms.length ? (
