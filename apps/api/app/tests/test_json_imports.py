@@ -133,7 +133,7 @@ def test_commit_enrichment_fills_only_missing_fields_and_keeps_publication_statu
         name="Example Pistol",
         slug="example-pistol",
         summary="Keep this editorial summary.",
-        publication_status="published",
+        publication_status="draft",
     )
     db_session.add(existing)
     db_session.flush()
@@ -198,3 +198,35 @@ def test_enrichment_commit_is_idempotent_for_source_assertions(db_session):
     assert first["sources_linked"] == 1
     assert second["sources_linked"] == 0
     assert len(assertions) == 1
+
+
+def test_published_firearm_fields_are_staged_not_changed(db_session):
+    from app.modules.json_imports.service import commit_enrichment, preview_enrichment
+
+    existing = Firearm(
+        name="Example Pistol",
+        slug="example-pistol",
+        summary="Published editorial summary.",
+        publication_status="published",
+    )
+    db_session.add(existing)
+    actor = AdminUser(
+        email="published@example.org",
+        full_name="Published Record Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+
+    preview = preview_enrichment(db_session, sample_payload())
+    actions = {change.field: change.action for change in preview.rows[0].changes}
+    assert actions["introduction_year"] == "stage_for_review"
+
+    result = commit_enrichment(db_session, sample_payload(), actor)
+    db_session.refresh(existing)
+
+    assert existing.introduction_year is None
+    assert existing.summary == "Published editorial summary."
+    assert existing.publication_status == "published"
+    assert result["staged_for_review"] >= 1
