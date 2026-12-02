@@ -184,8 +184,10 @@ def commit_import(db: Session, payload: FirearmJsonFile, actor: AdminUser) -> di
                     )
                     db.add(source)
                     db.flush()
+                # A source without a URL is retained as source metadata only.
+                # It cannot support a source assertion until it can be identified.
                 claim = item.summary or item.historical_background or item.development_history
-                if claim and len(claim.strip()) >= 10:
+                if source is not None and claim and len(claim.strip()) >= 10:
                     db.add(SourceAssertion(
                         firearm_id=firearm.id,
                         source_id=source.id,
