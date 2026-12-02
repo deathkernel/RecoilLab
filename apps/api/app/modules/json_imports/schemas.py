@@ -16,7 +16,7 @@ class ImportSource(BaseModel):
 
 class ImportFirearm(BaseModel):
     name: str = Field(min_length=2, max_length=200)
-    slug: str | None = Field(default=None, max_length=220)
+    slug: str | None = Field(default=None, max_length=220, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
     manufacturer: str | None = Field(default=None, max_length=200)
     country: str | None = Field(default=None, max_length=160)
     category: str | None = Field(default=None, max_length=100)
