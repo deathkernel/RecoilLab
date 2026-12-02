@@ -9,6 +9,7 @@ set "PYTHON_CMD="
 set "PNPM_VERSION="
 set "JS_DEPENDENCY_MODE="
 set "ADMIN_SETUP=not requested"
+set "FRONTEND_COMMAND="
 set "GIT_PREFIX="
 set "LOCAL_SHA="
 set "REMOTE_SHA="
@@ -319,6 +320,21 @@ set "ADMIN_SETUP=skipped"
 
 :admin_done
 echo.
+echo Select frontend runtime:
+choice /C PD /M "P = optimized production mode; D = development mode with hot reload"
+if errorlevel 2 (
+  set "FRONTEND_COMMAND=pnpm --filter @recoillab/web dev"
+) else (
+  echo Building optimized production frontend...
+  call pnpm --filter @recoillab/web build
+  if errorlevel 1 (
+    echo ERROR: Production frontend build failed.
+    goto :fail
+  )
+  set "FRONTEND_COMMAND=pnpm --filter @recoillab/web start"
+)
+
+echo.
 echo [7/8] Checking local ports and starting both project services...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$busy = @(Get-NetTCPConnection -State Listen -LocalPort 3000,8000 -ErrorAction SilentlyContinue); if ($busy.Count -gt 0) { $busy | ForEach-Object { Write-Output ('Port ' + $_.LocalPort + ' is already in use by PID ' + $_.OwningProcess) }; exit 1 }"
 if errorlevel 1 (
@@ -332,7 +348,7 @@ if errorlevel 1 (
   echo ERROR: Could not launch the API console.
   goto :fail
 )
-start "RecoilLab Web - 3000" cmd /d /k "cd /d ""%ROOT%"" && pnpm --filter @recoillab/web dev"
+start "RecoilLab Web - 3000" cmd /d /k "cd /d ""%ROOT%"" && %FRONTEND_COMMAND%"
 if errorlevel 1 (
   echo ERROR: Could not launch the frontend console.
   goto :fail
