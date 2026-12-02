@@ -70,39 +70,59 @@ export const historicalEvents=(t:string)=>call<AdminHistoricalEvent[]>("/histori
 export const createHistoricalEvent=(t:string,d:Record<string,unknown>)=>call<AdminHistoricalEvent>("/historical-events",t,{method:"POST",body:JSON.stringify(d)});
 export const updateHistoricalEvent=(t:string,id:number,d:Record<string,unknown>)=>call<AdminHistoricalEvent>("/historical-events/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
 
-export type ExternalProvider = {
-  id: string;
+export type JsonImportRow = { row: number; name: string; slug: string; status: "valid" | "duplicate" | "invalid" | "warning"; messages: string[] };
+export type JsonImportPreview = {
+  dataset_id: string; total: number; valid: number; duplicates: number; invalid: number;
+  rows: JsonImportRow[]; warnings?: string[]; can_import: boolean;
+};
+export type JsonImportResult = {
+  dataset_id: string; imported_count: number; skipped_count: number;
+  records: Array<{ id: number; name: string; slug: string }>; publication_status: "draft";
+};
+export const previewJsonImport = (t: string, payload: unknown) =>
+  call<JsonImportPreview>("/json-import/preview", t, { method: "POST", body: JSON.stringify(payload) });
+export const commitJsonImport = (t: string, payload: unknown) =>
+  call<JsonImportResult>("/json-import/commit", t, { method: "POST", body: JSON.stringify(payload) });
+
+
+export type JsonEnrichmentChange = {
+  field: string;
+  existing_value: unknown;
+  incoming_value: unknown;
+  action: "fill_missing" | "stage_for_review" | "preserve_conflict" | "already_present" | "link_source" | "missing_source_url";
+};
+export type JsonEnrichmentRow = {
+  row: number;
   name: string;
-  kind: string;
-  license: string;
-  description: string;
-  status: "available" | "needs_api_key";
+  slug: string;
+  status: "enrichable" | "unchanged" | "not_found" | "duplicate";
+  changes: JsonEnrichmentChange[];
+  messages: string[];
 };
-export type ExternalSourceResult = {
-  provider: string;
-  record_type: string;
-  external_id?: string | null;
-  title: string;
-  description?: string | null;
-  url?: string | null;
-  source_url?: string | null;
-  creator?: string | null;
-  license?: string | null;
-  attribution?: string | null;
-  year?: number | string | null;
-  stars?: number | null;
-  updated_at?: string | null;
-  data_quality?: string | null;
+export type JsonEnrichmentPreview = {
+  dataset_id: string;
+  total: number;
+  matched: number;
+  enrichable: number;
+  unchanged: number;
+  not_found: number;
+  fields_to_add: number;
+  conflicts: number;
+  rows: JsonEnrichmentRow[];
+  can_enrich: boolean;
 };
-export type ExternalSourceSearch = {
-  provider: string;
-  query: string;
-  count: number;
-  results: ExternalSourceResult[];
-  publication_status: "discovery_only";
-  notice: string;
+export type JsonEnrichmentResult = {
+  dataset_id: string;
+  updated_count: number;
+  unchanged_count: number;
+  fields_added: number;
+  conflicts_preserved: number;
+  staged_for_review: number;
+  sources_linked: number;
+  records: Array<{ id: number; name: string; slug: string }>;
+  publication_status: "unchanged";
 };
-export const externalProviders = (t: string) =>
-  call<ExternalProvider[]>("/external-sources/providers", t);
-export const searchExternalSources = (t: string, provider: string, query: string, limit = 8) =>
-  call<ExternalSourceSearch>("/external-sources/search?provider=" + encodeURIComponent(provider) + "&q=" + encodeURIComponent(query) + "&limit=" + limit, t);
+export const previewJsonEnrichment = (t: string, payload: unknown) =>
+  call<JsonEnrichmentPreview>("/json-import/enrichment/preview", t, { method: "POST", body: JSON.stringify(payload) });
+export const commitJsonEnrichment = (t: string, payload: unknown) =>
+  call<JsonEnrichmentResult>("/json-import/enrichment/commit", t, { method: "POST", body: JSON.stringify(payload) });

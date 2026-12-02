@@ -366,3 +366,11 @@ button { cursor: pointer; }
 @media(max-width:700px){.source-hero{grid-template-columns:1fr;min-height:0;padding:2rem 0}.source-radar{width:220px}.source-provider-rail{grid-template-columns:repeat(2,minmax(0,1fr))}.source-query-form{grid-template-columns:1fr}.source-results-grid{grid-template-columns:1fr}.source-result-card{min-height:0}.source-results-heading{align-items:start;flex-direction:column}}
 @media(max-width:420px){.source-provider-card{gap:.5rem;padding:.65rem}.source-provider-card__status{font-size:.4rem}.source-provider-card strong{font-size:.63rem}.source-provider-card__icon{width:29px;height:29px}.source-result-metadata>div{grid-template-columns:76px minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.source-console *,.source-console *:before,.source-console *:after,.source-auth-panel,.source-provider-card,.source-result-card,.source-radar,.source-radar__ring,.source-radar__sweep,.source-radar__node,.source-empty-state__glyph{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* JSON importer workspace */
+.json-dropzone{display:flex;min-height:290px;flex-direction:column;align-items:center;justify-content:center;gap:.65rem;border:1px dashed #3A526A;background:radial-gradient(ellipse at center,rgba(6,182,212,.07),rgba(8,13,20,.82) 68%);padding:2rem;text-align:center;transition:border-color .2s,background .2s,transform .2s}
+.json-dropzone:before{position:absolute;content:"";pointer-events:none}
+.json-dropzone.is-dragging{border-color:var(--accent-2);background:rgba(6,182,212,.09);transform:scale(1.01);box-shadow:inset 0 0 35px rgba(6,182,212,.06)}
+.json-dropzone__icon{display:grid;width:62px;height:62px;place-items:center;border:1px solid rgba(6,182,212,.32);color:var(--accent-2);background:rgba(6,182,212,.045);box-shadow:0 0 28px rgba(6,182,212,.06);animation:source-radar-pulse 4s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.json-dropzone,.json-dropzone__icon{animation:none!important;transition:none!important}}
