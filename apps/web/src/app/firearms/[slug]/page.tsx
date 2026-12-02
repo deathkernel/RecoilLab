@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair, Activity, Gauge, Cog } from "lucide-react";
+import { HudPanel } from "@/components/ui/hud-panel";
 import { notFound } from "next/navigation";
 import { getFirearm } from "@/lib/api/firearms";
 
@@ -113,33 +114,29 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
   return (
     <main className="game-shell min-h-screen">
-      <header className="hud-topbar">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 sm:px-8">
-          <Link href="/" className="text-sm font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
-          <Link href="/firearms" className="inline-flex items-center gap-2 text-sm text-[var(--muted)] transition hover:text-[var(--foreground)]"><ArrowLeft size={14}/> Archive</Link>
-        </div>
-      </header>
+      <div className="profile-breadcrumb"><Link href="/firearms"><ArrowLeft size={13}/> ARCHIVE</Link><span>/</span><span>{firearm.category?.name ?? "FIREARM"}</span><span>/</span><span>RECORD RL-{String(firearm.id).padStart(4,"0")}</span></div>
 
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <section className="grid gap-8 pb-10 pt-12 sm:pb-14 sm:pt-16 lg:grid-cols-[.82fr_1.18fr] lg:items-center lg:gap-16 lg:pt-20">
-          <div>
-            <p className="text-[.66rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">{firearm.category?.name ?? "Firearm"} <span className="mx-2 text-[var(--line)]">/</span> Archive record</p>
-            <h1 className="editorial-serif mt-6 max-w-2xl text-5xl leading-[.98] tracking-[-.055em] sm:text-6xl lg:text-7xl">{firearm.name}</h1>
-            {firearm.summary ? <p className="mt-7 max-w-xl text-base leading-8 text-[var(--muted)]">{firearm.summary}</p> : null}
-            <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs"><span className="inline-flex items-center gap-3 text-[var(--muted)]"><span className="h-px w-8 bg-[var(--accent)]"/>RECOILLAB FIREARM DOSSIER</span><Link href={"/compare?left=" + encodeURIComponent(firearm.slug)} className="inline-flex items-center gap-2 text-[var(--accent)] transition hover:text-white">Compare this model <ArrowRightLeft size={13}/></Link></div>
+        <section className="profile-hero">
+          <div className="profile-hero__copy">
+            <p className="hud-label">MODEL DOSSIER / ${String(firearm.id).padStart(4,"0")} </p>
+            <h1>{firearm.name}</h1>
+            {firearm.summary ? <p className="profile-hero__summary">{firearm.summary}</p> : null}
+            <div className="profile-hero__tags"><span className="hud-chip hud-chip--amber">{firearm.category?.name ?? "ARCHIVE RECORD"}</span><span className="hud-chip hud-chip--cyan">{firearm.country?.name ?? "COUNTRY UNRECORDED"}</span><span className="hud-chip">{firearm.introduction_year ?? "DATE UNRECORDED"}</span></div>
+            <Link href={"/compare?left=" + encodeURIComponent(firearm.slug)} className="profile-compare-link">ADD TO COMPARISON <ArrowRightLeft size={14}/></Link>
+            <p className="profile-hero__note">EDUCATIONAL REFERENCE · SOURCE-LED RECORD · NOT AN OPERATING GUIDE</p>
           </div>
-
-          <figure className="min-w-0">
-            <div className="relative flex min-h-[280px] items-center justify-center overflow-hidden border border-[var(--line)] bg-[var(--surface)] p-5 sm:min-h-[400px] sm:p-8">
-              {heroMedia ? <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} className="max-h-[480px] w-full object-contain"/> : <p className="text-sm text-[var(--muted)]">No approved photograph available.</p>}
-              {heroMedia ? <span className="absolute bottom-4 left-4 text-[.6rem] uppercase tracking-[.18em] text-[var(--muted)]">Primary archive image</span> : null}
+          <HudPanel className="inspection-panel" eyebrow="VISUAL REFERENCE" title="Archive imagery" code="IMG / 01">
+            <div className="inspection-image">
+              {heroMedia ? <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} /> : <div className="inspection-empty"><Crosshair size={54}/><span>NO APPROVED IMAGE</span></div>}
+              <span className="inspection-image__cross">X: 000 / Y: 000</span>
+              <span className="inspection-image__caption">{heroMedia?.title ?? "SCHEMATIC / IMAGE NOT AVAILABLE"}</span>
             </div>
-            {heroMedia ? <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]"><span>{heroMedia.title}{heroMedia.creator ? " · " + heroMedia.creator : ""}</span><span>{heroMedia.license_name ?? ""}</span></figcaption> : null}
-          </figure>
+          </HudPanel>
         </section>
 
         {identityFacts.length ? (
-          <section aria-label="Key facts" className="grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
+          <section aria-label="Key facts" className="profile-facts grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
             {identityFacts.map((fact)=>(
               <div key={fact.label} className="border-b border-[var(--line)] py-5 sm:px-5 lg:border-b-0 lg:border-r lg:first:pl-0 lg:last:border-r-0">
                 <p className="text-[.62rem] font-semibold uppercase tracking-[.16em] text-[var(--muted)]">{fact.label}</p>
@@ -150,14 +147,14 @@ export default async function FirearmProfilePage({ params }: PageParams) {
         ) : null}
 
         {navigation.length ? (
-          <nav aria-label="On this page" className="sticky top-0 z-30 -mx-5 mt-2 border-b border-[var(--line)] bg-[var(--background)]/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
+          <nav aria-label="On this page" className="profile-tabs sticky top-0 z-30 -mx-5 mt-2 border-b border-[var(--line)] bg-[var(--background)]/95 px-5 backdrop-blur sm:-mx-8 sm:px-8">
             <div className="mx-auto flex max-w-7xl gap-6 overflow-x-auto">
               {navigation.map((item)=><a key={item.id} href={"#" + item.id} className="whitespace-nowrap border-b border-transparent py-4 text-xs text-[var(--muted)] transition hover:border-[var(--accent)] hover:text-[var(--foreground)]">{item.label}</a>)}
             </div>
           </nav>
         ) : null}
 
-        <div className="mx-auto max-w-6xl">
+        <div className="mx-auto max-w-6xl profile-content">
           {firearm.technical_overview ? (
             <section id="overview" className="scroll-mt-24 grid gap-6 border-b border-[var(--line)] py-14 sm:grid-cols-[.7fr_1.3fr] sm:gap-12 sm:py-20">
               <div><p className="text-[.65rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">01 / The subject</p><h2 className="editorial-serif mt-3 text-3xl sm:text-4xl">At a glance</h2></div>
@@ -179,7 +176,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
 
           {technicalFeatures.length ? (
             <section id="features" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
-              <SectionHeading number="03" eyebrow="Construction & engineering" title="Design details" note="The recorded design characteristics of this specific model."/>
+              <SectionHeading number="03" eyebrow="Construction & engineering" title="Action mechanism & design" note="Historical and descriptive documentation only. This section does not provide assembly, modification or operating instructions."/>
               <div className="sm:ml-[112px]">
                 {technicalFeatures.map((feature,index)=>(
                   <article key={displayValue(feature.title) + "-" + index} className="grid gap-4 border-t border-[var(--line)] py-7 sm:grid-cols-[64px_240px_1fr] sm:gap-6">
