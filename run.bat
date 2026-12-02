@@ -98,12 +98,6 @@ if errorlevel 1 (
   echo ERROR: GitHub fetch failed. Check internet access and repository permissions.
   goto :fail
 )
-git show-ref --verify --quiet "refs/remotes/origin/%FEATURE_BRANCH%"
-if errorlevel 1 (
-  echo ERROR: Remote branch origin/%FEATURE_BRANCH% was not found.
-  goto :fail
-)
-
 for /f "delims=" %%B in ('git branch --show-current') do set "FEATURE_BRANCH=%%B"
 if not defined FEATURE_BRANCH (
   echo ERROR: No active Git branch was detected. Check out a branch before running this file.
