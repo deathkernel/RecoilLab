@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair, Activity, Cog, Gauge } from "lucide-react";
 import { HudPanel } from "@/components/ui/hud-panel";
 import { notFound } from "next/navigation";
 import { getFirearm } from "@/lib/api/firearms";
