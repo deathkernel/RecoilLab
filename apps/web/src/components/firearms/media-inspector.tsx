@@ -72,7 +72,7 @@ export function MediaInspector({ media }: { media: InspectorMedia[] }) {
       <section className="media-inspector" aria-label="Photograph inspector">
         <div className="media-inspector__heading">
           <div>
-            <p className="hud-label">VISUAL RECORD / CURATED VIEW</p>
+            <p className="hud-label">VISUAL RECORD / SELECTED VIEW</p>
             <h2 className="editorial-serif">Photographs & records</h2>
           </div>
           <span className="telemetry">{uniqueMedia.length} UNIQUE IMAGES</span>
