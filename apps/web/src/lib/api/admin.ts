@@ -104,5 +104,16 @@ export type ExternalSourceSearch = {
 };
 export const externalProviders = (t: string) =>
   call<ExternalProvider[]>("/external-sources/providers", t);
-export const searchExternalSources = (t: string, provider: string, query: string, limit = 8) =>
-  call<ExternalSourceSearch>("/external-sources/search?provider=" + encodeURIComponent(provider) + "&q=" + encodeURIComponent(query) + "&limit=" + limit, t);
+export type JsonImportRow = { row: number; name: string; slug: string; status: "valid" | "duplicate" | "invalid" | "warning"; messages: string[] };
+export type JsonImportPreview = {
+  dataset_id: string; total: number; valid: number; duplicates: number; invalid: number;
+  rows: JsonImportRow[]; can_import: boolean;
+};
+export type JsonImportResult = {
+  dataset_id: string; imported_count: number; skipped_count: number;
+  records: Array<{ id: number; name: string; slug: string }>; publication_status: "draft";
+};
+export const previewJsonImport = (t: string, payload: unknown) =>
+  call<JsonImportPreview>("/json-import/preview", t, { method: "POST", body: JSON.stringify(payload) });
+export const commitJsonImport = (t: string, payload: unknown) =>
+  call<JsonImportResult>("/json-import/commit", t, { method: "POST", body: JSON.stringify(payload) });
