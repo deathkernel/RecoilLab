@@ -73,7 +73,7 @@ export const updateHistoricalEvent=(t:string,id:number,d:Record<string,unknown>)
 export type JsonImportRow = { row: number; name: string; slug: string; status: "valid" | "duplicate" | "invalid" | "warning"; messages: string[] };
 export type JsonImportPreview = {
   dataset_id: string; total: number; valid: number; duplicates: number; invalid: number;
-  rows: JsonImportRow[]; can_import: boolean;
+  rows: JsonImportRow[]; warnings?: string[]; can_import: boolean;
 };
 export type JsonImportResult = {
   dataset_id: string; imported_count: number; skipped_count: number;
