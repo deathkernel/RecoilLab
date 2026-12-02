@@ -241,7 +241,7 @@ export default function ExternalSourcesPage() {
             })}
             <div className="mt-5 border border-[var(--line)] bg-[#0B1119] p-4">
               <p className="source-eyebrow">Provider note</p>
-              <p className="mt-2 text-[11px] leading-6 text-[var(--muted)]">Public API access does not automatically grant reuse rights. Check each record's licence and provenance.</p>
+              <p className="mt-2 text-[11px] leading-6 text-[var(--muted)]">Public API access does not automatically grant reuse rights. Check each record&apos;s licence and provenance.</p>
             </div>
           </aside>
 
