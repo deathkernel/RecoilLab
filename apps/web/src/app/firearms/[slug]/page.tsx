@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair, Activity, Cog, Gauge } from "lucide-react";
 import { HudPanel } from "@/components/ui/hud-panel";
@@ -128,7 +129,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           </div>
           <HudPanel className="inspection-panel" eyebrow="VISUAL REFERENCE" title="Archive imagery" code="IMG / 01">
             <div className="inspection-image">
-              {heroMedia ? <img src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} /> : <div className="inspection-empty"><Crosshair size={54}/><span>NO APPROVED IMAGE</span></div>}
+              {heroMedia ? <Image src={heroMedia.asset_url} alt={heroMedia.alt_text || heroMedia.title} width={1200} height={800} unoptimized /> : <div className="inspection-empty"><Crosshair size={54}/><span>NO APPROVED IMAGE</span></div>}
               <span className="inspection-image__cross">X: 000 / Y: 000</span>
               <span className="inspection-image__caption">{heroMedia?.title ?? "SCHEMATIC / IMAGE NOT AVAILABLE"}</span>
             </div>
@@ -242,7 +243,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
                     ))}
                   </dl>
                 ) : null}
-                {dimensionDiagramUrl ? <figure className="self-start"><div className="flex min-h-[220px] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-5 sm:min-h-[320px]"><img src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || firearm.name + " dimension drawing"} className="max-h-[440px] w-full object-contain"/></div><figcaption className="mt-3 text-xs text-[var(--muted)]">Dimension reference drawing</figcaption></figure> : null}
+                {dimensionDiagramUrl ? <figure className="self-start"><div className="flex min-h-[220px] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-5 sm:min-h-[320px]"><Image src={dimensionDiagramUrl} alt={firearm.dimension_diagram_alt || firearm.name + " dimension drawing"} width={1200} height={800} unoptimized className="max-h-[440px] w-full object-contain"/></div><figcaption className="mt-3 text-xs text-[var(--muted)]">Dimension reference drawing</figcaption></figure> : null}
               </div>
             </section>
           ) : null}
@@ -345,7 +346,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
               {archiveMedia.map((media,index)=>(
                 <figure key={media.id} className={index === 0 ? "sm:col-span-2" : ""}>
                   <div className={index === 0 ? "flex aspect-[16/9] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4" : "flex aspect-[4/3] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4"}>
-                    <img src={media.asset_url} alt={media.alt_text || media.title} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
+                    <Image src={media.asset_url} alt={media.alt_text || media.title} width={1200} height={900} unoptimized loading="lazy" className="h-full w-full object-contain"/>
                   </div>
                   <figcaption className="mt-3">
                     <p className="text-sm">{media.title}</p>
