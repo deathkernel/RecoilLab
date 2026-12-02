@@ -276,6 +276,7 @@ export default function JsonImporterPage() {
 
         {preview && <section className="mt-10">
           <div className="source-results-heading"><div><p className="source-eyebrow">03 / Validation report</p><h2 className="editorial-serif mt-2 text-3xl">Dataset preview</h2><p className="mt-2 text-xs text-[var(--muted)]">{String(payload?.title || preview.dataset_id)}</p></div><span className="source-scan-state"><ShieldCheck size={14} /> PREVIEW COMPLETE</span></div>
+          {preview.warnings?.map((warning) => <p key={warning} className="mt-4 border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-xs leading-5 text-amber-200">{warning}</p>)}
           <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
             {[["TOTAL", preview.total], ["VALID", preview.valid], ["DUPLICATES", preview.duplicates], ["INVALID", preview.invalid]].map(([label, value]) => <div key={label} className="border border-[var(--line)] bg-[#101721] p-4"><p className="source-eyebrow">{label}</p><p className="mt-2 text-3xl font-semibold tabular-nums">{value}</p></div>)}
           </div>
