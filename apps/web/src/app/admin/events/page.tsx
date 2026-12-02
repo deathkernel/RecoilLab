@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CalendarDays, Plus, RefreshCw, Save } from "lucide-react";
+import { ArrowLeft, CalendarDays, RefreshCw, Save } from "lucide-react";
 import * as API from "@/lib/api/admin";
 
 const field = "w-full rounded-lg border border-[var(--line)] bg-[#111412] px-3 py-2.5 text-sm outline-none focus:border-[var(--accent)]";
