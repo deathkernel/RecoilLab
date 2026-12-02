@@ -101,3 +101,31 @@ class EnrichmentCommitResult(BaseModel):
     sources_linked: int
     records: list[dict[str, Any]]
     publication_status: str = "unchanged"
+
+
+
+class CleanupBatchRead(BaseModel):
+    dataset_id: str
+    record_count: int
+    draft_count: int
+    non_draft_count: int
+
+
+class CleanupRecordRead(BaseModel):
+    id: int
+    name: str
+    slug: str
+    publication_status: str
+
+
+class CleanupPreviewRequest(BaseModel):
+    dataset_id: str = Field(min_length=1, max_length=120)
+
+
+class CleanupPreviewResponse(BaseModel):
+    dataset_id: str
+    total: int
+    deletable: int
+    blocked: int
+    records: list[CleanupRecordRead]
+    warnings: list[str] = Field(default_factory=list)
