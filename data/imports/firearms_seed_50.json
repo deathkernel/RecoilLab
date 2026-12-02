@@ -1,0 +1,1680 @@
+{
+  "schema_version": "1.0.0",
+  "dataset_id": "recoillab-firearms-seed-50",
+  "title": "RecoilLab Firearms Catalogue Seed — 53 Models",
+  "language": "en",
+  "created_date": "2026-12-02",
+  "record_count": 53,
+  "data_policy": {
+    "purpose": "Historical and identification reference catalogue.",
+    "status": "draft_import_only",
+    "note": "This seed dataset is not a verified technical specification database. Wikipedia links are discovery references, not primary-source verification. All records require editorial review before publication.",
+    "unknown_values": "Use null or empty arrays; do not infer missing specifications.",
+    "media": "No image URLs are included. Add media only after checking the individual file licence, creator and attribution."
+  },
+  "firearms": [
+    {
+      "slug": "glock-17",
+      "name": "Glock 17",
+      "manufacturer": "Glock",
+      "country": "Austria",
+      "category": "Pistol",
+      "introduction_year": 1982,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "Full-size polymer-framed service pistol introduced by Glock in the early 1980s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Glock 17 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Glock_17",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "glock-19",
+      "name": "Glock 19",
+      "manufacturer": "Glock",
+      "country": "Austria",
+      "category": "Pistol",
+      "introduction_year": 1988,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "Compact member of the Glock pistol family, introduced in the late 1980s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Glock 19 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Glock_19",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "glock-18",
+      "name": "Glock 18",
+      "manufacturer": "Glock",
+      "country": "Austria",
+      "category": "Pistol",
+      "introduction_year": 1986,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "Select-fire variant of the Glock 17 family developed for specialist use.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Glock 18 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Glock_18",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "beretta-92fs",
+      "name": "Beretta 92FS",
+      "manufacturer": "Beretta",
+      "country": "Italy",
+      "category": "Pistol",
+      "introduction_year": 1975,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "Service pistol from Beretta's 92 series, adopted by several military and law-enforcement organisations.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Beretta 92FS — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Beretta_92",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "beretta-80x-cheetah",
+      "name": "Beretta 80X Cheetah",
+      "manufacturer": "Beretta",
+      "country": "Italy",
+      "category": "Pistol",
+      "introduction_year": 2023,
+      "cartridges": [
+        ".380 ACP"
+      ],
+      "summary": "Modernised compact member of Beretta's Cheetah pistol family.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Beretta 80X Cheetah — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Beretta_80X_Cheetah",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "sig-sauer-p226",
+      "name": "SIG Sauer P226",
+      "manufacturer": "SIG Sauer",
+      "country": "Switzerland / Germany",
+      "category": "Pistol",
+      "introduction_year": 1984,
+      "cartridges": [
+        "9×19mm Parabellum",
+        ".40 S&W",
+        ".357 SIG"
+      ],
+      "summary": "Service pistol developed by SIG Sauer and widely adopted by military and police users.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "SIG Sauer P226 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/SIG_Sauer_P226",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "sig-sauer-p320",
+      "name": "SIG Sauer P320",
+      "manufacturer": "SIG Sauer",
+      "country": "United States",
+      "category": "Pistol",
+      "introduction_year": 2014,
+      "cartridges": [
+        "9×19mm Parabellum",
+        ".40 S&W",
+        ".45 ACP"
+      ],
+      "summary": "Modular striker-fired pistol platform introduced in the 2010s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "SIG Sauer P320 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/SIG_Sauer_P320",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "colt-m1911",
+      "name": "Colt M1911",
+      "manufacturer": "Colt",
+      "country": "United States",
+      "category": "Pistol",
+      "introduction_year": 1911,
+      "cartridges": [
+        ".45 ACP"
+      ],
+      "summary": "Historic semi-automatic pistol designed by John Browning and adopted by the US military in 1911.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Colt M1911 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/M1911_pistol",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "browning-hi-power",
+      "name": "Browning Hi-Power",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium",
+      "category": "Pistol",
+      "introduction_year": 1935,
+      "cartridges": [
+        "9×19mm Parabellum",
+        ".40 S&W"
+      ],
+      "summary": "Influential service pistol designed by John Browning and completed by Dieudonné Saive.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Browning Hi-Power — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Browning_Hi-Power",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "cz-75",
+      "name": "CZ 75",
+      "manufacturer": "Česká zbrojovka",
+      "country": "Czechoslovakia",
+      "category": "Pistol",
+      "introduction_year": 1975,
+      "cartridges": [
+        "9×19mm Parabellum",
+        ".40 S&W"
+      ],
+      "summary": "Czech-designed service pistol whose design influenced many later handgun models.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "CZ 75 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/CZ_75",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "cz-p-10-c",
+      "name": "CZ P-10 C",
+      "manufacturer": "Česká zbrojovka",
+      "country": "Czech Republic",
+      "category": "Pistol",
+      "introduction_year": 2017,
+      "cartridges": [
+        "9×19mm Parabellum",
+        ".40 S&W"
+      ],
+      "summary": "Compact polymer-framed striker-fired pistol introduced in the late 2010s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "CZ P-10 C — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/CZ_P-10",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "heckler-koch-usp",
+      "name": "Heckler & Koch USP",
+      "manufacturer": "Heckler & Koch",
+      "country": "Germany",
+      "category": "Pistol",
+      "introduction_year": 1993,
+      "cartridges": [
+        "9×19mm Parabellum",
+        ".40 S&W",
+        ".45 ACP"
+      ],
+      "summary": "Universal Self-loading Pistol family introduced by Heckler & Koch in the 1990s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Heckler & Koch USP — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Heckler_%26_Koch_USP",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "heckler-koch-vp9",
+      "name": "Heckler & Koch VP9",
+      "manufacturer": "Heckler & Koch",
+      "country": "Germany",
+      "category": "Pistol",
+      "introduction_year": 2014,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "Striker-fired service pistol family introduced as the SFP9 in some markets.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Heckler & Koch VP9 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Heckler_%26_Koch_VP9",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "walther-ppk",
+      "name": "Walther PPK",
+      "manufacturer": "Walther",
+      "country": "Germany",
+      "category": "Pistol",
+      "introduction_year": 1931,
+      "cartridges": [
+        ".32 ACP",
+        ".380 ACP"
+      ],
+      "summary": "Compact German pistol introduced in the early 1930s and widely recognised in popular culture.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Walther PPK — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Walther_PPK",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "walther-p38",
+      "name": "Walther P38",
+      "manufacturer": "Walther",
+      "country": "Germany",
+      "category": "Pistol",
+      "introduction_year": 1938,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "German service pistol developed before the Second World War and used extensively during it.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Walther P38 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Walther_P38",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "fn-five-seven",
+      "name": "FN Five-seveN",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium",
+      "category": "Pistol",
+      "introduction_year": 1998,
+      "cartridges": [
+        "5.7×28mm"
+      ],
+      "summary": "Polymer-framed pistol developed around the 5.7×28mm cartridge family.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "FN Five-seveN — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/FN_Five-seveN",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "desert-eagle",
+      "name": "Desert Eagle",
+      "manufacturer": "Magnum Research",
+      "country": "United States",
+      "category": "Pistol",
+      "introduction_year": 1983,
+      "cartridges": [
+        ".357 Magnum",
+        ".44 Magnum",
+        ".50 Action Express"
+      ],
+      "summary": "Large gas-operated semi-automatic pistol developed by Magnum Research with later production by partner manufacturers.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Desert Eagle — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Desert_Eagle",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "makarov-pistol",
+      "name": "Makarov pistol",
+      "manufacturer": "Izhevsk Mechanical Plant",
+      "country": "Soviet Union",
+      "category": "Pistol",
+      "introduction_year": 1951,
+      "cartridges": [
+        "9×18mm Makarov"
+      ],
+      "summary": "Soviet service pistol adopted in the early 1950s and associated with the Makarov design.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Makarov pistol — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Makarov_pistol",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "tokarev-tt-33",
+      "name": "Tokarev TT-33",
+      "manufacturer": "Tula Arms Plant",
+      "country": "Soviet Union",
+      "category": "Pistol",
+      "introduction_year": 1933,
+      "cartridges": [
+        "7.62×25mm Tokarev"
+      ],
+      "summary": "Soviet semi-automatic service pistol designed by Fedor Tokarev.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Tokarev TT-33 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/TT_pistol",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "ruger-mark-iv",
+      "name": "Ruger Mark IV",
+      "manufacturer": "Sturm, Ruger & Co.",
+      "country": "United States",
+      "category": "Pistol",
+      "introduction_year": 2016,
+      "cartridges": [
+        ".22 LR"
+      ],
+      "summary": "Rimfire target and sporting pistol in Ruger's long-running Mark series.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Ruger Mark IV — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Ruger_Mark_IV",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "ak-47",
+      "name": "AK-47",
+      "manufacturer": "Kalashnikov Concern",
+      "country": "Soviet Union",
+      "category": "Assault rifle",
+      "introduction_year": 1949,
+      "cartridges": [
+        "7.62×39mm"
+      ],
+      "summary": "Soviet-designed select-fire rifle adopted in 1949 and influential worldwide.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "AK-47 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/AK-47",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "akm",
+      "name": "AKM",
+      "manufacturer": "Kalashnikov Concern",
+      "country": "Soviet Union",
+      "category": "Assault rifle",
+      "introduction_year": 1959,
+      "cartridges": [
+        "7.62×39mm"
+      ],
+      "summary": "Updated and widely produced modernised version of the AK-47 pattern.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "AKM — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/AKM",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "ak-74",
+      "name": "AK-74",
+      "manufacturer": "Kalashnikov Concern",
+      "country": "Soviet Union",
+      "category": "Assault rifle",
+      "introduction_year": 1974,
+      "cartridges": [
+        "5.45×39mm"
+      ],
+      "summary": "Soviet service rifle introduced in the 1970s as a successor within the Kalashnikov family.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "AK-74 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/AK-74",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "ak-12",
+      "name": "AK-12",
+      "manufacturer": "Kalashnikov Concern",
+      "country": "Russia",
+      "category": "Assault rifle",
+      "introduction_year": 2018,
+      "cartridges": [
+        "5.45×39mm"
+      ],
+      "summary": "Modern Russian service rifle in the Kalashnikov family, adopted in the late 2010s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "AK-12 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/AK-12",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "m16-rifle",
+      "name": "M16 rifle",
+      "manufacturer": "Colt",
+      "country": "United States",
+      "category": "Assault rifle",
+      "introduction_year": 1964,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "US service rifle derived from the AR-15 design and adopted during the Vietnam era.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "M16 rifle — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/M16_rifle",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "m4-carbine",
+      "name": "M4 carbine",
+      "manufacturer": "Colt",
+      "country": "United States",
+      "category": "Carbine",
+      "introduction_year": 1994,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "Compact member of the US M16-derived service rifle family.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "M4 carbine — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/M4_carbine",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "fn-scar",
+      "name": "FN SCAR",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium",
+      "category": "Assault rifle",
+      "introduction_year": 2009,
+      "cartridges": [
+        "5.56×45mm NATO",
+        "7.62×51mm NATO"
+      ],
+      "summary": "Modular rifle family developed by FN for a US special operations requirement.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "FN SCAR — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/FN_SCAR",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "heckler-koch-g36",
+      "name": "Heckler & Koch G36",
+      "manufacturer": "Heckler & Koch",
+      "country": "Germany",
+      "category": "Assault rifle",
+      "introduction_year": 1995,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "German service rifle introduced in the 1990s and adopted by the Bundeswehr.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Heckler & Koch G36 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Heckler_%26_Koch_G36",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "steyr-aug",
+      "name": "Steyr AUG",
+      "manufacturer": "Steyr Arms",
+      "country": "Austria",
+      "category": "Assault rifle",
+      "introduction_year": 1977,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "Bullpup rifle family adopted by Austria and exported internationally.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Steyr AUG — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Steyr_AUG",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "famas",
+      "name": "FAMAS",
+      "manufacturer": "GIAT",
+      "country": "France",
+      "category": "Assault rifle",
+      "introduction_year": 1978,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "French bullpup service rifle used by the French armed forces for several decades.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "FAMAS — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/FAMAS",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "iwi-tavor-tar-21",
+      "name": "IWI Tavor TAR-21",
+      "manufacturer": "Israel Weapon Industries",
+      "country": "Israel",
+      "category": "Assault rifle",
+      "introduction_year": 2001,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "Israeli bullpup rifle family developed by Israel Weapon Industries.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "IWI Tavor TAR-21 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/IWI_Tavor",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "imi-galil",
+      "name": "IMI Galil",
+      "manufacturer": "Israel Military Industries",
+      "country": "Israel",
+      "category": "Assault rifle",
+      "introduction_year": 1972,
+      "cartridges": [
+        "5.56×45mm NATO",
+        "7.62×51mm NATO"
+      ],
+      "summary": "Israeli rifle family developed in the late 1960s and adopted in the early 1970s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "IMI Galil — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/IMI_Galil",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "fn-fal",
+      "name": "FN FAL",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium",
+      "category": "Battle rifle",
+      "introduction_year": 1953,
+      "cartridges": [
+        "7.62×51mm NATO"
+      ],
+      "summary": "Belgian-designed battle rifle adopted by numerous countries during the Cold War.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "FN FAL — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/FN_FAL",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "heckler-koch-g3",
+      "name": "Heckler & Koch G3",
+      "manufacturer": "Heckler & Koch",
+      "country": "Germany",
+      "category": "Battle rifle",
+      "introduction_year": 1959,
+      "cartridges": [
+        "7.62×51mm NATO"
+      ],
+      "summary": "German battle rifle adopted by the Bundeswehr in 1959 and widely exported.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Heckler & Koch G3 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Heckler_%26_Koch_G3",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "m14-rifle",
+      "name": "M14 rifle",
+      "manufacturer": "Springfield Armory",
+      "country": "United States",
+      "category": "Battle rifle",
+      "introduction_year": 1959,
+      "cartridges": [
+        "7.62×51mm NATO"
+      ],
+      "summary": "US service rifle adopted in 1959, later largely replaced in frontline roles by the M16.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "M14 rifle — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/M14_rifle",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "lee-enfield",
+      "name": "Lee-Enfield",
+      "manufacturer": "Royal Small Arms Factory",
+      "country": "United Kingdom",
+      "category": "Bolt-action rifle",
+      "introduction_year": 1895,
+      "cartridges": [
+        ".303 British"
+      ],
+      "summary": "British bolt-action service rifle family used by the British Empire and Commonwealth.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Lee-Enfield — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Lee-Enfield",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "mauser-98",
+      "name": "Mauser 98",
+      "manufacturer": "Mauser",
+      "country": "Germany",
+      "category": "Bolt-action rifle",
+      "introduction_year": 1898,
+      "cartridges": [
+        "7.92×57mm Mauser"
+      ],
+      "summary": "Influential German bolt-action rifle design that became a foundation for many later sporting and military rifles.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Mauser 98 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Gewehr_98",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "mosinnagant",
+      "name": "Mosin–Nagant",
+      "manufacturer": "Imperial Russian Government",
+      "country": "Russian Empire",
+      "category": "Bolt-action rifle",
+      "introduction_year": 1891,
+      "cartridges": [
+        "7.62×54mmR"
+      ],
+      "summary": "Russian bolt-action rifle adopted in 1891 and used through multiple major conflicts.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Mosin–Nagant — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Mosin-Nagant",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "springfield-m1903",
+      "name": "Springfield M1903",
+      "manufacturer": "Springfield Armory",
+      "country": "United States",
+      "category": "Bolt-action rifle",
+      "introduction_year": 1903,
+      "cartridges": [
+        ".30-06 Springfield"
+      ],
+      "summary": "US bolt-action service rifle adopted in the early twentieth century.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Springfield M1903 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/M1903_Springfield",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "barrett-m82",
+      "name": "Barrett M82",
+      "manufacturer": "Barrett Firearms",
+      "country": "United States",
+      "category": "Anti-materiel rifle",
+      "introduction_year": 1982,
+      "cartridges": [
+        ".50 BMG"
+      ],
+      "summary": "Large-calibre semi-automatic rifle developed by Barrett Firearms in the 1980s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Barrett M82 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Barrett_M82",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "accuracy-international-arctic-warfare",
+      "name": "Accuracy International Arctic Warfare",
+      "manufacturer": "Accuracy International",
+      "country": "United Kingdom",
+      "category": "Bolt-action rifle",
+      "introduction_year": 1988,
+      "cartridges": [
+        "7.62×51mm NATO",
+        ".338 Lapua Magnum"
+      ],
+      "summary": "British precision rifle family adopted by military and police organisations in several countries.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Accuracy International Arctic Warfare — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Accuracy_International_Arctic_Warfare",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "remington-870",
+      "name": "Remington 870",
+      "manufacturer": "Remington Arms",
+      "country": "United States",
+      "category": "Shotgun",
+      "introduction_year": 1950,
+      "cartridges": [
+        "12 gauge",
+        "16 gauge",
+        "20 gauge"
+      ],
+      "summary": "Pump-action shotgun introduced in 1950 and produced in numerous sporting and law-enforcement configurations.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Remington 870 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Remington_870",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "mossberg-500",
+      "name": "Mossberg 500",
+      "manufacturer": "O.F. Mossberg & Sons",
+      "country": "United States",
+      "category": "Shotgun",
+      "introduction_year": 1961,
+      "cartridges": [
+        "12 gauge",
+        "20 gauge",
+        ".410 bore"
+      ],
+      "summary": "Pump-action shotgun family introduced in the early 1960s for sporting and general-purpose use.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Mossberg 500 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Mossberg_500",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "benelli-m4",
+      "name": "Benelli M4",
+      "manufacturer": "Benelli Armi",
+      "country": "Italy",
+      "category": "Shotgun",
+      "introduction_year": 1998,
+      "cartridges": [
+        "12 gauge"
+      ],
+      "summary": "Semi-automatic shotgun adopted by the US military as the M1014.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Benelli M4 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Benelli_M4",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "spas-12",
+      "name": "SPAS-12",
+      "manufacturer": "Franchi",
+      "country": "Italy",
+      "category": "Shotgun",
+      "introduction_year": 1979,
+      "cartridges": [
+        "12 gauge"
+      ],
+      "summary": "Dual-mode shotgun developed by Franchi and produced from the late 1970s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "SPAS-12 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Franchi_SPAS-12",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "uzi",
+      "name": "Uzi",
+      "manufacturer": "Israel Military Industries",
+      "country": "Israel",
+      "category": "Submachine gun",
+      "introduction_year": 1954,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "Israeli submachine gun designed by Uziel Gal and adopted in the 1950s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Uzi — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Uzi",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "heckler-koch-mp5",
+      "name": "Heckler & Koch MP5",
+      "manufacturer": "Heckler & Koch",
+      "country": "Germany",
+      "category": "Submachine gun",
+      "introduction_year": 1966,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "German submachine gun family introduced in the 1960s and widely used by specialist police units.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Heckler & Koch MP5 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Heckler_%26_Koch_MP5",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "fn-p90",
+      "name": "FN P90",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium",
+      "category": "Personal defense weapon",
+      "introduction_year": 1990,
+      "cartridges": [
+        "5.7×28mm"
+      ],
+      "summary": "Compact personal-defence weapon designed around the 5.7×28mm cartridge.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "FN P90 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/FN_P90",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "thompson-submachine-gun",
+      "name": "Thompson submachine gun",
+      "manufacturer": "Auto-Ordnance",
+      "country": "United States",
+      "category": "Submachine gun",
+      "introduction_year": 1921,
+      "cartridges": [
+        ".45 ACP"
+      ],
+      "summary": "American submachine gun developed after the First World War and widely associated with the interwar period.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Thompson submachine gun — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Thompson_submachine_gun",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "mp-40",
+      "name": "MP 40",
+      "manufacturer": "Erma Werke",
+      "country": "Germany",
+      "category": "Submachine gun",
+      "introduction_year": 1940,
+      "cartridges": [
+        "9×19mm Parabellum"
+      ],
+      "summary": "German Second World War submachine gun commonly known as the MP 40.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "MP 40 — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/MP_40",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "bren-gun",
+      "name": "Bren gun",
+      "manufacturer": "Royal Small Arms Factory",
+      "country": "United Kingdom",
+      "category": "Light machine gun",
+      "introduction_year": 1938,
+      "cartridges": [
+        ".303 British",
+        "7.92×57mm Mauser"
+      ],
+      "summary": "British light machine gun derived from the Czechoslovak ZB design and used during the Second World War.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "Bren gun — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/Bren_light_machine_gun",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "fn-mag",
+      "name": "FN MAG",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium",
+      "category": "General-purpose machine gun",
+      "introduction_year": 1958,
+      "cartridges": [
+        "7.62×51mm NATO"
+      ],
+      "summary": "Belgian general-purpose machine gun adopted by many armed forces and known in US service as the M240.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "FN MAG — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/FN_MAG",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    },
+    {
+      "slug": "m249-light-machine-gun",
+      "name": "M249 light machine gun",
+      "manufacturer": "Fabrique Nationale",
+      "country": "Belgium / United States",
+      "category": "Light machine gun",
+      "introduction_year": 1984,
+      "cartridges": [
+        "5.56×45mm NATO"
+      ],
+      "summary": "US designation for the FN Minimi light machine gun adopted in the 1980s.",
+      "historical_background": null,
+      "development_history": null,
+      "service_history": null,
+      "production_history": null,
+      "technical_data": [],
+      "technical_features": [],
+      "dimensions": [],
+      "sources": [
+        {
+          "title": "M249 light machine gun — reference article",
+          "publisher": "Wikipedia (secondary reference)",
+          "source_type": "reference",
+          "url": "https://en.wikipedia.org/wiki/M249_light_machine_gun",
+          "claim_scope": "Initial model identification and broad historical context only; verify technical and production claims against primary sources.",
+          "license_note": "Article text is generally CC BY-SA; verify individual page and media terms before reuse.",
+          "verification_status": "needs_editorial_verification"
+        }
+      ],
+      "publication_status": "draft"
+    }
+  ]
+}
