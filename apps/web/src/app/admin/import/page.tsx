@@ -307,6 +307,7 @@ export default function JsonImporterPage() {
               ["UNCHANGED", enrichmentPreview.unchanged],
               ["FIELDS TO ADD", enrichmentPreview.fields_to_add],
               ["CONFLICTS", enrichmentPreview.conflicts],
+              ["NOT FOUND", enrichmentPreview.not_found],
             ].map(([label, value]) => <div key={label} className="border border-[var(--line)] bg-[#101721] p-4"><p className="source-eyebrow">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p></div>)}
           </div>
           {enrichmentPreview.not_found > 0 && <p className="mt-3 text-xs text-amber-200">{enrichmentPreview.not_found} records did not match an existing slug and will be skipped. Enrichment never creates firearms.</p>}
@@ -318,24 +319,25 @@ export default function JsonImporterPage() {
                   <span className="font-mono text-[var(--accent-2)]">{change.field}</span>
                   <span className="text-[var(--muted)]">Existing: {displayValue(change.existing_value)}</span>
                   <span>Incoming: {displayValue(change.incoming_value)}</span>
-                  <span className={change.action === "fill_missing" || change.action === "link_source" ? "text-emerald-300" : change.action === "preserve_conflict" ? "text-amber-200" : "text-[var(--muted)]"}>{change.action.replaceAll("_", " ")}</span>
+                  <span className={change.action === "fill_missing" || change.action === "link_source" ? "text-emerald-300" : change.action === "stage_for_review" || change.action === "preserve_conflict" ? "text-amber-200" : "text-[var(--muted)]"}>{change.action.replaceAll("_", " ")}</span>
                 </div>)}
               </div>}
               {row.messages.map((message) => <p key={message} className="mt-2 text-[10px] text-amber-200">{message}</p>)}
             </article>)}
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="max-w-2xl text-[11px] leading-5 text-[var(--muted)]">Only empty catalogue fields are filled. Different incoming values are preserved as conflicts in the editorial revision. Sources are linked with unverified assertions. Publication status is never changed.</p>
+            <p className="max-w-2xl text-[11px] leading-5 text-[var(--muted)]">Only empty fields on draft records are filled. Missing fields on published records are staged for editorial review. Conflicting values are preserved in the revision log; sources remain unverified. Publication status is never changed.</p>
             <button onClick={applyEnrichment} disabled={busy || !enrichmentPreview.can_enrich || Boolean(enrichmentResult)} className={primary}><Database size={14} />{busy ? "APPLYING…" : enrichmentResult ? "ENRICHMENT SAVED" : "APPLY SAFE ENRICHMENT"}</button>
           </div>
         </section>}
 
         {enrichmentResult && <section className="mt-8 border border-emerald-400/25 bg-emerald-400/5 p-5">
           <div className="flex items-center gap-2 text-emerald-300"><Check size={18} /><strong className="text-sm">Enrichment complete</strong></div>
-          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
             {[
               ["RECORDS UPDATED", enrichmentResult.updated_count],
               ["FIELDS ADDED", enrichmentResult.fields_added],
+              ["STAGED FOR REVIEW", enrichmentResult.staged_for_review],
               ["CONFLICTS PRESERVED", enrichmentResult.conflicts_preserved],
               ["SOURCES LINKED", enrichmentResult.sources_linked],
             ].map(([label, value]) => <div key={label}><p className="source-eyebrow">{label}</p><p className="mt-1 text-2xl tabular-nums">{value}</p></div>)}
