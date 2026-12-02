@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRightLeft, ArrowUpRight, Scale } from "lucide-react";
 
@@ -83,7 +84,7 @@ function ModelColumn({ firearm }: { firearm: FirearmDetail }) {
     <div className="min-w-0">
       <div className="flex min-h-48 items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4">
         {media ? (
-          <img src={media.asset_url} alt={media.alt_text || media.title} className="max-h-64 w-full object-contain"/>
+          <Image src={media.asset_url} alt={media.alt_text || media.title} width={1200} height={800} unoptimized className="max-h-64 w-full object-contain"/>
         ) : (
           <span className="text-xs text-[var(--muted)]">No approved photograph</span>
         )}
@@ -335,7 +336,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
                   <div className="mt-8 grid gap-6 md:grid-cols-2">
                     {[left, right].map((item) => {
                       const src = safeHttpUrl(item.dimension_diagram_url);
-                      return <figure key={item.id}><div className="flex min-h-48 items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4">{src ? <img src={src} alt={item.dimension_diagram_alt || item.name + " dimension drawing"} className="max-h-72 w-full object-contain"/> : <span className="text-xs text-[var(--muted)]">No dimension drawing recorded</span>}</div><figcaption className="mt-2 text-xs text-[var(--muted)]">{item.name}</figcaption></figure>;
+                      return <figure key={item.id}><div className="flex min-h-48 items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4">{src ? <Image src={src} alt={item.dimension_diagram_alt || item.name + " dimension drawing"} width={1200} height={800} unoptimized className="max-h-72 w-full object-contain"/> : <span className="text-xs text-[var(--muted)]">No dimension drawing recorded</span>}</div><figcaption className="mt-2 text-xs text-[var(--muted)]">{item.name}</figcaption></figure>;
                     })}
                   </div>
                 ) : null}
