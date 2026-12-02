@@ -49,3 +49,23 @@ export const createCartridge=(t:string,d:Record<string,unknown>)=>call<AdminCart
 export const updateCartridge=(t:string,id:number,d:Record<string,unknown>)=>call<AdminCartridge>("/cartridges/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
 export const createVariant=(t:string,firearmId:number,d:Record<string,unknown>)=>call<AdminVariant>("/firearms/"+firearmId+"/variants",t,{method:"POST",body:JSON.stringify(d)});
 export const updateVariant=(t:string,firearmId:number,variantId:number,d:Record<string,unknown>)=>call<AdminVariant>("/firearms/"+firearmId+"/variants/"+variantId,t,{method:"PATCH",body:JSON.stringify(d)});
+
+
+export type AdminHistoricalEvent = {
+  id: number;
+  title: string;
+  date_precision: "exact_day" | "year_only" | "approximate" | "disputed";
+  event_date?: string | null;
+  year?: number | null;
+  date_display?: string | null;
+  description?: string | null;
+  editorial_notes?: string | null;
+  firearm_ids: number[];
+  source_ids: number[];
+  sources: AdminSource[];
+  created_at?: string | null;
+  updated_at?: string | null;
+};
+export const historicalEvents=(t:string)=>call<AdminHistoricalEvent[]>("/historical-events?limit=500",t);
+export const createHistoricalEvent=(t:string,d:Record<string,unknown>)=>call<AdminHistoricalEvent>("/historical-events",t,{method:"POST",body:JSON.stringify(d)});
+export const updateHistoricalEvent=(t:string,id:number,d:Record<string,unknown>)=>call<AdminHistoricalEvent>("/historical-events/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
