@@ -96,6 +96,7 @@ class EnrichmentCommitResult(BaseModel):
     unchanged_count: int
     fields_added: int
     conflicts_preserved: int
+    staged_for_review: int
     sources_linked: int
     records: list[dict[str, Any]]
     publication_status: str = "unchanged"
