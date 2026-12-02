@@ -218,3 +218,250 @@ def commit_import(db: Session, payload: FirearmJsonFile, actor: AdminUser) -> di
         "records": imported,
         "publication_status": "draft",
     }
+
+
+def _is_empty(value) -> bool:
+    return value is None or value == "" or value == [] or value == {}
+
+
+def _enrichment_values(firearm: Firearm, item) -> list[dict]:
+    values = [
+        ("manufacturer", firearm.manufacturer.name if firearm.manufacturer else None, item.manufacturer),
+        ("country", firearm.country.name if firearm.country else None, item.country),
+        ("category", firearm.category.name if firearm.category else None, item.category),
+        ("introduction_year", firearm.introduction_year, item.introduction_year),
+        ("summary", firearm.summary, item.summary),
+        ("historical_background", firearm.historical_background, item.historical_background),
+        ("development_history", firearm.development_history, item.development_history),
+        ("service_history", firearm.service_history, item.service_history),
+        ("production_history", firearm.production_history, item.production_history),
+        ("operating_mechanism", firearm.operating_mechanism, item.operating_mechanism),
+        ("action_type", firearm.action_type, item.action_type),
+        ("technical_data", firearm.technical_data or [], item.technical_data),
+        ("technical_features", firearm.technical_features or [], item.technical_features),
+        ("dimensions", firearm.dimensions or [], item.dimensions),
+        ("cartridges", sorted(cartridge.name for cartridge in firearm.cartridges), sorted(item.cartridges)),
+    ]
+    changes = []
+    for field, existing, incoming in values:
+        if _is_empty(incoming):
+            continue
+        if _is_empty(existing):
+            action = "fill_missing"
+        elif existing == incoming or (
+            isinstance(existing, str) and isinstance(incoming, str)
+            and existing.strip().casefold() == incoming.strip().casefold()
+        ):
+            action = "already_present"
+        else:
+            action = "preserve_conflict"
+        changes.append({
+            "field": field,
+            "existing_value": existing,
+            "incoming_value": incoming,
+            "action": action,
+        })
+
+    linked_source_urls = {
+        assertion.source.url for assertion in firearm.assertions
+        if assertion.source and assertion.source.url
+    }
+    for source in item.sources:
+        url = str(source.url) if source.url else None
+        if not url:
+            changes.append({
+                "field": "source:" + source.title,
+                "existing_value": None,
+                "incoming_value": source.title,
+                "action": "missing_source_url",
+            })
+            continue
+        changes.append({
+            "field": "source:" + source.title,
+            "existing_value": url if url in linked_source_urls else None,
+            "incoming_value": url,
+            "action": "already_present" if url in linked_source_urls else "link_source",
+        })
+    return changes
+
+
+def preview_enrichment(db: Session, payload: FirearmJsonFile) -> EnrichmentPreviewResponse:
+    rows: list[EnrichmentRowResult] = []
+    matched = enrichable = unchanged = not_found = fields_to_add = conflicts = 0
+
+    for index, item in enumerate(payload.firearms, start=1):
+        slug = item.slug or make_slug(item.name)
+        firearm = db.scalar(select(Firearm).where(Firearm.slug == slug))
+        if firearm is None:
+            not_found += 1
+            rows.append(EnrichmentRowResult(
+                row=index, name=item.name, slug=slug, status="not_found",
+                messages=["No existing catalogue record matches this slug; enrichment will not create a new firearm."],
+            ))
+            continue
+
+        matched += 1
+        changes = _enrichment_values(firearm, item)
+        additions = sum(change["action"] in {"fill_missing", "link_source"} for change in changes)
+        row_conflicts = sum(change["action"] == "preserve_conflict" for change in changes)
+        fields_to_add += additions
+        conflicts += row_conflicts
+        if additions:
+            enrichable += 1
+            status = "enrichable"
+        else:
+            unchanged += 1
+            status = "unchanged"
+        rows.append(EnrichmentRowResult(
+            row=index, name=firearm.name, slug=slug, status=status, changes=changes,
+            messages=(
+                ["Existing populated fields will be preserved; differing incoming values are recorded as conflicts."]
+                if row_conflicts else []
+            ),
+        ))
+
+    return EnrichmentPreviewResponse(
+        dataset_id=payload.dataset_id, total=len(payload.firearms), matched=matched,
+        enrichable=enrichable, unchanged=unchanged, not_found=not_found,
+        fields_to_add=fields_to_add, conflicts=conflicts, rows=rows,
+        can_enrich=fields_to_add > 0,
+    )
+
+
+def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -> dict:
+    preview = preview_enrichment(db, payload)
+    rows_by_slug = {row.slug: row for row in preview.rows}
+    updated_records: list[dict] = []
+    fields_added = conflicts_preserved = sources_linked = unchanged_count = 0
+
+    try:
+        for item in payload.firearms:
+            slug = item.slug or make_slug(item.name)
+            preview_row = rows_by_slug.get(slug)
+            if preview_row is None or preview_row.status == "not_found":
+                continue
+            firearm = db.scalar(select(Firearm).where(Firearm.slug == slug))
+            if firearm is None:
+                continue
+
+            added_fields: list[str] = []
+            preserved_conflicts: list[dict] = []
+            for change in preview_row.changes:
+                if change.action == "fill_missing":
+                    field = change.field
+                    incoming = change.incoming_value
+                    if field == "manufacturer":
+                        country = _get_or_create_country(db, item.country)
+                        firearm.manufacturer = _get_or_create_manufacturer(db, item.manufacturer, country)
+                    elif field == "country":
+                        firearm.country = _get_or_create_country(db, item.country)
+                    elif field == "category":
+                        firearm.category = _get_or_create_category(db, item.category)
+                    elif field == "cartridges":
+                        firearm.cartridges = [_get_or_create_cartridge(db, name) for name in item.cartridges]
+                    else:
+                        setattr(firearm, field, incoming)
+                    added_fields.append(field)
+                    fields_added += 1
+                elif change.action == "preserve_conflict":
+                    preserved_conflicts.append({
+                        "field": change.field,
+                        "existing": change.existing_value,
+                        "incoming": change.incoming_value,
+                    })
+                    conflicts_preserved += 1
+                elif change.action == "link_source":
+                    reference = next(
+                        source for source in item.sources
+                        if ("source:" + source.title) == change.field
+                    )
+                    source_url = str(reference.url)
+                    source = db.scalar(select(Source).where(Source.url == source_url))
+                    if source is None:
+                        source = Source(
+                            source_type="reference",
+                            title=reference.title,
+                            author=reference.author,
+                            publisher=reference.publisher,
+                            published_year=reference.published_year,
+                            url=source_url,
+                            notes=(
+                                "Licence: " + (reference.license_note or "not stated")
+                                + " | Claim scope: " + (reference.claim_scope or "not specified")
+                                + " | Import verification: "
+                                + (reference.verification_status or "needs_editorial_verification")
+                            ),
+                        )
+                        db.add(source)
+                        db.flush()
+
+                    claim_parts = [
+                        f"{label}: {value}" for label, value in (
+                            ("Summary", item.summary),
+                            ("Historical background", item.historical_background),
+                            ("Development history", item.development_history),
+                            ("Service history", item.service_history),
+                            ("Production history", item.production_history),
+                            ("Introduction year", item.introduction_year),
+                            ("Operating mechanism", item.operating_mechanism),
+                            ("Action type", item.action_type),
+                            ("Technical data", item.technical_data),
+                            ("Technical features", item.technical_features),
+                            ("Dimensions", item.dimensions),
+                            ("Cartridges", item.cartridges),
+                        ) if not _is_empty(value)
+                    ]
+                    claim_text = "\\n".join(claim_parts) or (
+                        "Reference linked for editorial research. Claim scope: "
+                        + (reference.claim_scope or "not specified")
+                    )
+                    existing_assertion = db.scalar(select(SourceAssertion.id).where(
+                        SourceAssertion.firearm_id == firearm.id,
+                        SourceAssertion.source_id == source.id,
+                        SourceAssertion.claim_text == claim_text,
+                    ))
+                    if existing_assertion is None:
+                        db.add(SourceAssertion(
+                            firearm_id=firearm.id, source_id=source.id,
+                            claim_text=claim_text[:20000], claim_type="historical",
+                            confidence="unassessed", verification_status="unverified",
+                        ))
+                    sources_linked += 1
+
+            if added_fields or preserved_conflicts or sources_linked:
+                db.add(EditorialRevision(
+                    firearm_id=firearm.id,
+                    actor_user_id=actor.id,
+                    action="json_enriched",
+                    from_status=firearm.publication_status,
+                    to_status=firearm.publication_status,
+                    changes={
+                        "dataset_id": payload.dataset_id,
+                        "fields_added": added_fields,
+                        "conflicts_preserved": preserved_conflicts,
+                        "sources_linked": sources_linked,
+                        "publication_status_unchanged": True,
+                    },
+                ))
+                updated_records.append({"id": firearm.id, "name": firearm.name, "slug": firearm.slug})
+            else:
+                unchanged_count += 1
+
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Enrichment conflicted with a catalogue constraint. No changes were committed; refresh the preview.") from exc
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "dataset_id": payload.dataset_id,
+        "updated_count": len(updated_records),
+        "unchanged_count": unchanged_count + preview.not_found,
+        "fields_added": fields_added,
+        "conflicts_preserved": conflicts_preserved,
+        "sources_linked": sources_linked,
+        "records": updated_records,
+        "publication_status": "unchanged",
+    }
