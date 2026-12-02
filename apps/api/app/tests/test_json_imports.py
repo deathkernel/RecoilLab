@@ -97,3 +97,104 @@ def test_commit_skips_duplicate_and_does_not_overwrite_existing_record(db_sessio
     assert result["skipped_count"] == 1
     assert existing.name == "Existing Name"
     assert existing.summary == "Keep this record"
+
+
+def test_enrichment_preview_finds_missing_fields_and_preserves_conflicts(db_session):
+    from app.modules.json_imports.service import preview_enrichment
+
+    existing = Firearm(
+        name="Example Pistol",
+        slug="example-pistol",
+        summary="Editor-written summary that must be preserved.",
+        publication_status="published",
+    )
+    db_session.add(existing)
+    db_session.flush()
+
+    preview = preview_enrichment(db_session, sample_payload())
+
+    assert preview.total == 1
+    assert preview.matched == 1
+    assert preview.enrichable == 1
+    assert preview.not_found == 0
+    row = preview.rows[0]
+    assert row.status == "enrichable"
+    actions = {change.field: change.action for change in row.changes}
+    assert actions["summary"] == "preserve_conflict"
+    assert actions["introduction_year"] == "fill_missing"
+    assert actions["manufacturer"] == "fill_missing"
+    assert actions["source:Example reference"] == "link_source"
+
+
+def test_commit_enrichment_fills_only_missing_fields_and_keeps_publication_status(db_session):
+    from app.modules.json_imports.service import commit_enrichment
+
+    existing = Firearm(
+        name="Example Pistol",
+        slug="example-pistol",
+        summary="Keep this editorial summary.",
+        publication_status="published",
+    )
+    db_session.add(existing)
+    db_session.flush()
+    actor = AdminUser(
+        email="enrich@example.org",
+        full_name="Enrichment Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+
+    result = commit_enrichment(db_session, sample_payload(), actor)
+
+    db_session.refresh(existing)
+    assertion = db_session.query(SourceAssertion).filter_by(firearm_id=existing.id).one()
+    assert result["updated_count"] == 1
+    assert result["fields_added"] >= 4
+    assert result["conflicts_preserved"] == 1
+    assert result["sources_linked"] == 1
+    assert existing.summary == "Keep this editorial summary."
+    assert existing.introduction_year == 2001
+    assert existing.manufacturer.name == "Example Arms"
+    assert existing.country.name == "Example Republic"
+    assert existing.category.name == "Pistol"
+    assert [item.name for item in existing.cartridges] == ["Example cartridge"]
+    assert existing.publication_status == "published"
+    assert assertion.verification_status == "unverified"
+    assert assertion.confidence == "unassessed"
+
+
+def test_enrichment_preview_does_not_create_missing_firearms(db_session):
+    from app.modules.json_imports.service import preview_enrichment
+
+    preview = preview_enrichment(db_session, sample_payload())
+
+    assert preview.matched == 0
+    assert preview.not_found == 1
+    assert preview.enrichable == 0
+    assert preview.can_enrich is False
+    assert preview.rows[0].status == "not_found"
+
+
+def test_enrichment_commit_is_idempotent_for_source_assertions(db_session):
+    from app.modules.json_imports.service import commit_enrichment
+
+    existing = Firearm(name="Example Pistol", slug="example-pistol", publication_status="draft")
+    db_session.add(existing)
+    actor = AdminUser(
+        email="repeat@example.org",
+        full_name="Repeat Admin",
+        password_hash="not-used-in-this-test",
+        role="admin",
+    )
+    db_session.add(actor)
+    db_session.flush()
+
+    first = commit_enrichment(db_session, sample_payload(), actor)
+    second = commit_enrichment(db_session, sample_payload(), actor)
+
+    assertions = db_session.query(SourceAssertion).filter_by(firearm_id=existing.id).all()
+    assert first["sources_linked"] == 1
+    assert second["sources_linked"] == 0
+    assert len(assertions) == 1
