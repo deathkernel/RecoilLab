@@ -83,3 +83,45 @@ export const previewJsonImport = (t: string, payload: unknown) =>
   call<JsonImportPreview>("/json-import/preview", t, { method: "POST", body: JSON.stringify(payload) });
 export const commitJsonImport = (t: string, payload: unknown) =>
   call<JsonImportResult>("/json-import/commit", t, { method: "POST", body: JSON.stringify(payload) });
+
+
+export type JsonEnrichmentChange = {
+  field: string;
+  existing_value: unknown;
+  incoming_value: unknown;
+  action: "fill_missing" | "preserve_conflict" | "already_present" | "link_source" | "missing_source_url";
+};
+export type JsonEnrichmentRow = {
+  row: number;
+  name: string;
+  slug: string;
+  status: "enrichable" | "unchanged" | "not_found";
+  changes: JsonEnrichmentChange[];
+  messages: string[];
+};
+export type JsonEnrichmentPreview = {
+  dataset_id: string;
+  total: number;
+  matched: number;
+  enrichable: number;
+  unchanged: number;
+  not_found: number;
+  fields_to_add: number;
+  conflicts: number;
+  rows: JsonEnrichmentRow[];
+  can_enrich: boolean;
+};
+export type JsonEnrichmentResult = {
+  dataset_id: string;
+  updated_count: number;
+  unchanged_count: number;
+  fields_added: number;
+  conflicts_preserved: number;
+  sources_linked: number;
+  records: Array<{ id: number; name: string; slug: string }>;
+  publication_status: "unchanged";
+};
+export const previewJsonEnrichment = (t: string, payload: unknown) =>
+  call<JsonEnrichmentPreview>("/json-import/enrichment/preview", t, { method: "POST", body: JSON.stringify(payload) });
+export const commitJsonEnrichment = (t: string, payload: unknown) =>
+  call<JsonEnrichmentResult>("/json-import/enrichment/commit", t, { method: "POST", body: JSON.stringify(payload) });
