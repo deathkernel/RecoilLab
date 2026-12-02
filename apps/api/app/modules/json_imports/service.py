@@ -7,10 +7,21 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.entities import (
-    AdminUser, Category, Cartridge, Country, EditorialRevision, Firearm,
-    Manufacturer, Source, SourceAssertion,
+    AdminUser,
+    Cartridge,
+    Category,
+    Country,
+    EditorialRevision,
+    Firearm,
+    Manufacturer,
+    Source,
+    SourceAssertion,
 )
-from app.modules.json_imports.schemas import FirearmJsonFile, ImportPreviewResponse, ImportRowResult
+from app.modules.json_imports.schemas import (
+    FirearmJsonFile,
+    ImportPreviewResponse,
+    ImportRowResult,
+)
 
 
 def make_slug(value: str) -> str:
