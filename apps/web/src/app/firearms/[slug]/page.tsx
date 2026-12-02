@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair, Activity, Cog, Gauge } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair, Activity, Cog, Gauge, AlertTriangle } from "lucide-react";
 import { HudPanel } from "@/components/ui/hud-panel";
+import { MediaInspector } from "@/components/firearms/media-inspector";
 import { notFound } from "next/navigation";
 import { getFirearm } from "@/lib/api/firearms";
 
@@ -33,6 +34,16 @@ function safeHttpUrl(value: unknown): string | null {
 function displayValue(value: unknown): string {
   if (typeof value === "string" || typeof value === "number") return String(value);
   return "";
+}
+
+function extractGeneration(value: unknown): number | null {
+  if (typeof value !== "string") return null;
+  const match = value.match(/\\b(?:gen(?:eration)?)[\\s._-]*(\\d+)\\b/i);
+  return match ? Number(match[1]) : null;
+}
+
+function collectGenerations(values: unknown[]): number[] {
+  return [...new Set(values.map(extractGeneration).filter((value): value is number => value !== null))];
 }
 
 function SourceLink({ title, url }: { title?: unknown; url?: unknown }) {
@@ -90,6 +101,27 @@ export default async function FirearmProfilePage({ params }: PageParams) {
     technicalGroups.set(group, groupItems);
   }
 
+  // A dossier must not combine imagery and measurements explicitly tagged
+  // to different generations. If the source metadata exposes a conflict,
+  // withhold the affected measurements until the archive record is corrected.
+  const heroGenerations = collectGenerations([heroMedia?.title, heroMedia?.alt_text]);
+  const specificationGenerations = collectGenerations(
+    technicalItems.flatMap((item) => [item.label, item.value, item.unit, item.note, item.source_title]),
+  );
+  const dimensionGenerations = collectGenerations(
+    dimensions.flatMap((item) => [item.reference, item.label, item.value, item.unit, item.source_title]),
+  );
+  const featureGenerations = collectGenerations(
+    technicalFeatures.flatMap((item) => [item.title, item.description, item.source_title]),
+  );
+  const dossierGenerations = [...new Set([
+    ...heroGenerations,
+    ...specificationGenerations,
+    ...dimensionGenerations,
+    ...featureGenerations,
+  ])];
+  const generationConflict = dossierGenerations.length > 1;
+
   const hasHistory = Boolean(firearm.historical_background || firearm.development_history || firearm.service_history || firearm.production_history);
   const identityFacts = [
     { label: "Manufacturer", value: firearm.manufacturer?.name },
@@ -103,8 +135,8 @@ export default async function FirearmProfilePage({ params }: PageParams) {
     { id: "overview", label: "Overview", visible: Boolean(firearm.technical_overview) },
     { id: "history", label: "History", visible: hasHistory },
     { id: "features", label: "Design", visible: technicalFeatures.length > 0 },
-    { id: "technical-data", label: "Specifications", visible: technicalGroups.size > 0 },
-    { id: "dimensions", label: "Dimensions", visible: dimensions.length > 0 || Boolean(dimensionDiagramUrl) },
+    { id: "technical-data", label: "Specifications", visible: technicalGroups.size > 0 && !generationConflict },
+    { id: "dimensions", label: "Dimensions", visible: (dimensions.length > 0 || Boolean(dimensionDiagramUrl)) && !generationConflict },
     { id: "variants", label: "Variants", visible: firearm.variants.length > 0 },
     { id: "people", label: "Designers", visible: firearm.designers.length > 0 },
     { id: "timeline", label: "Timeline", visible: firearm.historical_events.length > 0 },
@@ -126,6 +158,16 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             <div className="profile-hero__tags"><span className="hud-chip hud-chip--amber">{firearm.category?.name ?? "ARCHIVE RECORD"}</span><span className="hud-chip hud-chip--cyan">{firearm.country?.name ?? "COUNTRY UNRECORDED"}</span><span className="hud-chip">{firearm.introduction_year ?? "DATE UNRECORDED"}</span></div>
             <Link href={"/compare?left=" + encodeURIComponent(firearm.slug)} className="profile-compare-link">ADD TO COMPARISON <ArrowRightLeft size={14}/></Link>
             <p className="profile-hero__note">EDUCATIONAL REFERENCE · SOURCE-LED RECORD · NOT AN OPERATING GUIDE</p>
+            {generationConflict ? (
+              <div role="alert" className="generation-integrity-warning">
+                <AlertTriangle size={16} />
+                <div>
+                  <strong>GENERATION DATA CONFLICT</strong>
+                  <p>This record contains source metadata for more than one generation. Specifications and dimensions are temporarily withheld so mismatched measurements are not presented as one model configuration.</p>
+                  <span>DETECTED REFERENCES: {dossierGenerations.map((generation) => `GEN ${generation}`).join(" / ")}</span>
+                </div>
+              </div>
+            ) : null}
           </div>
           <HudPanel className="inspection-panel" eyebrow="VISUAL REFERENCE" title="Archive imagery" code="IMG / 01">
             <div className="inspection-image">
@@ -200,7 +242,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             </section>
           ) : null}
 
-          {technicalGroups.size ? (
+          {technicalGroups.size && !generationConflict ? (
             <section id="technical-data" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
               <SectionHeading number="04" eyebrow="Measured record" title="Technical specifications" note="Values are presented as recorded for this model. Source notes remain attached to individual entries."/>
               <div className="sm:ml-[112px]">
@@ -225,7 +267,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
             </section>
           ) : null}
 
-          {dimensions.length || dimensionDiagramUrl ? (
+          {(dimensions.length || dimensionDiagramUrl) && !generationConflict ? (
             <section id="dimensions" className="scroll-mt-24 border-t border-[var(--line)] py-14 sm:py-20">
               <SectionHeading number="05" eyebrow="Physical reference" title="Dimensions & proportions"/>
               <div className="grid gap-8 sm:ml-[112px] lg:grid-cols-[.85fr_1.15fr] lg:gap-12">
@@ -336,30 +378,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           ) : null}
         </div>
 
-        {archiveMedia.length ? (
-          <section id="photographs" className="border-t border-[var(--line)] py-14 sm:py-20">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-              <div><p className="text-[.65rem] font-semibold uppercase tracking-[.2em] text-[var(--accent-2)]">Archive imagery</p><h2 className="editorial-serif mt-2 text-3xl sm:text-4xl">Photographs & records</h2></div>
-              <span className="text-xs text-[var(--muted)]">{archiveMedia.length} {archiveMedia.length === 1 ? "image" : "images"}</span>
-            </div>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {archiveMedia.map((media,index)=>(
-                <figure key={media.id} className={index === 0 ? "sm:col-span-2" : ""}>
-                  <div className={index === 0 ? "flex aspect-[16/9] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4" : "flex aspect-[4/3] items-center justify-center border border-[var(--line)] bg-[var(--surface)] p-4"}>
-                    <Image src={media.asset_url} alt={media.alt_text || media.title} width={1200} height={900} unoptimized loading="lazy" className="h-full w-full object-contain"/>
-                  </div>
-                  <figcaption className="mt-3">
-                    <p className="text-sm">{media.title}</p>
-                    <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{media.attribution || media.creator || media.rights_holder || "Creator not recorded"}{media.license_name ? " · " + media.license_name : ""}</p>
-                    {media.source_url ? <div className="mt-2"><SourceLink title="Original source" url={media.source_url}/></div> : null}
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] py-7 text-xs text-[var(--muted)]">
+        {heroMedia || archiveMedia.length ? <MediaInspector media={[...(heroMedia ? [heroMedia] : []), ...archiveMedia]} /> : null}\n\n        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--line)] py-7 text-xs text-[var(--muted)]">
           <Link href="/" className="font-semibold tracking-[.16em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
           <Link href="/firearms" className="inline-flex items-center gap-2 transition hover:text-[var(--foreground)]"><FileText size={13}/> Browse archive</Link>
         </footer>
