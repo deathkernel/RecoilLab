@@ -239,8 +239,8 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
   const dimensionRows = left && right && !sameModel ? buildDimensionRows(left, right) : [];
 
   return (
-    <main className="min-h-screen">
-      <header className="border-b border-[var(--line)]">
+    <main className="game-shell min-h-screen">
+      <header className="hud-topbar">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 lg:px-10">
           <Link href="/" className="text-sm font-semibold tracking-[.18em]">RECOILLAB<span className="text-[var(--accent)]">.</span></Link>
           <Link href="/firearms" className="inline-flex items-center gap-2 text-sm text-[var(--muted)] hover:text-[var(--foreground)]"><ArrowLeft size={14}/> Archive</Link>
@@ -250,14 +250,14 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
       <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10 lg:py-16">
         <div className="max-w-3xl">
           <p className="eyebrow">Research tool / Model comparison</p>
-          <h1 className="editorial-serif mt-4 text-5xl leading-tight tracking-[-.045em] sm:text-6xl">Two models.<br/><span className="text-[var(--accent)] italic">One clear view.</span></h1>
+          <h1 className="mt-4 text-5xl font-bold leading-tight tracking-[-.06em] sm:text-6xl">Two models.<br/><span className="text-[var(--accent)]">One clear view.</span></h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-[var(--muted)]">Compare published RecoilLab records side by side. Only documented details are shown; missing data stays clearly marked.</p>
         </div>
 
-        <form action="/compare" method="get" className="mt-10 grid gap-5 border-y border-[var(--line)] py-7 md:grid-cols-[1fr_auto_1fr_auto] md:items-end">
+        <form action="/compare" method="get" className="mt-10 grid gap-5 border-y border-[var(--line)] bg-[var(--surface)] p-5 md:grid-cols-[1fr_auto_1fr_auto] md:items-end">
           <label className="block min-w-0">
             <span className="mb-2 block text-xs uppercase tracking-[.15em] text-[var(--muted)]">First model</span>
-            <select name="left" required defaultValue={leftSlug} className="w-full border border-[var(--line)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--accent)]">
+            <select name="left" required defaultValue={leftSlug} className="w-full border border-[var(--line)] bg-[#0B1017] px-4 py-3 text-sm text-[var(--foreground)] outline-none focus:border-[var(--accent-2)]">
               <option value="">Choose a firearm</option>
               {available.map((item: FirearmSummary) => <option key={item.id} value={item.slug}>{item.name}</option>)}
             </select>
@@ -295,7 +295,7 @@ export default async function ComparePage({ searchParams }: { searchParams: Prom
 
         {ready && left && right ? (
           <div className="mt-12">
-            <section className="grid gap-8 border-b border-[var(--line)] pb-12 md:grid-cols-2 md:gap-12">
+            <section className="grid gap-8 border-b border-[var(--line)] pb-12 md:grid-cols-2 md:gap-12 compare-models">
               <ModelColumn firearm={left}/>
               <ModelColumn firearm={right}/>
             </section>
