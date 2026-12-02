@@ -249,6 +249,9 @@ def test_commit_import_processes_only_first_occurrence_of_duplicate_slug(db_sess
     assert preview.valid == 1
     assert preview.duplicates == 1
     assert [row.status for row in preview.rows] == ["valid", "duplicate"]
+    assert preview.warnings == [
+        "record_count says 1, but the file contains 2 records."
+    ]
 
     result = commit_import(db_session, payload, actor)
 
