@@ -1,4 +1,4 @@
-from app.models.entities import AdminUser, Firearm, SourceAssertion
+from app.models.entities import AdminUser, EditorialRevision, Firearm, SourceAssertion
 from app.modules.json_imports.schemas import FirearmJsonFile
 from app.modules.json_imports.service import commit_import, preview_import
 
@@ -342,3 +342,60 @@ def test_repeated_enrichment_does_not_duplicate_pending_proposals(db_session):
         for proposal in revision.changes.get("pending_proposals", [])
     ]
     assert len(proposals) == first["staged_for_review"]
+
+
+
+def test_cleanup_preview_only_selects_records_from_requested_import_batch(db_session):
+    from app.modules.json_imports.service import list_cleanup_batches, preview_seed_cleanup
+
+    seed_one = Firearm(name="Seed One", slug="seed-one", publication_status="draft")
+    seed_two = Firearm(name="Seed Two", slug="seed-two", publication_status="published")
+    unrelated = Firearm(name="Unrelated", slug="unrelated", publication_status="draft")
+    db_session.add_all([seed_one, seed_two, unrelated])
+    db_session.flush()
+    db_session.add_all([
+        EditorialRevision(
+            firearm_id=seed_one.id, action="json_imported",
+            changes={"dataset_id": "recoillab-seed-v1"},
+        ),
+        EditorialRevision(
+            firearm_id=seed_two.id, action="json_imported",
+            changes={"dataset_id": "recoillab-seed-v1"},
+        ),
+        EditorialRevision(
+            firearm_id=unrelated.id, action="json_imported",
+            changes={"dataset_id": "another-batch"},
+        ),
+    ])
+    db_session.flush()
+
+    batches = list_cleanup_batches(db_session)
+    preview = preview_seed_cleanup(db_session, "recoillab-seed-v1")
+
+    assert [(item.dataset_id, item.record_count) for item in batches] == [
+        ("another-batch", 1), ("recoillab-seed-v1", 2)
+    ]
+    assert preview.total == 2
+    assert preview.deletable == 1
+    assert preview.blocked == 1
+    assert {item.slug for item in preview.records} == {"seed-one", "seed-two"}
+    assert any("Non-draft" in warning for warning in preview.warnings)
+    assert db_session.query(Firearm).filter_by(slug="unrelated").count() == 1
+
+
+def test_cleanup_preview_does_not_delete_anything(db_session):
+    from app.modules.json_imports.service import preview_seed_cleanup
+
+    firearm = Firearm(name="Seed Record", slug="seed-record", publication_status="draft")
+    db_session.add(firearm)
+    db_session.flush()
+    db_session.add(EditorialRevision(
+        firearm_id=firearm.id, action="json_imported",
+        changes={"dataset_id": "seed-preview-only"},
+    ))
+    db_session.flush()
+
+    preview = preview_seed_cleanup(db_session, "seed-preview-only")
+
+    assert preview.deletable == 1
+    assert db_session.query(Firearm).filter_by(id=firearm.id).count() == 1
