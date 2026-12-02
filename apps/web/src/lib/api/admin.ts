@@ -89,7 +89,7 @@ export type JsonEnrichmentChange = {
   field: string;
   existing_value: unknown;
   incoming_value: unknown;
-  action: "fill_missing" | "preserve_conflict" | "already_present" | "link_source" | "missing_source_url";
+  action: "fill_missing" | "stage_for_review" | "preserve_conflict" | "already_present" | "link_source" | "missing_source_url";
 };
 export type JsonEnrichmentRow = {
   row: number;
@@ -117,6 +117,7 @@ export type JsonEnrichmentResult = {
   unchanged_count: number;
   fields_added: number;
   conflicts_preserved: number;
+  staged_for_review: number;
   sources_linked: number;
   records: Array<{ id: number; name: string; slug: string }>;
   publication_status: "unchanged";
