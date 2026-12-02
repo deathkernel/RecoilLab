@@ -244,7 +244,17 @@ PROVIDERS = {
         "license": "CC BY-SA", "search": search_wikipedia,
         "description": "Discover historical and manufacturer background articles.",
     },
-    "github_datasets": {\n        "name": "GitHub open datasets", "kind": "dataset_discovery",\n        "license": "Per-repository licence", "search": search_github_datasets,\n        "description": "Discover open-source datasets; inspect their provenance and licence before reuse.",\n    },\n    "gunspec": {\n        "name": "GunSpec", "kind": "firearm_catalogue",\n        "license": "Provider terms; free Explorer limits", "search": search_gunspec,\n        "description": "Optional free-tier firearm summary lookup; requires a local API key.",\n    },\n    "internet_archive": {
+    "github_datasets": {
+        "name": "GitHub open datasets", "kind": "dataset_discovery",
+        "license": "Per-repository licence", "search": search_github_datasets,
+        "description": "Discover open-source datasets; inspect their provenance and licence before reuse.",
+    },
+    "gunspec": {
+        "name": "GunSpec", "kind": "firearm_catalogue",
+        "license": "Provider terms; free Explorer limits", "search": search_gunspec,
+        "description": "Optional free-tier firearm summary lookup; requires a local API key.",
+    },
+    "internet_archive": {
         "name": "Internet Archive", "kind": "archive",
         "license": "Per-item rights", "search": search_internet_archive,
         "description": "Discover historic catalogues, manuals and publications.",
