@@ -353,7 +353,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                     field = change.field
                     incoming = change.incoming_value
                     if field == "manufacturer":
-                        country = _get_or_create_country(db, item.country)
+                        country = firearm.country or _get_or_create_country(db, item.country)
                         firearm.manufacturer = _get_or_create_manufacturer(db, item.manufacturer, country)
                     elif field == "country":
                         firearm.country = _get_or_create_country(db, item.country)
@@ -423,6 +423,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                         "Reference linked for editorial research. Claim scope: "
                         + (reference.claim_scope or "not specified")
                     )
+                    claim_text = claim_text[:20000]
                     existing_assertion = db.scalar(select(SourceAssertion.id).where(
                         SourceAssertion.firearm_id == firearm.id,
                         SourceAssertion.source_id == source.id,
