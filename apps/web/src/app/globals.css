@@ -121,3 +121,78 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion:reduce) {
  *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
+
+
+/* ===== RecoilLab tactical archive layouts ===== */
+.home-hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);background:radial-gradient(ellipse at 77% 44%,#172230 0%,#0A0C10 48%)}
+.home-hero__grid{position:absolute;inset:0;opacity:.2;background-image:linear-gradient(#06B6D414 1px,transparent 1px),linear-gradient(90deg,#06B6D414 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(90deg,transparent,#000)}
+.home-hero__content{position:relative;display:grid;grid-template-columns:1.1fr .7fr;align-items:center;gap:clamp(2rem,7vw,7rem);max-width:1440px;margin:auto;padding:clamp(3rem,9vw,8rem) clamp(1.25rem,4vw,3.5rem)}
+.home-hero__copy h1,.archive-heading h1{margin-top:1.6rem;font-size:clamp(3rem,7.3vw,7.2rem);font-weight:800;letter-spacing:-.075em;line-height:.88}
+.home-hero__copy h1 span,.archive-heading h1 span{color:var(--accent)}
+.home-hero__lede{max-width:590px;margin-top:2rem;color:#A5AFBE;font-size:1rem;line-height:1.9}
+.status-pulse{display:inline-block;width:7px;height:7px;margin-right:.55rem;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px var(--accent-2)}
+.hero-command{display:flex;align-items:center;gap:.8rem;max-width:600px;margin-top:2rem;border:1px solid #303B4D;background:#101722;padding:.8rem 1rem;color:var(--accent-2)}
+.hero-command input{flex:1;min-width:0;background:transparent;color:var(--foreground);outline:none;font-size:.78rem}
+.hero-command button{display:flex;align-items:center;gap:.4rem;color:var(--accent);font:.6rem var(--font-mono);white-space:nowrap}
+.home-hero__meta{display:flex;flex-wrap:wrap;gap:1.5rem;margin-top:2rem;color:#788598;font:.56rem var(--font-mono);letter-spacing:.1em}
+.hero-console{border-color:#334257;background:linear-gradient(145deg,#151D29,#0E131C)}
+.hero-console .hud-panel__content{padding:1.4rem}
+.hero-console__mark{position:relative;display:grid;place-items:center;height:155px;border-bottom:1px solid var(--line);color:var(--accent-2)}
+.hero-console__mark span{position:absolute;color:rgba(6,182,212,.36);font-size:4rem;font-weight:800;letter-spacing:-.1em}
+.hero-console__readout{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding:.85rem 0;font:.55rem var(--font-mono)}
+.hero-console__readout span{color:#7D8A9C}
+.hero-console__readout strong{color:#CBD4E1;font-weight:500;text-align:right}
+.hero-console__readout strong i{display:inline-block;width:6px;height:6px;margin-right:.4rem;border-radius:50%;background:#22C55E}
+.hero-console__disclaimer{margin-top:1rem;color:#7D8A9C;font-size:.68rem;line-height:1.7}
+.home-hero__baseline{position:relative;display:flex;justify-content:space-between;max-width:1440px;margin:auto;border-top:1px solid #1E2430;padding:.8rem clamp(1.25rem,4vw,3.5rem);color:#718095;font:.52rem var(--font-mono);letter-spacing:.1em}
+.home-section,.home-tools{max-width:1440px;margin:auto;padding:clamp(3rem,7vw,6rem) clamp(1.25rem,4vw,3.5rem)}
+.section-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin-bottom:2rem}
+.section-heading h2,.home-tools__intro h2{margin-top:.65rem;font-size:clamp(1.8rem,3vw,2.7rem);font-weight:700;letter-spacing:-.05em}
+.text-link{display:inline-flex;align-items:center;gap:.5rem;color:var(--accent);font:.58rem var(--font-mono);letter-spacing:.08em}
+.collection-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.collection-tile{position:relative;display:flex;min-height:260px;flex-direction:column;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.2rem;transition:background .2s,border-color .2s}
+.collection-tile:hover{background:#121A25}
+.collection-tile__code,.collection-tile__meta{color:#7C899B;font:.53rem var(--font-mono);letter-spacing:.08em}
+.collection-tile__symbol{display:grid;place-items:center;width:64px;height:64px;margin:auto;color:var(--accent-2);border:1px solid #26394B;background:#0D151E}
+.collection-tile strong{font-size:1.5rem;letter-spacing:-.04em}
+.collection-tile__detail{display:flex;align-items:center;justify-content:space-between;margin-top:.45rem;color:var(--muted);font-size:.7rem}
+.collection-tile__detail svg{color:var(--accent)}
+.home-tools{display:grid;grid-template-columns:.85fr 1.15fr;gap:4rem;border-top:1px solid var(--line)}
+.home-tools__intro p:last-child{max-width:430px;margin-top:1rem;color:var(--muted);font-size:.85rem;line-height:1.8}
+.home-tool-list a{display:grid;grid-template-columns:46px 1fr 20px;align-items:center;gap:1rem;border-bottom:1px solid var(--line);padding:1rem 0}
+.home-tool-list a:first-child{border-top:1px solid var(--line)}
+.home-tool-list a>span{display:grid;width:42px;height:42px;place-items:center;border:1px solid #29364A;color:var(--accent-2)}
+.home-tool-list strong,.home-tool-list small{display:block}
+.home-tool-list strong{font-size:.85rem}
+.home-tool-list small{margin-top:.3rem;color:var(--muted);font-size:.68rem}
+.home-tool-list>a>svg{color:var(--accent)}
+.editorial-standard{display:grid;grid-template-columns:.7fr 1.3fr;gap:2rem;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#101620;padding:clamp(2.5rem,6vw,5rem) clamp(1.25rem,calc((100vw - 1340px)/2),5rem)}
+.editorial-standard>span{color:var(--accent-2)}
+.editorial-standard h2{font-size:clamp(1.8rem,4vw,3.4rem);font-weight:700;letter-spacing:-.06em;line-height:1.1}
+.editorial-standard h2 em{color:var(--accent);font-style:normal}
+.editorial-standard p{max-width:680px;margin-top:1rem;color:var(--muted);font-size:.85rem;line-height:1.8}
+.archive-heading{display:grid;grid-template-columns:1fr 220px;align-items:end;gap:2rem;border-bottom:1px solid var(--line);padding-bottom:2rem}
+.archive-heading h1{font-size:clamp(2.6rem,5vw,4.8rem)}
+.archive-heading>div>p:last-child{max-width:650px;margin-top:1rem;color:var(--muted);font-size:.85rem;line-height:1.8}
+.archive-counter .hud-panel__content{display:flex;flex-direction:column;gap:.15rem}
+.archive-counter .hud-panel__content strong{color:var(--accent);font:2.7rem var(--font-mono)}
+.archive-counter .hud-panel__content span{color:#B2BECE;font:.55rem var(--font-mono)}
+.archive-counter .hud-panel__content small{margin-top:.4rem;color:var(--muted);font:.5rem var(--font-mono)}
+.archive-filter-panel{margin-top:2rem}
+.archive-filter-form{display:grid;grid-template-columns:1fr 200px auto;align-items:center;gap:.8rem}
+.archive-search,.archive-filter-select{display:flex;align-items:center;gap:.7rem;min-width:0;border:1px solid var(--line);background:#0B1017;padding:.75rem;color:var(--accent-2)}
+.archive-search input,.archive-filter-select select{width:100%;min-width:0;background:transparent;color:var(--foreground);outline:none;font-size:.72rem}
+.archive-filter-select select option{background:#12161F}
+.archive-filter-form button{display:flex;align-items:center;justify-content:center;gap:.6rem;background:var(--accent);padding:.82rem 1rem;color:#14100A;font:.6rem var(--font-mono);font-weight:700;white-space:nowrap}
+.active-filters{display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem;color:#8796A9;font:.52rem var(--font-mono)}
+.archive-grid-heading{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:2.5rem 0 1.1rem}
+.archive-grid-heading h2{margin-top:.4rem;font-size:1.5rem;font-weight:700;letter-spacing:-.04em}
+.telemetry{color:var(--accent-2);font-size:.55rem;letter-spacing:.08em}
+.firearm-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.archive-pagination{display:flex;align-items:center;justify-content:space-between;margin-top:2rem;border-top:1px solid var(--line);padding-top:1.2rem}
+.archive-pagination a{display:inline-flex;align-items:center;gap:.5rem;color:var(--accent);font:.58rem var(--font-mono)}
+.archive-pagination a[aria-disabled=true]{pointer-events:none;opacity:.35}
+.archive-pagination>span{color:var(--muted);font:.55rem var(--font-mono)}
+@media(max-width:1000px){.firearm-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.collection-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-hero__content{grid-template-columns:1fr .75fr;gap:2rem}}
+@media(max-width:720px){.home-hero__content,.home-tools,.editorial-standard{grid-template-columns:1fr}.hero-console{max-width:560px}.archive-heading{grid-template-columns:1fr}.archive-counter{max-width:220px}.archive-filter-form{grid-template-columns:1fr}.firearm-card-grid{grid-template-columns:1fr}.collection-tile{min-height:220px}.home-hero__baseline{font-size:.46rem}}
+@media(max-width:460px){.rank-display strong{font-size:.55rem}.rank-display small{font-size:.48rem}.rank-display__glyph{width:29px;height:29px}.collection-grid{grid-template-columns:1fr 1fr}.collection-tile{min-height:205px;padding:.9rem}.home-hero__meta{gap:.7rem;font-size:.48rem}}
