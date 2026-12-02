@@ -70,40 +70,6 @@ export const historicalEvents=(t:string)=>call<AdminHistoricalEvent[]>("/histori
 export const createHistoricalEvent=(t:string,d:Record<string,unknown>)=>call<AdminHistoricalEvent>("/historical-events",t,{method:"POST",body:JSON.stringify(d)});
 export const updateHistoricalEvent=(t:string,id:number,d:Record<string,unknown>)=>call<AdminHistoricalEvent>("/historical-events/"+id,t,{method:"PATCH",body:JSON.stringify(d)});
 
-export type ExternalProvider = {
-  id: string;
-  name: string;
-  kind: string;
-  license: string;
-  description: string;
-  status: "available" | "needs_api_key";
-};
-export type ExternalSourceResult = {
-  provider: string;
-  record_type: string;
-  external_id?: string | null;
-  title: string;
-  description?: string | null;
-  url?: string | null;
-  source_url?: string | null;
-  creator?: string | null;
-  license?: string | null;
-  attribution?: string | null;
-  year?: number | string | null;
-  stars?: number | null;
-  updated_at?: string | null;
-  data_quality?: string | null;
-};
-export type ExternalSourceSearch = {
-  provider: string;
-  query: string;
-  count: number;
-  results: ExternalSourceResult[];
-  publication_status: "discovery_only";
-  notice: string;
-};
-export const externalProviders = (t: string) =>
-  call<ExternalProvider[]>("/external-sources/providers", t);
 export type JsonImportRow = { row: number; name: string; slug: string; status: "valid" | "duplicate" | "invalid" | "warning"; messages: string[] };
 export type JsonImportPreview = {
   dataset_id: string; total: number; valid: number; duplicates: number; invalid: number;
