@@ -174,7 +174,7 @@ export default function JsonImporterPage() {
 
   function displayValue(value: unknown) {
     if (value === null || value === undefined || value === "") return "—";
-    const text = typeof value === "string" ? value : JSON.stringify(value);
+    const text = typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
     return text.length > 180 ? text.slice(0, 177) + "…" : text;
   }
 
@@ -220,7 +220,7 @@ export default function JsonImporterPage() {
           <div className="source-hero__copy">
             <div className="source-eyebrow"><span className="source-live-dot" /> LOCAL DATA PIPELINE / NODE 01</div>
             <h1 className="editorial-serif mt-5 max-w-3xl text-5xl leading-[.96] sm:text-7xl">One file.<br /><span>Bulk intelligence.</span></h1>
-            <p className="mt-6 max-w-2xl text-sm leading-7 text-[#9AA8B9]">Upload a structured JSON catalogue, inspect every record, resolve duplicates and import approved entries into the local RecoilLab database as drafts.</p>
+            <p className="mt-6 max-w-2xl text-sm leading-7 text-[#9AA8B9]">Upload a structured JSON catalogue, inspect every record, import new entries as drafts or safely enrich existing records without overwriting editorial data.</p>
             <div className="mt-8 flex flex-wrap gap-5 text-[10px] tracking-[.13em] text-[var(--muted)]">
               <span><b className="text-[var(--accent)]">250</b> MAX RECORDS</span>
               <span><b className="text-[var(--accent-2)]">2 MB</b> FILE LIMIT</span>
