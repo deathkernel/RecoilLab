@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair, Activity, Gauge, Cog } from "lucide-react";
+import { ArrowLeft, ArrowRightLeft, ArrowUpRight, FileText, Crosshair } from "lucide-react";
 import { HudPanel } from "@/components/ui/hud-panel";
 import { notFound } from "next/navigation";
 import { getFirearm } from "@/lib/api/firearms";
@@ -119,7 +119,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <section className="profile-hero">
           <div className="profile-hero__copy">
-            <p className="hud-label">MODEL DOSSIER / ${String(firearm.id).padStart(4,"0")} </p>
+            <p className="hud-label">MODEL DOSSIER / {String(firearm.id).padStart(4,"0")} </p>
             <h1>{firearm.name}</h1>
             {firearm.summary ? <p className="profile-hero__summary">{firearm.summary}</p> : null}
             <div className="profile-hero__tags"><span className="hud-chip hud-chip--amber">{firearm.category?.name ?? "ARCHIVE RECORD"}</span><span className="hud-chip hud-chip--cyan">{firearm.country?.name ?? "COUNTRY UNRECORDED"}</span><span className="hud-chip">{firearm.introduction_year ?? "DATE UNRECORDED"}</span></div>
@@ -135,6 +135,16 @@ export default async function FirearmProfilePage({ params }: PageParams) {
           </HudPanel>
         </section>
 
+        <section className="inspection-tabs-section">
+          <div className="inspection-tabs-heading"><div><p className="hud-label">INSPECTION / TELEMETRY</p><h2>Technical dossier</h2></div><span className="telemetry">DATA SOURCE / PUBLISHED RECORDS</span></div>
+          <div className="inspection-tabs">
+            <a href="#overview" className="inspection-tab"><Crosshair size={15}/><span>OVERVIEW</span></a>
+            <a href="#technical-data" className="inspection-tab"><Activity size={15}/><span>BALLISTICS & SPECS</span></a>
+            <a href="#features" className="inspection-tab"><Cog size={15}/><span>ACTION / DESIGN</span></a>
+            <a href="#history" className="inspection-tab"><Gauge size={15}/><span>HISTORICAL CONTEXT</span></a>
+          </div>
+          <p className="inspection-tabs-note">Tabs navigate to source-backed sections below. Any unrecorded measurement is intentionally left unavailable.</p>
+        </section>
         {identityFacts.length ? (
           <section aria-label="Key facts" className="profile-facts grid border-y border-[var(--line)] sm:grid-cols-2 lg:grid-cols-5">
             {identityFacts.map((fact)=>(
