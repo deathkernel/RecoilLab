@@ -38,7 +38,7 @@ function displayValue(value: unknown): string {
 
 function extractGeneration(value: unknown): number | null {
   if (typeof value !== "string") return null;
-  const match = value.match(/\\b(?:gen(?:eration)?)[\\s._-]*(\\d+)\\b/i);
+  const match = value.match(/\b(?:gen(?:eration)?)[\s._-]*(\d+)\b/i);
   return match ? Number(match[1]) : null;
 }
 
@@ -104,7 +104,7 @@ export default async function FirearmProfilePage({ params }: PageParams) {
   // A dossier must not combine imagery and measurements explicitly tagged
   // to different generations. If the source metadata exposes a conflict,
   // withhold the affected measurements until the archive record is corrected.
-  const heroGenerations = collectGenerations([heroMedia?.title, heroMedia?.alt_text]);
+  const heroGenerations = collectGenerations([firearm.name, firearm.summary, heroMedia?.title, heroMedia?.alt_text]);
   const specificationGenerations = collectGenerations(
     technicalItems.flatMap((item) => [item.label, item.value, item.unit, item.note, item.source_title]),
   );
