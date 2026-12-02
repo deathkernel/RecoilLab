@@ -8,8 +8,8 @@ from sqlalchemy.orm import Session
 
 from app.models.entities import (
     AdminUser,
-    Category,
     Cartridge,
+    Category,
     Country,
     EditorialRevision,
     Firearm,
