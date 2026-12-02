@@ -346,6 +346,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
 
             added_fields: list[str] = []
             preserved_conflicts: list[dict] = []
+            row_sources_linked = 0
             for change in preview_row.changes:
                 if change.action == "fill_missing":
                     field = change.field
@@ -426,9 +427,10 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                             claim_text=claim_text[:20000], claim_type="historical",
                             confidence="unassessed", verification_status="unverified",
                         ))
+                    row_sources_linked += 1
                     sources_linked += 1
 
-            if added_fields or preserved_conflicts or sources_linked:
+            if added_fields or preserved_conflicts or row_sources_linked:
                 db.add(EditorialRevision(
                     firearm_id=firearm.id,
                     actor_user_id=actor.id,
@@ -439,7 +441,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                         "dataset_id": payload.dataset_id,
                         "fields_added": added_fields,
                         "conflicts_preserved": preserved_conflicts,
-                        "sources_linked": sources_linked,
+                        "sources_linked": row_sources_linked,
                         "publication_status_unchanged": True,
                     },
                 ))
