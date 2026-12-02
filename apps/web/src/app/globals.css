@@ -2,249 +2,122 @@
 
 :root {
   color-scheme: dark;
-  --background: #0c100d;
-  --surface: #141a15;
-  --surface-raised: #1a211b;
-  --foreground: #e8ede7;
-  --muted: #9aa69c;
-  --line: #2a342c;
-  --accent: #b6c49a;
-  --accent-2: #c5a47d;
-  --danger: #d98276;
+  --background: #0A0C10;
+  --surface: #12161F;
+  --surface-raised: #171D28;
+  --foreground: #E7ECF4;
+  --muted: #8D98A8;
+  --line: #1E2430;
+  --accent: #F59E0B;
+  --accent-2: #06B6D4;
+  --danger: #EF4444;
+  --font-display: "Space Grotesk", "Arial", sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
+  --hud-cut: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
 }
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; background: var(--background); }
-body {
-  min-height: 100vh;
-  margin: 0;
-  overflow-x: hidden;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
-::selection { color: #0c100d; background: var(--accent); }
+body { min-height: 100vh; margin: 0; overflow-x: hidden; background: var(--background); color: var(--foreground); font-family: var(--font-display); }
+::selection { color: #0A0C10; background: var(--accent); }
 a { color: inherit; text-decoration: none; }
-button, input, textarea, select { font: inherit; }
+button,input,textarea,select { font: inherit; }
 button { cursor: pointer; }
-.editorial-serif { font-family: Georgia, "Times New Roman", serif; }
-.eyebrow {
-  color: var(--accent);
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: .15em;
-  text-transform: uppercase;
+.font-mono,.telemetry,.firearm-stat strong,.firearm-card__id,.hud-coordinate { font-family: var(--font-mono); }
+.editorial-serif { font-family: var(--font-display); font-weight: 650; letter-spacing: -.045em; }
+.eyebrow,.hud-label { color: var(--accent); font-size: .63rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+.game-shell { min-height: 100vh; background: var(--background); }
+.hud-topbar { border-bottom: 1px solid var(--line); background: rgba(10,12,16,.96); }
+.hud-panel,.hud-card { position: relative; border: 1px solid var(--line); background: var(--surface); clip-path: var(--hud-cut); }
+.hud-panel { --panel-accent: var(--accent); }
+.hud-panel--cyan { --panel-accent: var(--accent-2); }
+.hud-panel--danger { --panel-accent: var(--danger); }
+.hud-panel__header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--line); padding:1rem 1.25rem; }
+.hud-panel__title { margin-top:.4rem; font-size:1.15rem; font-weight:650; letter-spacing:-.02em; }
+.hud-panel__content { padding:1.25rem; }
+.hud-coordinate { color:var(--panel-accent); font-size:.58rem; letter-spacing:.08em; }
+.hud-crosshair { position:absolute; width:9px; height:9px; border-color:var(--panel-accent); opacity:.8; pointer-events:none; }
+.hud-crosshair--tl { top:5px; left:5px; border-top:1px solid; border-left:1px solid; }
+.hud-crosshair--br { bottom:5px; right:5px; border-right:1px solid; border-bottom:1px solid; }
+.hud-card { --panel-accent:var(--accent); padding:1rem; transition:border-color .2s ease, background .2s ease, transform .2s ease; }
+.hud-card:hover { border-color:var(--accent); background:#151B25; transform:translateY(-3px); }
+.hud-card__index { position:absolute; top:.75rem; right:1rem; color:#647084; font: .58rem var(--font-mono); }
+.hud-card__corner { position:absolute; width:12px; height:12px; border-color:var(--accent); opacity:.8; pointer-events:none; }
+.hud-card__corner--tl { top:4px; left:4px; border-top:1px solid; border-left:1px solid; }
+.hud-card__corner--br { right:4px; bottom:4px; border-right:1px solid; border-bottom:1px solid; }
+.hud-chip { display:inline-flex; align-items:center; border:1px solid var(--line); padding:.25rem .5rem; color:var(--muted); font:600 .57rem var(--font-mono); letter-spacing:.07em; text-transform:uppercase; }
+.hud-chip--amber { border-color:rgba(245,158,11,.35); color:var(--accent); background:rgba(245,158,11,.07); }
+.hud-chip--cyan { border-color:rgba(6,182,212,.35); color:var(--accent-2); background:rgba(6,182,212,.07); }
+.educational-strip { display:flex; align-items:center; justify-content:center; gap:.65rem; min-height:27px; border-bottom:1px solid var(--line); background:#080A0E; color:#8792A2; padding:.35rem .75rem; text-align:center; font:600 .56rem var(--font-mono); letter-spacing:.1em; }
+.educational-strip__dot,.tactical-nav__status span { width:6px; height:6px; flex:none; border-radius:50%; background:var(--accent-2); box-shadow:0 0 9px rgba(6,182,212,.55); }
+.tactical-header { position:relative; z-index:20; border-bottom:1px solid var(--line); background:rgba(10,12,16,.97); }
+.tactical-header__main { display:grid; grid-template-columns: auto minmax(180px,1fr) auto; align-items:center; gap:2rem; max-width:1440px; margin:auto; padding:1rem clamp(1rem,3vw,2.75rem); }
+.brand-mark { display:inline-flex; align-items:center; gap:.7rem; color:#E8EDF5; font-weight:800; font-size:1rem; letter-spacing:.12em; white-space:nowrap; }
+.brand-mark > span:last-child span { color:var(--accent); }
+.brand-mark i { color:var(--accent-2); font-style:normal; }
+.brand-mark__icon { display:grid; width:34px; height:34px; place-items:center; border:1px solid rgba(245,158,11,.4); color:var(--accent); }
+.command-search { display:flex; align-items:center; gap:.75rem; max-width:620px; width:100%; margin:auto; border:1px solid var(--line); background:#0D1118; padding:.65rem .8rem; }
+.command-search:focus-within { border-color:var(--accent-2); box-shadow:0 0 0 1px rgba(6,182,212,.13); }
+.command-search input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:var(--foreground); font-size:.76rem; }
+.command-search kbd,.command-shortcut kbd { display:inline-flex; align-items:center; gap:.2rem; border:1px solid #303A4B; padding:.16rem .35rem; color:var(--muted); font: .56rem var(--font-mono); white-space:nowrap; }
+.command-search button { color:var(--muted); }
+.rank-display { display:flex; align-items:center; gap:.65rem; }
+.rank-display__glyph { display:grid; width:34px; height:34px; place-items:center; border:1px solid rgba(245,158,11,.45); color:var(--accent); font:700 .9rem var(--font-mono); }
+.rank-display small,.rank-display strong { display:block; white-space:nowrap; }
+.rank-display small { color:var(--muted); font: .55rem var(--font-mono); letter-spacing:.1em; }
+.rank-display strong { margin-top:.2rem; font-size:.66rem; letter-spacing:.07em; }
+.rank-display strong b { color:var(--accent); font:normal .58rem var(--font-mono); }
+.rank-display__xp { color:var(--accent-2); font:.56rem var(--font-mono); }
+.tactical-nav { display:flex; max-width:1440px; align-items:center; justify-content:space-between; gap:1rem; margin:auto; padding:0 clamp(1rem,3vw,2.75rem); border-top:1px solid rgba(30,36,48,.7); }
+.tactical-nav__links { display:flex; align-items:center; gap:clamp(.8rem,2vw,1.7rem); overflow-x:auto; }
+.tactical-nav__links a { display:inline-flex; align-items:center; min-height:42px; border-bottom:1px solid transparent; color:#929DAD; font:600 .59rem var(--font-mono); letter-spacing:.05em; white-space:nowrap; transition:color .15s,border-color .15s; }
+.tactical-nav__links a:hover { border-color:var(--accent); color:var(--accent); }
+.tactical-nav__status { display:flex; align-items:center; gap:.45rem; color:#748093; font:.53rem var(--font-mono); white-space:nowrap; }
+.tactical-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; border-top:1px solid var(--line); background:#080A0E; padding:1.2rem clamp(1rem,3vw,2.75rem); color:#788394; font:.55rem var(--font-mono); letter-spacing:.08em; }
+.brand-wordmark { color:#E8EDF5; font-weight:800; letter-spacing:.16em; }
+.brand-wordmark span { color:var(--accent); }
+.command-shortcut { position:fixed; right:1rem; bottom:1rem; z-index:30; display:flex; align-items:center; gap:.5rem; border:1px solid #303A4B; background:#111722; padding:.65rem .8rem; color:#CAD2DE; font:.56rem var(--font-mono); box-shadow:0 8px 30px #0008; }
+.command-overlay { position:fixed; inset:0; z-index:60; display:grid; place-items:start center; background:#05070BD9; padding:15vh 1rem 1rem; backdrop-filter:blur(8px); }
+.command-dialog { width:min(100%,640px); border:1px solid #38465B; background:#111722; box-shadow:0 24px 80px #000A; }
+.command-dialog__field { display:flex; align-items:center; gap:.8rem; padding:1rem; color:var(--accent-2); }
+.command-dialog input { flex:1; min-width:0; outline:0; background:transparent; color:var(--foreground); font-size:.9rem; }
+.command-dialog button { color:var(--muted); }
+.command-dialog p { border-top:1px solid var(--line); padding:.8rem 1rem; color:var(--muted); font:.55rem var(--font-mono); letter-spacing:.08em; }
+.firearm-hud-card { min-height:410px; overflow:hidden; }
+.firearm-card__top,.firearm-card__identity { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.firearm-card__id { color:#718096; font-size:.55rem; }
+.firearm-card__blueprint { position:relative; display:grid; min-height:145px; place-items:center; overflow:hidden; margin:1rem 0; border:1px solid rgba(6,182,212,.18); background:linear-gradient(rgba(6,182,212,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(6,182,212,.06) 1px,transparent 1px),radial-gradient(ellipse at center,#14202A,#0C1118 72%); background-size:22px 22px,22px 22px,auto; }
+.blueprint-rings { position:absolute; display:grid; place-items:center; width:118px; height:118px; border:1px dashed rgba(6,182,212,.27); border-radius:50%; color:var(--accent-2); }
+.blueprint-wordmark { position:relative; color:rgba(6,182,212,.35); font-size:7rem; font-weight:700; line-height:1; }
+.blueprint-caption,.blueprint-coordinate { position:absolute; bottom:.55rem; color:#8EA0B5; font:.5rem var(--font-mono); letter-spacing:.07em; }
+.blueprint-coordinate { right:.55rem; top:.55rem; bottom:auto; color:var(--accent-2); }
+.firearm-card__country { color:var(--muted); font:.55rem var(--font-mono); letter-spacing:.04em; text-transform:uppercase; }
+.firearm-card__country span { color:var(--accent-2); }
+.firearm-card__identity h2 { margin-top:.4rem; font-size:1.35rem; font-weight:700; letter-spacing:-.03em; }
+.firearm-card__maker { margin-top:.2rem; color:var(--muted); font-size:.7rem; }
+.firearm-card__arrow { color:var(--accent); transition:transform .2s; }
+.group:hover .firearm-card__arrow { transform:translate(3px,-3px); }
+.firearm-card__stats { display:grid; gap:.65rem; border-top:1px solid var(--line); margin-top:1rem; padding-top:1rem; }
+.firearm-stat { display:grid; grid-template-columns:76px minmax(0,1fr); align-items:center; gap:.25rem .7rem; }
+.firearm-stat > span:first-child { color:#7D899B; font:.51rem var(--font-mono); letter-spacing:.06em; }
+.firearm-stat strong { overflow:hidden; color:#C6D1DF; font-size:.55rem; font-weight:500; text-align:right; text-overflow:ellipsis; white-space:nowrap; }
+.firearm-stat__track { grid-column:1/-1; height:2px; background:#202A38; }
+.firearm-stat__track i { display:block; width:100%; height:100%; background:linear-gradient(90deg,var(--accent-2),transparent); opacity:.4; }
+.firearm-hud-card:hover .firearm-card__blueprint::after { position:absolute; inset:0; background:repeating-linear-gradient(0deg,transparent 0 4px,#06B6D411 5px 6px); content:""; pointer-events:none; }
+.firearm-hud-card:hover .firearm-card__blueprint::before { position:absolute; z-index:2; top:0; left:0; width:100%; height:1px; background:var(--accent-2); box-shadow:0 0 9px var(--accent-2); content:""; animation:hud-scan 1.4s linear infinite; }
+@keyframes hud-scan { from{transform:translateY(0)} to{transform:translateY(145px)} }
+@media (max-width:900px) {
+ .tactical-header__main { grid-template-columns:1fr auto; gap:1rem; }
+ .command-search { grid-column:1/-1; grid-row:2; max-width:none; }
+ .rank-display { justify-self:end; }
+ .tactical-nav__status { display:none; }
 }
-
-/* Minimal game-codex: restrained colour, clear hierarchy, no decorative HUD noise. */
-.game-shell {
-  position: relative;
-  isolation: isolate;
-  min-height: 100vh;
-  overflow: clip;
-  background: var(--background);
+@media (max-width:560px) {
+ .educational-strip { font-size:.47rem; letter-spacing:.04em; }
+ .rank-display__xp { display:none; }
+ .tactical-nav__links { gap:1rem; }
+ .firearm-hud-card { min-height:390px; }
+ .command-shortcut { right:.65rem; bottom:.65rem; }
 }
-.game-grid { background-image: none !important; }
-.game-vignette { position: relative; }
-.game-vignette::after { display: none; }
-.hud-scanline { display: none !important; }
-
-.hud-topbar {
-  border-bottom: 1px solid var(--line);
-  background: #0c100d;
-  backdrop-filter: none;
-}
-.hud-panel {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--surface);
-  box-shadow: none;
-}
-.hud-panel::before,
-.hud-panel::after { display: none !important; }
-
-.hud-label {
-  color: var(--muted);
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.hud-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: .4rem;
-  border: 0;
-  border-radius: 2px;
-  background: transparent;
-  padding: .2rem 0;
-  color: var(--muted);
-  font-size: .62rem;
-  font-weight: 700;
-  letter-spacing: .09em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-.hud-chip--accent {
-  border: 0;
-  border-left: 2px solid var(--accent);
-  background: transparent;
-  padding-left: .55rem;
-  color: var(--accent);
-}
-.hud-chip--orange {
-  border: 0;
-  background: transparent;
-  color: var(--accent-2);
-}
-.hud-title {
-  color: var(--foreground);
-  font-size: clamp(2.3rem, 5vw, 4.5rem);
-  font-weight: 700;
-  letter-spacing: -.055em;
-  line-height: 1.02;
-  text-transform: none;
-  text-shadow: none;
-}
-.hud-section {
-  scroll-margin-top: 5.5rem;
-  border-top: 1px solid var(--line);
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-}
-.hud-section-title {
-  color: var(--foreground);
-  font-size: clamp(1.55rem, 2.3vw, 2.1rem);
-  font-weight: 650;
-  letter-spacing: -.035em;
-  line-height: 1.12;
-  text-transform: none;
-}
-.hud-number {
-  color: var(--accent);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: .66rem;
-  font-weight: 600;
-  letter-spacing: .08em;
-}
-.hud-rule { height: 1px; background: var(--line); }
-
-.hud-stat {
-  border: 0;
-  border-left: 1px solid var(--line);
-  background: transparent;
-  padding: .3rem .85rem;
-  transition: color .18s ease;
-}
-.hud-stat:hover {
-  border-color: var(--line);
-  background: transparent;
-  transform: none;
-}
-.hud-spec {
-  min-height: 6.5rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--surface);
-  padding: 1rem;
-  transition: border-color .18s ease, background .18s ease;
-}
-.hud-spec:hover {
-  border-color: #52604f;
-  background: var(--surface-raised);
-  transform: none;
-}
-.hud-spec-icon {
-  display: flex;
-  width: 2.25rem;
-  height: 2.25rem;
-  align-items: center;
-  justify-content: center;
-  border: 0;
-  background: transparent;
-  color: var(--accent);
-}
-.hud-nav {
-  border-bottom: 1px solid var(--line);
-  background: rgba(12, 16, 13, .97);
-  backdrop-filter: blur(8px);
-}
-.hud-nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: .45rem;
-  white-space: nowrap;
-  border-bottom: 1px solid transparent;
-  padding: .9rem .1rem .8rem;
-  color: var(--muted);
-  font-size: .63rem;
-  font-weight: 600;
-  letter-spacing: .05em;
-  text-transform: none;
-  transition: color .15s ease, border-color .15s ease;
-}
-.hud-nav-link:hover { border-color: var(--accent); color: var(--foreground); }
-.hud-data-line {
-  display: grid;
-  grid-template-columns: 3rem minmax(0,1fr) auto;
-  align-items: center;
-  gap: .8rem;
-  border-bottom: 1px solid var(--line);
-  padding: .9rem .15rem;
-}
-.hud-data-line:last-child { border-bottom: 0; }
-.hud-corner-tag { border-left: 2px solid var(--accent); padding-left: .6rem; }
-.hud-image-frame {
-  position: relative;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  background: #111713;
-}
-.hud-image-frame::before,
-.hud-image-frame::after { display: none !important; }
-.hud-table-row {
-  display: grid;
-  grid-template-columns: 3.5rem minmax(0,1fr) auto;
-  align-items: center;
-  gap: .75rem;
-  border-bottom: 1px solid var(--line);
-  padding: .85rem .2rem;
-}
-.hud-table-row:last-child { border-bottom: 0; }
-.hud-muted { color: var(--muted); }
-.hud-muted-text { color: #b5beb6; }
-.hud-empty {
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  background: var(--surface);
-  padding: 1.4rem;
-  color: var(--muted);
-}
-.hud-footer { border-top: 1px solid var(--line); background: #090d0a; }
-.hud-glow { text-shadow: none !important; }
-.hud-monogram {
-  color: rgba(182,196,154,.16);
-  font-size: clamp(7rem, 20vw, 17rem);
-  font-weight: 700;
-  letter-spacing: -.12em;
-  line-height: .8;
-}
-.hud-focus:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-
-/* Calm headings and surfaces across every codex route. Keep micro-labels in small caps. */
-.game-shell h1:not(.hud-label),
-.game-shell h2:not(.hud-label),
-.game-shell h3:not(.hud-label) {
-  text-transform: none !important;
-}
-.game-shell .font-black { font-weight: 700; }
-.game-shell .font-extrabold { font-weight: 650; }
-.game-shell .tracking-widest { letter-spacing: .1em; }
-
-@media (max-width: 640px) {
-  .hud-stat { padding-left: .65rem; padding-right: .45rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; animation-duration:.01ms!important; }
 }
