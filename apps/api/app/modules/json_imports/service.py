@@ -126,14 +126,16 @@ def _get_or_create_cartridge(db: Session, name: str) -> Cartridge:
 
 def commit_import(db: Session, payload: FirearmJsonFile, actor: AdminUser) -> dict:
     preview = preview_import(db, payload)
-    allowed = {row.slug for row in preview.rows if row.status == "valid"}
+    # Preview rows are positional: a set of slugs is unsafe because repeated
+    # slugs would make every matching input row appear valid at commit time.
+    row_statuses = {row.row: row.status for row in preview.rows if row.row > 0}
     imported: list[dict] = []
 
     try:
-        for item in payload.firearms:
-            slug = item.slug or make_slug(item.name)
-            if slug not in allowed:
+        for index, item in enumerate(payload.firearms, start=1):
+            if row_statuses.get(index) != "valid":
                 continue
+            slug = item.slug or make_slug(item.name)
 
             country = _get_or_create_country(db, item.country)
             category = _get_or_create_category(db, item.category)
@@ -287,10 +289,18 @@ def _enrichment_values(firearm: Firearm, item) -> list[dict]:
 
 def preview_enrichment(db: Session, payload: FirearmJsonFile) -> EnrichmentPreviewResponse:
     rows: list[EnrichmentRowResult] = []
+    seen_slugs: set[str] = set()
     matched = enrichable = unchanged = not_found = fields_to_add = conflicts = 0
 
     for index, item in enumerate(payload.firearms, start=1):
         slug = item.slug or make_slug(item.name)
+        if slug in seen_slugs:
+            rows.append(EnrichmentRowResult(
+                row=index, name=item.name, slug=slug, status="duplicate",
+                messages=["This slug already appears earlier in the enrichment file; only the first row is processed."],
+            ))
+            continue
+        seen_slugs.add(slug)
         firearm = db.scalar(select(Firearm).where(Firearm.slug == slug))
         if firearm is None:
             not_found += 1
@@ -328,17 +338,32 @@ def preview_enrichment(db: Session, payload: FirearmJsonFile) -> EnrichmentPrevi
     )
 
 
+def _proposal_already_pending(firearm: Firearm, proposal: dict) -> bool:
+    """Avoid creating the same unreviewed proposal in repeated enrichment runs."""
+    for revision in firearm.revisions:
+        if revision.action != "json_enriched" or not isinstance(revision.changes, dict):
+            continue
+        for existing in revision.changes.get("pending_proposals", []):
+            if (
+                isinstance(existing, dict)
+                and existing.get("field") == proposal.get("field")
+                and existing.get("incoming") == proposal.get("incoming")
+            ):
+                return True
+    return False
+
+
 def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -> dict:
     preview = preview_enrichment(db, payload)
-    rows_by_slug = {row.slug: row for row in preview.rows}
+    rows_by_index = {row.row: row for row in preview.rows}
     updated_records: list[dict] = []
     fields_added = conflicts_preserved = sources_linked = unchanged_count = staged_for_review = 0
 
     try:
-        for item in payload.firearms:
+        for index, item in enumerate(payload.firearms, start=1):
             slug = item.slug or make_slug(item.name)
-            preview_row = rows_by_slug.get(slug)
-            if preview_row is None or preview_row.status == "not_found":
+            preview_row = rows_by_index.get(index)
+            if preview_row is None or preview_row.status in {"not_found", "duplicate"}:
                 continue
             firearm = db.scalar(select(Firearm).where(Firearm.slug == slug))
             if firearm is None:
@@ -366,11 +391,13 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                     added_fields.append(field)
                     fields_added += 1
                 elif change.action == "stage_for_review":
-                    pending_proposals.append({
+                    proposal = {
                         "field": change.field,
                         "incoming": change.incoming_value,
-                    })
-                    staged_for_review += 1
+                    }
+                    if not _proposal_already_pending(firearm, proposal):
+                        pending_proposals.append(proposal)
+                        staged_for_review += 1
                 elif change.action == "preserve_conflict":
                     preserved_conflicts.append({
                         "field": change.field,
@@ -435,8 +462,8 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                             claim_text=claim_text[:20000], claim_type="historical",
                             confidence="unassessed", verification_status="unverified",
                         ))
-                    row_sources_linked += 1
-                    sources_linked += 1
+                        row_sources_linked += 1
+                        sources_linked += 1
 
             if added_fields or preserved_conflicts or pending_proposals or row_sources_linked:
                 db.add(EditorialRevision(
