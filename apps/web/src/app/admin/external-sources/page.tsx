@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Activity, Archive, ArrowDownToLine, ArrowLeft, ArrowUpRight, BookOpen,
-  Check, CircleAlert, Database, ExternalLink, Fingerprint, Globe2, Image,
+  Check, CircleAlert, Database, Fingerprint, Globe2, Image,
   LoaderCircle, LogOut, Radar, RefreshCw, Search, ShieldCheck, Sparkles,
   TerminalSquare
 } from "lucide-react";
