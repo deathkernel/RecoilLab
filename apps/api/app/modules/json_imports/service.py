@@ -18,6 +18,8 @@ from app.models.entities import (
     SourceAssertion,
 )
 from app.modules.json_imports.schemas import (
+    EnrichmentPreviewResponse,
+    EnrichmentRowResult,
     FirearmJsonFile,
     ImportPreviewResponse,
     ImportRowResult,
@@ -27,6 +29,13 @@ from app.modules.json_imports.schemas import (
 def make_slug(value: str) -> str:
     normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode("ascii")
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", normalized.lower())).strip("-")[:220]
+
+
+def _source_value(reference, field: str):
+    """Read source metadata from validated models and defensive dict inputs alike."""
+    if isinstance(reference, dict):
+        return reference.get(field)
+    return getattr(reference, field, None)
 
 
 def preview_import(db: Session, payload: FirearmJsonFile) -> ImportPreviewResponse:
@@ -58,17 +67,17 @@ def preview_import(db: Session, payload: FirearmJsonFile) -> ImportPreviewRespon
                 valid += 1
         rows.append(ImportRowResult(row=index, name=item.name, slug=slug, status=status, messages=messages))
 
+    warnings = []
     if payload.record_count is not None and payload.record_count != len(payload.firearms):
-        # A metadata mismatch is reported without invalidating otherwise valid records.
-        rows.insert(0, ImportRowResult(
-            row=0, name="Dataset metadata", slug="", status="warning",
-            messages=[f"record_count says {payload.record_count}, but the file contains {len(payload.firearms)} records."],
-        ))
+        # Keep dataset-level metadata warnings separate from positional record rows.
+        warnings.append(
+            f"record_count says {payload.record_count}, but the file contains {len(payload.firearms)} records."
+        )
 
     return ImportPreviewResponse(
         dataset_id=payload.dataset_id, total=len(payload.firearms),
         valid=valid, duplicates=duplicates, invalid=invalid, rows=rows,
-        can_import=valid > 0,
+        warnings=warnings, can_import=valid > 0,
     )
 
 
@@ -166,21 +175,22 @@ def commit_import(db: Session, payload: FirearmJsonFile, actor: AdminUser) -> di
             db.flush()
 
             for reference in item.sources:
-                source_url = str(reference.url) if reference.url else None
+                raw_url = _source_value(reference, "url")
+                source_url = str(raw_url) if raw_url else None
                 source = None
                 if source_url:
                     source = db.scalar(select(Source).where(Source.url == source_url))
                 if source is None:
                     source = Source(
                         source_type="website",
-                        title=reference.title,
-                        author=reference.author,
-                        publisher=reference.publisher,
-                        published_year=reference.published_year,
+                        title=_source_value(reference, "title"),
+                        author=_source_value(reference, "author"),
+                        publisher=_source_value(reference, "publisher"),
+                        published_year=_source_value(reference, "published_year"),
                         url=source_url,
-                        notes="Licence: " + (reference.license_note or "not stated")
-                        + " | Claim scope: " + (reference.claim_scope or "not specified")
-                        + " | Import verification: " + (reference.verification_status or "needs_editorial_verification"),
+                        notes="Licence: " + (_source_value(reference, "license_note") or "not stated")
+                        + " | Claim scope: " + (_source_value(reference, "claim_scope") or "not specified")
+                        + " | Import verification: " + (_source_value(reference, "verification_status") or "needs_editorial_verification"),
                     )
                     db.add(source)
                     db.flush()
@@ -271,12 +281,14 @@ def _enrichment_values(firearm: Firearm, item) -> list[dict]:
         if assertion.source and assertion.source.url
     }
     for source in item.sources:
-        url = str(source.url) if source.url else None
+        raw_url = _source_value(source, "url")
+        url = str(raw_url) if raw_url else None
         if not url:
+            title = _source_value(source, "title") or "Untitled source"
             changes.append({
-                "field": "source:missing:" + source.title,
+                "field": "source:missing:" + title,
                 "existing_value": None,
-                "incoming_value": source.title,
+                "incoming_value": title,
                 "action": "missing_source_url",
             })
             continue
@@ -414,23 +426,23 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                 elif change.action == "link_source":
                     reference = next(
                         source for source in item.sources
-                        if ("source:" + str(source.url)) == change.field
+                        if ("source:" + str(_source_value(source, "url"))) == change.field
                     )
-                    source_url = str(reference.url)
+                    source_url = str(_source_value(reference, "url"))
                     source = db.scalar(select(Source).where(Source.url == source_url))
                     if source is None:
                         source = Source(
                             source_type="reference",
-                            title=reference.title,
-                            author=reference.author,
-                            publisher=reference.publisher,
-                            published_year=reference.published_year,
+                            title=_source_value(reference, "title"),
+                            author=_source_value(reference, "author"),
+                            publisher=_source_value(reference, "publisher"),
+                            published_year=_source_value(reference, "published_year"),
                             url=source_url,
                             notes=(
-                                "Licence: " + (reference.license_note or "not stated")
-                                + " | Claim scope: " + (reference.claim_scope or "not specified")
+                                "Licence: " + (_source_value(reference, "license_note") or "not stated")
+                                + " | Claim scope: " + (_source_value(reference, "claim_scope") or "not specified")
                                 + " | Import verification: "
-                                + (reference.verification_status or "needs_editorial_verification")
+                                + (_source_value(reference, "verification_status") or "needs_editorial_verification")
                             ),
                         )
                         db.add(source)
@@ -454,7 +466,7 @@ def commit_enrichment(db: Session, payload: FirearmJsonFile, actor: AdminUser) -
                     ]
                     claim_text = "\n".join(claim_parts) or (
                         "Reference linked for editorial research. Claim scope: "
-                        + (reference.claim_scope or "not specified")
+                        + (_source_value(reference, "claim_scope") or "not specified")
                     )
                     claim_text = claim_text[:20000]
                     existing_assertion = db.scalar(select(SourceAssertion.id).where(
