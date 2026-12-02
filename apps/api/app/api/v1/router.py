@@ -2,8 +2,8 @@ from fastapi import APIRouter
 
 from app.modules.admin.router import router as admin_router
 from app.modules.catalog import router as catalog_router
-from app.modules.json_imports.router import router as json_import_router
 from app.modules.firearms.router import router as firearms_router
+from app.modules.json_imports.router import router as json_import_router
 from app.modules.timeline import router as timeline_router
 
 api_router = APIRouter()
