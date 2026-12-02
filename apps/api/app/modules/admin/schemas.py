@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
@@ -310,3 +310,57 @@ class VariantAdminRead(BaseModel):
     description: str | None = None
     source_ids: list[int] = Field(default_factory=list)
     sources: list[SourceRead] = Field(default_factory=list)
+
+
+
+class HistoricalEventAdminCreate(BaseModel):
+    title: str = Field(min_length=3, max_length=240)
+    date_precision: Literal["exact_day", "year_only", "approximate", "disputed"] = "year_only"
+    event_date: date | None = None
+    year: int | None = Field(default=None, ge=1000, le=2200)
+    date_display: str | None = Field(default=None, max_length=120)
+    description: str | None = Field(default=None, max_length=12000)
+    editorial_notes: str | None = Field(default=None, max_length=8000)
+    firearm_ids: list[int] = Field(default_factory=list, max_length=100)
+    source_ids: list[int] = Field(default_factory=list, max_length=100)
+
+    @model_validator(mode="after")
+    def validate_date_precision(self):
+        if self.date_precision == "exact_day" and self.event_date is None:
+            raise ValueError("Exact-day events require event_date")
+        if self.date_precision == "year_only" and self.year is None:
+            raise ValueError("Year-only events require year")
+        if self.date_precision in {"approximate", "disputed"} and not self.date_display:
+            raise ValueError("Approximate or disputed events require date_display")
+        if self.event_date and self.year and self.event_date.year != self.year:
+            raise ValueError("event_date and year must refer to the same year")
+        return self
+
+
+class HistoricalEventAdminUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=3, max_length=240)
+    date_precision: Literal["exact_day", "year_only", "approximate", "disputed"] | None = None
+    event_date: date | None = None
+    year: int | None = Field(default=None, ge=1000, le=2200)
+    date_display: str | None = Field(default=None, max_length=120)
+    description: str | None = Field(default=None, max_length=12000)
+    editorial_notes: str | None = Field(default=None, max_length=8000)
+    firearm_ids: list[int] | None = Field(default=None, max_length=100)
+    source_ids: list[int] | None = Field(default=None, max_length=100)
+
+
+class HistoricalEventAdminRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    title: str
+    date_precision: str
+    event_date: date | None = None
+    year: int | None = None
+    date_display: str | None = None
+    description: str | None = None
+    editorial_notes: str | None = None
+    firearm_ids: list[int] = Field(default_factory=list)
+    source_ids: list[int] = Field(default_factory=list)
+    sources: list[SourceRead] = Field(default_factory=list)
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
