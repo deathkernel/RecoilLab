@@ -57,7 +57,7 @@ if errorlevel 1 (
 echo Node.js:
 node --version
 echo npm:
-npm --version
+call npm --version
 
 docker compose version >nul 2>&1
 if errorlevel 1 (
