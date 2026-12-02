@@ -68,6 +68,11 @@ def search_wikidata(query: str, limit: int) -> list[dict[str, Any]]:
     return results
 
 
+def _commons_meta(metadata: dict[str, Any], key: str) -> str | None:
+    entry = metadata.get(key) or {}
+    return _clean(entry.get("value"))
+
+
 def search_commons(query: str, limit: int) -> list[dict[str, Any]]:
     params = urlencode({
         "action": "query", "format": "json", "generator": "search",
@@ -81,19 +86,16 @@ def search_commons(query: str, limit: int) -> list[dict[str, Any]]:
     for page in pages.values() if isinstance(pages, dict) else []:
         info = (page.get("imageinfo") or [{}])[0]
         metadata = info.get("extmetadata") or {}
-        def meta(key: str) -> str | None:
-            entry = metadata.get(key) or {}
-            return _clean(entry.get("value"))
         page_id = page.get("pageid")
         results.append({
             "provider": "wikimedia_commons", "record_type": "image",
             "external_id": str(page_id) if page_id else None,
             "title": _clean(page.get("title"), 240),
-            "description": meta("ImageDescription"),
+            "description": _commons_meta(metadata, "ImageDescription"),
             "url": _clean(info.get("url"), 2000),
             "source_url": _clean(info.get("descriptionurl"), 2000),
-            "creator": meta("Artist"), "license": meta("LicenseShortName"),
-            "attribution": meta("Credit") or meta("Attribution"),
+            "creator": _commons_meta(metadata, "Artist"), "license": _commons_meta(metadata, "LicenseShortName"),
+            "attribution": _commons_meta(metadata, "Credit") or _commons_meta(metadata, "Attribution"),
             "data_quality": "review image relevance, licence and attribution before use",
         })
     return results
