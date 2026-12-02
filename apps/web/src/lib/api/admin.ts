@@ -95,7 +95,7 @@ export type JsonEnrichmentRow = {
   row: number;
   name: string;
   slug: string;
-  status: "enrichable" | "unchanged" | "not_found";
+  status: "enrichable" | "unchanged" | "not_found" | "duplicate";
   changes: JsonEnrichmentChange[];
   messages: string[];
 };
