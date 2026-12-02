@@ -170,6 +170,8 @@ export interface TimelineEvent {
   title: string;
   event_date?: string | null;
   year?: number | null;
+  date_precision?: "exact_day" | "year_only" | "approximate" | "disputed";
+  date_display?: string | null;
   description?: string | null;
   firearms: Array<{ id: number; name: string; slug: string }>;
 }

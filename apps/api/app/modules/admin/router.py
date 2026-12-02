@@ -16,6 +16,7 @@ from app.models.entities import (
     EditorialRevision,
     Firearm,
     FirearmVariant,
+    HistoricalEvent,
     Manufacturer,
     Country,
     MediaAsset,
@@ -51,6 +52,9 @@ from app.modules.admin.schemas import (
     VariantAdminCreate,
     VariantAdminRead,
     VariantAdminUpdate,
+    HistoricalEventAdminCreate,
+    HistoricalEventAdminRead,
+    HistoricalEventAdminUpdate,
 )
 from app.modules.firearms.schemas import AssertionRead, SourceRead
 
@@ -876,3 +880,126 @@ def admin_update_variant(
     commit_or_conflict(db, "A variant with that slug already exists for this firearm")
     db.refresh(variant)
     return VariantAdminRead.model_validate(variant)
+
+
+
+def resolve_event_firearms(db: Session, firearm_ids: list[int] | None) -> list[Firearm]:
+    if firearm_ids is None:
+        return []
+    if len(firearm_ids) != len(set(firearm_ids)):
+        raise HTTPException(status_code=422, detail="Firearm IDs must not contain duplicates")
+    if not firearm_ids:
+        return []
+    records = db.scalars(select(Firearm).where(Firearm.id.in_(firearm_ids))).all()
+    by_id = {record.id: record for record in records}
+    if len(by_id) != len(firearm_ids):
+        raise HTTPException(status_code=404, detail="One or more firearm records were not found")
+    return [by_id[item_id] for item_id in firearm_ids]
+
+
+def validate_event_date(data: dict, existing: HistoricalEvent | None = None) -> None:
+    if "date_precision" in data and data["date_precision"] is None:
+        raise HTTPException(status_code=422, detail="date_precision cannot be null")
+    precision = data.get("date_precision") or (existing.date_precision if existing else "year_only")
+    event_date = data.get("event_date", existing.event_date if existing else None)
+    year = data.get("year", existing.year if existing else None)
+    date_display = data.get("date_display", existing.date_display if existing else None)
+    if precision == "exact_day" and event_date is None:
+        raise HTTPException(status_code=422, detail="Exact-day events require event_date")
+    if precision == "year_only" and year is None:
+        raise HTTPException(status_code=422, detail="Year-only events require year")
+    if precision in {"approximate", "disputed"} and not date_display:
+        raise HTTPException(status_code=422, detail="Approximate or disputed events require date_display")
+    if event_date is not None and year is not None and event_date.year != year:
+        raise HTTPException(status_code=422, detail="event_date and year must refer to the same year")
+
+
+@router.get("/historical-events", response_model=list[HistoricalEventAdminRead])
+def admin_list_historical_events(
+    q: str | None = Query(default=None, max_length=160),
+    limit: int = Query(default=250, ge=1, le=500),
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> list[HistoricalEventAdminRead]:
+    statement = (
+        select(HistoricalEvent)
+        .options(selectinload(HistoricalEvent.firearms), selectinload(HistoricalEvent.sources))
+        .order_by(HistoricalEvent.year.asc().nullslast(), HistoricalEvent.event_date.asc().nullslast(), HistoricalEvent.title.asc())
+        .limit(limit)
+    )
+    if q:
+        statement = statement.where(HistoricalEvent.title.ilike(f"%{q.strip()}%"))
+    records = db.scalars(statement).unique().all()
+    return [HistoricalEventAdminRead.model_validate(item) for item in records]
+
+
+@router.post("/historical-events", response_model=HistoricalEventAdminRead, status_code=201)
+def admin_create_historical_event(
+    payload: HistoricalEventAdminCreate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> HistoricalEventAdminRead:
+    data = payload.model_dump(exclude={"firearm_ids", "source_ids"})
+    validate_event_date(data)
+    event = HistoricalEvent(**data)
+    event.firearms = resolve_event_firearms(db, payload.firearm_ids)
+    event.sources = resolve_source_records(db, payload.source_ids)
+    db.add(event)
+    commit_or_conflict(db, "Could not create historical event")
+    statement = (
+        select(HistoricalEvent).where(HistoricalEvent.id == event.id)
+        .options(selectinload(HistoricalEvent.firearms), selectinload(HistoricalEvent.sources))
+    )
+    event = db.scalars(statement).unique().one()
+    return HistoricalEventAdminRead.model_validate(event)
+
+
+@router.get("/historical-events/{event_id}", response_model=HistoricalEventAdminRead)
+def admin_get_historical_event(
+    event_id: int,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_contributor),
+) -> HistoricalEventAdminRead:
+    statement = (
+        select(HistoricalEvent).where(HistoricalEvent.id == event_id)
+        .options(selectinload(HistoricalEvent.firearms), selectinload(HistoricalEvent.sources))
+    )
+    event = db.scalars(statement).unique().one_or_none()
+    if event is None:
+        raise HTTPException(status_code=404, detail="Historical event not found")
+    return HistoricalEventAdminRead.model_validate(event)
+
+
+@router.patch("/historical-events/{event_id}", response_model=HistoricalEventAdminRead)
+def admin_update_historical_event(
+    event_id: int,
+    payload: HistoricalEventAdminUpdate,
+    db: Session = Depends(get_db),
+    _: AdminUser = Depends(require_editor),
+) -> HistoricalEventAdminRead:
+    statement = (
+        select(HistoricalEvent).where(HistoricalEvent.id == event_id)
+        .options(selectinload(HistoricalEvent.firearms), selectinload(HistoricalEvent.sources))
+    )
+    event = db.scalars(statement).unique().one_or_none()
+    if event is None:
+        raise HTTPException(status_code=404, detail="Historical event not found")
+    changes = payload.model_dump(exclude_unset=True)
+    validate_event_date(changes, event)
+    firearm_ids_supplied = "firearm_ids" in changes
+    source_ids_supplied = "source_ids" in changes
+    firearm_ids = changes.pop("firearm_ids", None)
+    source_ids = changes.pop("source_ids", None)
+    for key, value in changes.items():
+        setattr(event, key, value)
+    if firearm_ids_supplied:
+        event.firearms = resolve_event_firearms(db, firearm_ids or [])
+    if source_ids_supplied:
+        event.sources = resolve_source_records(db, source_ids or [])
+    commit_or_conflict(db, "Could not update historical event")
+    statement = (
+        select(HistoricalEvent).where(HistoricalEvent.id == event.id)
+        .options(selectinload(HistoricalEvent.firearms), selectinload(HistoricalEvent.sources))
+    )
+    event = db.scalars(statement).unique().one()
+    return HistoricalEventAdminRead.model_validate(event)

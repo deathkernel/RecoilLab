@@ -22,6 +22,8 @@ class TimelineEventRead(BaseModel):
     title: str
     event_date: date | None = None
     year: int | None = None
+    date_precision: str = "year_only"
+    date_display: str | None = None
     description: str | None = None
     firearms: list[TimelineFirearmRead] = Field(default_factory=list)
 
@@ -62,6 +64,8 @@ def list_timeline_events(
             title=event.title,
             event_date=event.event_date,
             year=event.year,
+            date_precision=event.date_precision,
+            date_display=event.date_display,
             description=event.description,
             firearms=[
                 TimelineFirearmRead(id=firearm.id, name=firearm.name, slug=firearm.slug)
