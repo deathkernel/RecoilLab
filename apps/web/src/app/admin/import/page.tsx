@@ -300,12 +300,12 @@ export default function JsonImporterPage() {
 
         {enrichmentPreview && <section className="mt-10">
           <div className="source-results-heading"><div><p className="source-eyebrow">04 / Existing catalogue analysis</p><h2 className="editorial-serif mt-2 text-3xl">Enrichment preview</h2><p className="mt-2 text-xs text-[var(--muted)]">Matched by exact firearm slug. No new firearm records will be created.</p></div><span className="source-scan-state"><ShieldCheck size={14} /> SAFE MERGE PLAN</span></div>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
             {[
               ["MATCHED", enrichmentPreview.matched],
               ["ENRICHABLE", enrichmentPreview.enrichable],
               ["UNCHANGED", enrichmentPreview.unchanged],
-              ["FIELDS TO ADD", enrichmentPreview.fields_to_add],
+              ["FIELDS / REVIEW", enrichmentPreview.fields_to_add],
               ["CONFLICTS", enrichmentPreview.conflicts],
               ["NOT FOUND", enrichmentPreview.not_found],
             ].map(([label, value]) => <div key={label} className="border border-[var(--line)] bg-[#101721] p-4"><p className="source-eyebrow">{label}</p><p className="mt-2 text-2xl font-semibold tabular-nums">{value}</p></div>)}
